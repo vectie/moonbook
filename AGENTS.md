@@ -47,8 +47,11 @@ You can browse and install extra skills here:
   format the code. Check the diffs of `.mbti` file to see if the changes are
   expected.
 
-- Run `moon test` to check tests pass. MoonBit supports snapshot testing; when
-  changes affect outputs, run `moon test --update` to refresh snapshots.
+- Run native tests with `moon test --target native --strip -j 2`. This keeps the
+  same test assertions while avoiding expensive native debug-symbol generation
+  in the large `wiki` package. Omit `--strip` only when debugging native stack
+  symbols. MoonBit supports snapshot testing; when changes affect outputs, run
+  `moon test --target native --strip -j 2 --update` to refresh snapshots.
 
 - Prefer `assert_eq` or `assert_true(pattern is Pattern(...))` for results that
   are stable or very unlikely to change. Use snapshot tests to record current

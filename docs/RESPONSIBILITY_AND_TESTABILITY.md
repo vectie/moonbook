@@ -16,6 +16,16 @@ The UI keeps evidence JSON, raw operations and diagnostics behind progressive
 disclosure. Missing reviewer authority is a blocked state with a CLI recovery
 instruction; the browser cannot install its own authority.
 
+For routine native verification, including the repository-wide release gate,
+run `moon test --target native --strip -j 2`. `--strip` removes native debug
+symbols but runs the same tests; use an unstripped test only when a native stack
+trace needs symbols. Selecting one `wiki/*.mbt` test file still builds the
+package-wide internal and whitebox test drivers, so include `--strip` for
+focused wiki tests too. Keep the job limit to avoid compiling large drivers
+concurrently. To investigate a compiler slowdown, record `moon version --all`,
+the exact test command, elapsed time and peak memory before changing the
+toolchain or discarding coverage.
+
 Authoritative references:
 
 - [Product contract](PRODUCT_CONTRACT.md)
