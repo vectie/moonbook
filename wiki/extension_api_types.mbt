@@ -442,6 +442,7 @@ pub struct KnowledgeBundle {
   contract : String
   book_id : String
   root : String
+  // Numeric epoch milliseconds; Double is exact for integers through 2^53-1.
   generated_at : Double
   summary : BookStateSummary
   health : BookHealthReport
@@ -470,6 +471,7 @@ pub struct BookStateSnapshot {
   contract : String
   book_id : String
   root : String
+  // Keep the existing numeric JSON wire field and millisecond units.
   generated_at : Double
   catalog : BookCatalogRecord
   summary : BookStateSummary

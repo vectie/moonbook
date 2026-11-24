@@ -15,8 +15,13 @@ async fn write_fixture(root : String) -> Unit {
     policies: [],
     provider_ports: [],
     schedules: [],
-    app_entrypoints: [],
-    app_runtime_identity: None,
+    app_entrypoints: [
+      @pack.app_entrypoint("fixture-app", "/apps/fixture", "operator"),
+    ],
+    app_runtime_identity: Some({
+      contract: "fixture.runtime-identity.v1",
+      path: "/apps/fixture/api/v1/runtime-identity",
+    }),
     migrations: [],
     evaluations: [],
     uninstall_contract: Some(
@@ -45,6 +50,17 @@ async test "MoonBook projects a generic pack lifecycle" {
   assert_true(inspect(source).issues.is_empty())
   let projection = install(source, workspace)
   assert_eq(projection.pack_id, "fixture")
+  assert_eq(
+    projection.app_runtime_identity,
+    Some({
+      contract: "fixture.runtime-identity.v1",
+      path: "/apps/fixture/api/v1/runtime-identity",
+    }),
+  )
+  guard @installer.active_manifest(workspace, "fixture") is Some(active) else {
+    fail("fixture manifest should be active")
+  }
+  assert_eq(active.app_runtime_identity, projection.app_runtime_identity)
   assert_eq(list_active(workspace).length(), 1)
   assert_true(verify(workspace, "fixture", "1.0.0").ok)
   let removed = deactivate(workspace, "fixture")

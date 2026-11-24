@@ -372,6 +372,13 @@ consumers. `moonbook wiki state [root]` writes `state/state.json` for human
 or file-based inspection. Build/serve projection also writes
 `book/site/generated/book-state.json`.
 
+Both v1 read models encode `generated_at` as a JSON **number** containing
+integer Unix epoch milliseconds. The value is exact within the JSON safe
+integer range (±9,007,199,254,740,991). Older snapshots may contain a negative
+value from a prior 32-bit overflow; they remain readable for compatibility but
+are not reliable timestamps. Run `wiki state` or `wiki bundle` to regenerate
+current timestamps.
+
 The snapshot contains:
 
 - catalog identity

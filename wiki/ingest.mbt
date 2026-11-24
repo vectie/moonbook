@@ -410,7 +410,7 @@ async fn source_page_text(
   stored_raw_path : String,
 ) -> String {
   let raw_link = relative_from_page("wiki/" + relative_page, relative_raw)
-  let now = "\{@async.now().to_int()}"
+  let now = @async.now().to_string()
   if is_text_source(stored_raw_path) {
     let content = read_source_text(stored_raw_path)
     let docx_source = is_docx_source(stored_raw_path)
@@ -982,6 +982,9 @@ async test "ingest leaves ontology revision to follow-up skills" {
     create=0o644,
   )
   let result = ingest_source(root, source)
+  let page = @fsx.read_file(result.page_path)
+  assert_true(page.contains("- Ingested at: `"))
+  assert_false(page.contains("- Ingested at: `-"))
   assert_true(result.related_pages.contains("synthesis/overview.md"))
   assert_true(result.related_pages.contains("synthesis/maintenance-plan.md"))
   assert_true(result.related_pages.contains("synthesis/claims.md"))
