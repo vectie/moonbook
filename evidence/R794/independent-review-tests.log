@@ -1,0 +1,30 @@
+Warning: [0079]
+   ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/wiki/bibtex_import.mbt:8:10 ]
+   │
+ 8 │ } derive(Debug, ToJson)
+   │          ──┬──  
+   │            ╰──── Warning (implicit_impl_as_method): The methods to_repr from `impl @moonbitlang/core/debug.Debug for BibtexImportedReference` are implicit promoted as regular method for `BibtexImportedReference`. This behavior is deprecated and will be removed in the future. Add a `pub extend BibtexImportedReference with @moonbitlang/core/debug.Debug::{to_repr}` declaration or manually define regular methods for type `BibtexImportedReference` instead. If the promotion is not desirable, add `#deprecated` on the `extend` declaration.
+───╯
+Warning: [0079]
+   ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/wiki/bibtex_import.mbt:8:17 ]
+   │
+ 8 │ } derive(Debug, ToJson)
+   │                 ───┬──  
+   │                    ╰──── Warning (implicit_impl_as_method): The methods to_json from `impl ToJson for BibtexImportedReference` are implicit promoted as regular method for `BibtexImportedReference`. This behavior is deprecated and will be removed in the future. Add a `pub extend BibtexImportedReference with ToJson::{to_json}` declaration or manually define regular methods for type `BibtexImportedReference` instead. If the promotion is not desirable, add `#deprecated` on the `extend` declaration.
+───╯
+Warning: [0079]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/wiki/bibtex_import.mbt:14:10 ]
+    │
+ 14 │ } derive(Debug, ToJson)
+    │          ──┬──  
+    │            ╰──── Warning (implicit_impl_as_method): The methods to_repr from `impl @moonbitlang/core/debug.Debug for BibtexImportResult` are implicit promoted as regular method for `BibtexImportResult`. This behavior is deprecated and will be removed in the future. Add a `pub extend BibtexImportResult with @moonbitlang/core/debug.Debug::{to_repr}` declaration or manually define regular methods for type `BibtexImportResult` instead. If the promotion is not desirable, add `#deprecated` on the `extend` declaration.
+────╯
+Warning: [0079]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/wiki/bibtex_import.mbt:14:17 ]
+    │
+ 14 │ } derive(Debug, ToJson)
+    │                 ───┬──  
+    │                    ╰──── Warning (implicit_impl_as_method): The methods to_json from `impl ToJson for BibtexImportResult` are implicit promoted as regular method for `BibtexImportResult`. This behavior is deprecated and will be removed in the future. Add a `pub extend BibtexImportResult with ToJson::{to_json}` declaration or manually define regular methods for type `BibtexImportResult` instead. If the promotion is not desirable, add `#deprecated` on the `extend` declaration.
+────╯
+Warning: diagnostic output limited by --diagnostic-limit: 0 errors and 491 warnings were not displayed.
+Total tests: 3, passed: 3, failed: 0.

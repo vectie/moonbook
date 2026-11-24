@@ -32,13 +32,15 @@ async fn run_wiki(args : Array[String]) -> Unit {
     ["ingest", source] => run_wiki_ingest(".", source)
     ["import-bibtex", root, source] => run_wiki_import_bibtex(root, source)
     ["import-bibtex", source] => run_wiki_import_bibtex(".", source)
+    ["import-csl-json", root, source] => run_wiki_import_csl_json(root, source)
+    ["import-csl-json", source] => run_wiki_import_csl_json(".", source)
     ["import-ris", root, source] => run_wiki_import_ris(root, source)
     ["import-ris", source] => run_wiki_import_ris(".", source)
     ["init", root] => run_wiki_init(root)
     ["init"] => run_wiki_init(".")
     _ =>
       println(
-        "moonbook wiki usage: moonbook wiki init [root]\nmoonbook wiki enable <extension> [root]\nmoonbook wiki ingest [root] <source>\nmoonbook wiki import-ris [root] <library.ris>\nmoonbook wiki import-bibtex [root] <library.bib>\nmoonbook wiki export-pages <root> <citation>... [--json]\nmoonbook wiki compare-pages [root] <before-citation> <after-citation> [--json]\nmoonbook wiki query [root] <question> [--save]\nmoonbook wiki state [root]\nmoonbook wiki projection [root] (fill missing local site outputs; preserve existing files)\nmoonbook wiki bundle [root]\nmoonbook wiki graph [root]\nmoonbook wiki lint [root]\nmoonbook wiki readiness [root] [--revision <revision>]\nmoonbook wiki review list [root]\nmoonbook wiki review approve [root] <review-id>\nmoonbook wiki review reject [root] <review-id>\nmoonbook wiki keeper submit [root] <packet.json> [--confirm] [--inline] [--home <dir>] [--cwd <dir>] [--moonclaw <dir>] [--latest]\nmoonbook wiki extension accept [root] <goal>\nmoonbook wiki extension tasks [root] <goal>\nmoonbook wiki extension context [root] <goal> [--task <task-id>]\nmoonbook wiki extension persist [root] <result.json>\nmoonbook wiki extension summary [root]\nmoonbook wiki extension health [root]",
+        "moonbook wiki usage: moonbook wiki init [root]\nmoonbook wiki enable <extension> [root]\nmoonbook wiki ingest [root] <source>\nmoonbook wiki import-ris [root] <library.ris>\nmoonbook wiki import-bibtex [root] <library.bib>\nmoonbook wiki import-csl-json [root] <library.json>\nmoonbook wiki export-pages <root> <citation>... [--json]\nmoonbook wiki compare-pages [root] <before-citation> <after-citation> [--json]\nmoonbook wiki query [root] <question> [--save]\nmoonbook wiki state [root]\nmoonbook wiki projection [root] (fill missing local site outputs; preserve existing files)\nmoonbook wiki bundle [root]\nmoonbook wiki graph [root]\nmoonbook wiki lint [root]\nmoonbook wiki readiness [root] [--revision <revision>]\nmoonbook wiki review list [root]\nmoonbook wiki review approve [root] <review-id>\nmoonbook wiki review reject [root] <review-id>\nmoonbook wiki keeper submit [root] <packet.json> [--confirm] [--inline] [--home <dir>] [--cwd <dir>] [--moonclaw <dir>] [--latest]\nmoonbook wiki extension accept [root] <goal>\nmoonbook wiki extension tasks [root] <goal>\nmoonbook wiki extension context [root] <goal> [--task <task-id>]\nmoonbook wiki extension persist [root] <result.json>\nmoonbook wiki extension summary [root]\nmoonbook wiki extension health [root]",
       )
   }
 }
@@ -761,6 +763,17 @@ async fn run_wiki_import_bibtex(root : String, source : String) -> Unit {
   let result = @wiki.import_bibtex(root, source) catch {
     error => {
       println("moonbook wiki import-bibtex failed: \{error}")
+      @os.exit(1)
+    }
+  }
+  println(result.to_json().stringify(indent=2))
+}
+
+///|
+async fn run_wiki_import_csl_json(root : String, source : String) -> Unit {
+  let result = @wiki.import_csl_json(root, source) catch {
+    error => {
+      println("moonbook wiki import-csl-json failed: \{error}")
       @os.exit(1)
     }
   }

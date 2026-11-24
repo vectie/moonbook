@@ -1,0 +1,814 @@
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_archive.mbt:19:11 ]
+    │
+ 19 │   archive.to_json().stringify(indent=2) + "\n"
+    │           ───┬───  
+    │              ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookCollectionArchive`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookCollectionArchive with ToJson::{to_json, ..}` declaration.
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_archive.mbt:51:46 ]
+    │
+ 51 │       fields["history"] = ([] : Array[Json]).to_json()
+    │                                              ───┬───  
+    │                                                 ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_archive.mbt:52:14 ]
+    │
+ 52 │       fields.to_json()
+    │              ───┬───  
+    │                 ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0082]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_archive.mbt:73:39 ]
+    │
+ 73 │   let citations : Map[String, Bool] = {}
+    │                                       ─┬  
+    │                                        ╰── Warning (ambiguous_braces): The `{}` is ambiguous among empty map literal, block expression, empty struct literal and empty JSON object. Use `Map([])` for an empty map, `TypeName::{}` for an empty struct literal, `Json::empty_object()` for an empty JSON object, or `{ () }` for an empty block.
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_find.mbt:155:37 ]
+     │
+ 155 │                       hit.item.page.to_json().stringify(indent=2),
+     │                                     ───┬───  
+     │                                        ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookSearchPage`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookSearchPage with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_find.mbt:180:32 ]
+     │
+ 180 │                               .to_json()
+     │                                ───┬───  
+     │                                   ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookSearchPage`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookSearchPage with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+   ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_html.mbt:5:13 ]
+   │
+ 5 │   let out = StringBuilder::new()
+   │             ─────────┬────────  
+   │                      ╰────────── Warning (deprecated): Use `StringBuilder()` instead
+───╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_merge.mbt:147:21 ]
+     │
+ 147 │             current.to_json().stringify(indent=2),
+     │                     ───┬───  
+     │                        ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookCollectionItem`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookCollectionItem with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_merge.mbt:151:22 ]
+     │
+ 151 │             incoming.to_json().stringify(indent=2),
+     │                      ───┬───  
+     │                         ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookCollectionItem`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookCollectionItem with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_refresh.mbt:134:32 ]
+     │
+ 134 │       old.page.retained_source.to_json().stringify(),
+     │                                ───┬───  
+     │                                   ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_refresh.mbt:138:38 ]
+     │
+ 138 │       candidate.page.retained_source.to_json().stringify(),
+     │                                      ───┬───  
+     │                                         ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_view.mbt:154:27 ]
+     │
+ 154 │                 item.page.to_json().stringify(indent=2),
+     │                           ───┬───  
+     │                              ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookSearchPage`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookSearchPage with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_view.mbt:169:48 ]
+     │
+ 169 │                       state.items[active].page.to_json().stringify(indent=2),
+     │                                                ───┬───  
+     │                                                   ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookSearchPage`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookSearchPage with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_draft_recovery.mbt:94:62 ]
+    │
+ 94 │     Some(reference) => selected_raw_record(model, reference).to_json()
+    │                                                              ───┬───  
+    │                                                                 ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_draft_recovery.mbt:102:53 ]
+     │
+ 102 │       "selection": model.selected_bookkeeper_record.to_json(),
+     │                                                     ───┬───  
+     │                                                        ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_draft_recovery.mbt:104:52 ]
+     │
+ 104 │       "authority": selected_authority_grant(model).to_json(),
+     │                                                    ───┬───  
+     │                                                       ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_draft_recovery.mbt:107:51 ]
+     │
+ 107 │           governed_work_order_draft(model, false).to_json()
+     │                                                   ───┬───  
+     │                                                      ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_draft_recovery.mbt:108:71 ]
+     │
+ 108 │         "egress-work-order" => governed_work_order_draft(model, true).to_json()
+     │                                                                       ───┬───  
+     │                                                                          ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_retained_transport.mbt:97:26 ]
+    │
+ 97 │     "question": question.to_json(),
+    │                          ───┬───  
+    │                             ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_retained_transport.mbt:98:26 ]
+    │
+ 98 │     "citation": citation.to_json(),
+    │                          ───┬───  
+    │                             ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_retained_transport.mbt:99:43 ]
+    │
+ 99 │     "page_digest": descriptor.page_digest.to_json(),
+    │                                           ───┬───  
+    │                                              ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_retained_transport.mbt:102:25 ]
+     │
+ 102 │     body["page"] = page.to_json()
+     │                         ───┬───  
+     │                            ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_retained_transport.mbt:106:10 ]
+     │
+ 106 │     body.to_json(),
+     │          ───┬───  
+     │             ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_search_transport.mbt:150:26 ]
+     │
+ 150 │     "question": question.to_json(),
+     │                          ───┬───  
+     │                             ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_search_transport.mbt:151:26 ]
+     │
+ 151 │     "citation": citation.to_json(),
+     │                          ───┬───  
+     │                             ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_search_transport.mbt:154:25 ]
+     │
+ 154 │     body["page"] = page.to_json()
+     │                         ───┬───  
+     │                            ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_search_transport.mbt:156:58 ]
+     │
+ 156 │   match book_search_post("/api/book/query/inspect", body.to_json()) {
+     │                                                          ───┬───  
+     │                                                             ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_case_csv_view.mbt:10:66 ]
+    │
+ 10 │   let current = lesson_task_field(inspection, "current") == true.to_json()
+    │                                                                  ───┬───  
+    │                                                                     ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_case_csv_view.mbt:12:10 ]
+    │
+ 12 │     true.to_json()
+    │          ───┬───  
+    │             ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_case_csv_view.mbt:141:59 ]
+     │
+ 141 │               lesson_task_field(preview, "ready") != true.to_json(),
+     │                                                           ───┬───  
+     │                                                              ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_comparison_view.mbt:47:66 ]
+    │
+ 47 │   let current = lesson_task_field(inspection, "current") == true.to_json()
+    │                                                                  ───┬───  
+    │                                                                     ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_comparison_view.mbt:49:10 ]
+    │
+ 49 │     true.to_json()
+    │          ───┬───  
+    │             ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_comparison_view.mbt:143:67 ]
+     │
+ 143 │                   Array(values) => values.get(index) == Some(true.to_json())
+     │                                                                   ───┬───  
+     │                                                                      ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+   ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_correction_draft_state.mbt:8:52 ]
+   │
+ 8 │     fields[key] = lesson_change_field(change, key).to_json()
+   │                                                    ───┬───  
+   │                                                       ╰───── Warning (deprecated): Use `Json(value)` instead
+───╯
+Warning: [0001]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_projection.mbt:14:10 ]
+    │
+ 14 │ } derive(Debug, Eq, ToJson)
+    │          ──┬──  
+    │            ╰──── Warning (unused_value): Unused trait implementation
+────╯
+Warning: [0001]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_projection.mbt:14:17 ]
+    │
+ 14 │ } derive(Debug, Eq, ToJson)
+    │                 ─┬  
+    │                  ╰── Warning (unused_value): Unused trait implementation
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_projection.mbt:79:12 ]
+    │
+ 79 │   Ok(clean.to_json())
+    │            ───┬───  
+    │               ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_projection.mbt:298:24 ]
+     │
+ 298 │     "reviews": reviews.to_json(),
+     │                        ───┬───  
+     │                           ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_projection.mbt:301:20 ]
+     │
+ 301 │     "cases": cases.to_json(),
+     │                    ───┬───  
+     │                       ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_projection.mbt:311:46 ]
+     │
+ 311 │     "removed": a.filter(v => !b.contains(v)).to_json(),
+     │                                              ───┬───  
+     │                                                 ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_projection.mbt:312:44 ]
+     │
+ 312 │     "added": b.filter(v => !a.contains(v)).to_json(),
+     │                                            ───┬───  
+     │                                               ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_projection.mbt:313:47 ]
+     │
+ 313 │     "unchanged": a.filter(v => b.contains(v)).to_json(),
+     │                                               ───┬───  
+     │                                                  ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_projection.mbt:406:7 ]
+     │
+ 406 │     ).to_json(),
+     │       ───┬───  
+     │          ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_projection.mbt:418:7 ]
+     │
+ 418 │     ).to_json(),
+     │       ───┬───  
+     │          ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0014]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_state.mbt:188:3 ]
+     │
+ 188 │   @rabbita.render_to_string(
+     │   ────────────┬────────────  
+     │               ╰────────────── Warning (alert_unstable): Experimental API
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_evolution_state.mbt:189:5 ]
+     │
+ 189 │     @rabbita.static_cell(lesson_evolution_report_view(report)),
+     │     ──────────┬─────────  
+     │               ╰─────────── Warning (deprecated): Use a component returning `Val::constant(html)` instead.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_history_state.mbt:319:57 ]
+     │
+ 319 │     if lesson_task_field(inspection, "current") != true.to_json() ||
+     │                                                         ───┬───  
+     │                                                            ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_history_state.mbt:320:70 ]
+     │
+ 320 │       lesson_task_field(change.revision_rehearsal, "staged") != true.to_json() {
+     │                                                                      ───┬───  
+     │                                                                         ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_history_state.mbt:338:51 ]
+     │
+ 338 │       "accepted_reviews": change.accepted_reviews.to_json(),
+     │                                                   ───┬───  
+     │                                                      ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_history_state.mbt:366:38 ]
+     │
+ 366 │         Ok(conditions) => conditions.to_json()
+     │                                      ───┬───  
+     │                                         ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_history_state.mbt:380:46 ]
+     │
+ 380 │   fields["recorded_at"] = change.recorded_at.to_json()
+     │                                              ───┬───  
+     │                                                 ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_history_state.mbt:386:49 ]
+     │
+ 386 │     "accepted_reviews": change.accepted_reviews.to_json(),
+     │                                                 ───┬───  
+     │                                                    ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0001]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_notebook_state.mbt:33:10 ]
+    │
+ 33 │ } derive(Debug, Eq, ToJson, FromJson)
+    │          ──┬──  
+    │            ╰──── Warning (unused_value): Unused trait implementation
+────╯
+Warning: [0001]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_notebook_state.mbt:33:17 ]
+    │
+ 33 │ } derive(Debug, Eq, ToJson, FromJson)
+    │                 ─┬  
+    │                  ╰── Warning (unused_value): Unused trait implementation
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_practice_correction.mbt:93:51 ]
+    │
+ 93 │   lesson_task_field(inspected, "current") == true.to_json() &&
+    │                                                   ───┬───  
+    │                                                      ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0035]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_practice_rounds_view.mbt:19:15 ]
+    │
+ 19 │           let sealed = round_index < session.previous_rounds.length()
+    │               ───┬──  
+    │                  ╰──── Warning (reserved_keyword): The word `sealed` is reserved for possible future use. Please consider using another name.
+────╯
+Warning: [0035]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_practice_rounds_view.mbt:24:19 ]
+    │
+ 24 │               (if sealed {
+    │                   ───┬──  
+    │                      ╰──── Warning (reserved_keyword): The word `sealed` is reserved for possible future use. Please consider using another name.
+────╯
+Warning: [0035]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_practice_rounds_view.mbt:46:16 ]
+    │
+ 46 │             if sealed {
+    │                ───┬──  
+    │                   ╰──── Warning (reserved_keyword): The word `sealed` is reserved for possible future use. Please consider using another name.
+────╯
+Warning: [0001]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_practice_workbook.mbt:16:10 ]
+    │
+ 16 │ } derive(Debug, Eq, ToJson, FromJson)
+    │          ──┬──  
+    │            ╰──── Warning (unused_value): Unused trait implementation
+────╯
+Warning: [0001]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_practice_workbook.mbt:16:17 ]
+    │
+ 16 │ } derive(Debug, Eq, ToJson, FromJson)
+    │                 ─┬  
+    │                  ╰── Warning (unused_value): Unused trait implementation
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_practice_workbook.mbt:83:36 ]
+    │
+ 83 │     fields["previous_rounds"] = [].to_json()
+    │                                    ───┬───  
+    │                                       ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0013]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_practice_workbook.mbt:83:36 ]
+    │
+ 83 │     fields["previous_rounds"] = [].to_json()
+    │                                    ───┬───  
+    │                                       ╰───── Warning (unresolved_type_variable): The type of this expression is (Array[_/0]) -> Json, which contains unresolved type variables. The type variable is default to Unit.
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_rehearsal_state.mbt:36:29 ]
+    │
+ 36 │     "required_text": checks.to_json(),
+    │                             ───┬───  
+    │                                ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0021]
+   ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_rehearsal_view.mbt:6:26 ]
+   │
+ 6 │       "baseline_passed": Number(before),
+   │                          ───────┬──────  
+   │                                 ╰──────── Warning (missing_pattern_arguments): The argument(s) repr of constructor Number are omitted (To ignore them, add ".." to the end of argument list).
+───╯
+Warning: [0021]
+   ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_rehearsal_view.mbt:7:27 ]
+   │
+ 7 │       "corrected_passed": Number(after),
+   │                           ──────┬──────  
+   │                                 ╰──────── Warning (missing_pattern_arguments): The argument(s) repr of constructor Number are omitted (To ignore them, add ".." to the end of argument list).
+───╯
+Warning: [0021]
+   ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_rehearsal_view.mbt:8:16 ]
+   │
+ 8 │       "total": Number(total),
+   │                ──────┬──────  
+   │                      ╰──────── Warning (missing_pattern_arguments): The argument(s) repr of constructor Number are omitted (To ignore them, add ".." to the end of argument list).
+───╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_rehearsal_view.mbt:17:35 ]
+    │
+ 17 │   let improved = improved == true.to_json()
+    │                                   ───┬───  
+    │                                      ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_rehearsal_view.mbt:43:34 ]
+    │
+ 43 │               (if before == true.to_json() { "pass" } else { "fail" }) +
+    │                                  ───┬───  
+    │                                     ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_rehearsal_view.mbt:45:33 ]
+    │
+ 45 │               (if after == true.to_json() { "pass" } else { "fail" }),
+    │                                 ───┬───  
+    │                                    ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_repair_state.mbt:48:40 ]
+    │
+ 48 │       "reviews": data.accepted_reviews.to_json(),
+    │                                        ───┬───  
+    │                                           ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_repair_state.mbt:53:72 ]
+    │
+ 53 │     "versions": data.versions.map(v => v.lesson.record.record_version).to_json(),
+    │                                                                        ───┬───  
+    │                                                                           ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_retained_cases_view.mbt:16:68 ]
+    │
+ 16 │   let eligible = lesson_task_field(inspection, "eligible") == true.to_json()
+    │                                                                    ───┬───  
+    │                                                                       ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_revision_rehearsal_state.mbt:262:49 ]
+     │
+ 262 │       "accepted_reviews": data.accepted_reviews.to_json(),
+     │                                                 ───┬───  
+     │                                                    ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_revision_rehearsal_state.mbt:271:10 ]
+     │
+ 271 │         .to_json()
+     │          ───┬───  
+     │             ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_revision_rehearsal_state.mbt:273:8 ]
+     │
+ 273 │       .to_json(),
+     │        ───┬───  
+     │           ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_revision_rehearsal_view.mbt:55:66 ]
+    │
+ 55 │   let current = lesson_task_field(inspection, "current") == true.to_json()
+    │                                                                  ───┬───  
+    │                                                                     ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_revision_rehearsal_view.mbt:57:10 ]
+    │
+ 57 │     true.to_json()
+    │          ───┬───  
+    │             ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_revision_rehearsal_view.mbt:58:59 ]
+    │
+ 58 │   let staged = lesson_task_field(draft, "staged") == true.to_json()
+    │                                                           ───┬───  
+    │                                                              ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_revision_rehearsal_view.mbt:85:63 ]
+    │
+ 85 │             lesson_task_field(inspection, "eligible") != true.to_json(),
+    │                                                               ───┬───  
+    │                                                                  ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_revision_rehearsal_view.mbt:283:34 ]
+     │
+ 283 │                             true.to_json() {
+     │                                  ───┬───  
+     │                                     ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_revision_rehearsal_view.mbt:290:34 ]
+     │
+ 290 │                             true.to_json() {
+     │                                  ───┬───  
+     │                                     ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_revision_rehearsal_view.mbt:307:24 ]
+     │
+ 307 │                   true.to_json(),
+     │                        ───┬───  
+     │                           ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_scope_state.mbt:20:28 ]
+    │
+ 20 │     "fields": state.fields.to_json(),
+    │                            ───┬───  
+    │                               ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_scope_state.mbt:24:44 ]
+    │
+ 24 │     "handoff": state.task_guidance.handoff.to_json(),
+    │                                            ───┬───  
+    │                                               ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: [0082]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_scope_state.mbt:54:38 ]
+    │
+ 54 │   let actual : Map[String, String] = {}
+    │                                      ─┬  
+    │                                       ╰── Warning (ambiguous_braces): The `{}` is ambiguous among empty map literal, block expression, empty struct literal and empty JSON object. Use `Map([])` for an empty map, `TypeName::{}` for an empty struct literal, `Json::empty_object()` for an empty JSON object, or `{ () }` for an empty block.
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_scope_state.mbt:181:48 ]
+     │
+ 181 │             "answers": (answers + [condition]).to_json(),
+     │                                                ───┬───  
+     │                                                   ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/lesson_scope_state.mbt:197:60 ]
+     │
+ 197 │             "answers": answers.filter(c => c != condition).to_json(),
+     │                                                            ───┬───  
+     │                                                               ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/main.mbt:1072:8 ]
+      │
+ 1072 │       .to_json()
+      │        ───┬───  
+      │           ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperWorkOrderEgressDraft`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperWorkOrderEgressDraft with ToJson::{to_json, ..}` declaration.
+──────╯
+Warning: [0020]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/main.mbt:1083:8 ]
+      │
+ 1083 │       .to_json()
+      │        ───┬───  
+      │           ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperWorkOrderProjectDraft`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperWorkOrderProjectDraft with ToJson::{to_json, ..}` declaration.
+──────╯
+Warning: [0020]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/main.mbt:1140:14 ]
+      │
+ 1140 │   Some(draft.to_json().stringify(indent=2))
+      │              ───┬───  
+      │                 ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperReviewDraft`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperReviewDraft with ToJson::{to_json, ..}` declaration.
+──────╯
+Warning: [0027]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/main.mbt:1854:72 ]
+      │
+ 1854 │   @rabbita.perform(result => emit(BookkeeperMutationFinished(result)), fn() noraise {
+      │                                                                        ─┬  
+      │                                                                         ╰── Warning (deprecated_syntax): This `fn` is asynchronous but not annotated with `async`, this kind of effect inference is deprecated, use arrow function `(..) => ...` instead or add explicit `async` annotation.
+──────╯
+Warning: [0027]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/main.mbt:1880:70 ]
+      │
+ 1880 │   @rabbita.perform(result => emit(BookkeeperReplayFinished(result)), fn() noraise {
+      │                                                                      ─┬  
+      │                                                                       ╰── Warning (deprecated_syntax): This `fn` is asynchronous but not annotated with `async`, this kind of effect inference is deprecated, use arrow function `(..) => ...` instead or add explicit `async` annotation.
+──────╯
+Warning: [0020]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/main.mbt:2228:22 ]
+      │
+ 2228 │   let (emit, cell) = @rabbita.cell_with_emit(
+      │                      ───────────┬───────────  
+      │                                 ╰───────────── Warning (deprecated): Use `create_state` inside a component and pass its returned `Emit` explicitly where it is needed.
+──────╯
+Warning: [0014]
+      ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/main.mbt:2257:7 ]
+      │
+ 2257 │   app.with_init(
+      │       ────┬────  
+      │           ╰────── Warning (alert_unstable): Experimental API
+──────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/outcome_lesson_state.mbt:194:28 ]
+     │
+ 194 │         "outcome": outcome.to_json(),
+     │                            ───┬───  
+     │                               ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperRecordReference`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperRecordReference with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/outcome_lesson_state.mbt:195:33 ]
+     │
+ 195 │         "assessment": reference.to_json(),
+     │                                 ───┬───  
+     │                                    ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperRecordReference`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperRecordReference with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/outcome_lesson_state.mbt:196:51 ]
+     │
+ 196 │         "assessment_review": decisions[0].receipt.to_json(),
+     │                                                   ───┬───  
+     │                                                      ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperRecordReference`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperRecordReference with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/outcome_lesson_state.mbt:232:32 ]
+     │
+ 232 │       "conditions": conditions.to_json(),
+     │                                ───┬───  
+     │                                   ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/outcome_lesson_state.mbt:277:33 ]
+     │
+ 277 │     "applicability": conditions.to_json(),
+     │                                 ───┬───  
+     │                                    ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/outcome_lesson_state.mbt:278:29 ]
+     │
+ 278 │     "invalidation": invalid.to_json(),
+     │                             ───┬───  
+     │                                ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/outcome_lesson_workspace_view.mbt:134:45 ]
+     │
+ 134 │                     reference=record.record.to_json(),
+     │                                             ───┬───  
+     │                                                ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperRecordReference`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperRecordReference with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/product_outcome_state.mbt:349:19 ]
+     │
+ 349 │     record.record.to_json() == reference
+     │                   ───┬───  
+     │                      ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperRecordReference`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperRecordReference with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/product_outcome_state.mbt:369:12 ]
+     │
+ 369 │   selected.to_json() == next &&
+     │            ───┬───  
+     │               ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperRecordReference`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperRecordReference with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0021]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/saved_lesson_return.mbt:46:27 ]
+    │
+ 46 │       "journal_sequence": Number(sequence),
+    │                           ────────┬───────  
+    │                                   ╰───────── Warning (missing_pattern_arguments): The argument(s) repr of constructor Number are omitted (To ignore them, add ".." to the end of argument list).
+────╯
+Warning: [0021]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/saved_lesson_return.mbt:88:21 ]
+    │
+ 88 │       "decided_at": Number(at),
+    │                     ─────┬────  
+    │                          ╰────── Warning (missing_pattern_arguments): The argument(s) repr of constructor Number are omitted (To ignore them, add ".." to the end of argument list).
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/saved_lesson_return.mbt:121:55 ]
+     │
+ 121 │     lesson_task_field(receipt, "lesson") == reference.to_json() &&
+     │                                                       ───┬───  
+     │                                                          ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperRecordReference`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperRecordReference with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0001]
+   ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/snapshot_status.mbt:7:10 ]
+   │
+ 7 │ } derive(Eq, Debug)
+   │          ─┬  
+   │           ╰── Warning (unused_value): Unused trait implementation
+───╯
+Warning: [0001]
+   ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/snapshot_status.mbt:7:14 ]
+   │
+ 7 │ } derive(Eq, Debug)
+   │              ──┬──  
+   │                ╰──── Warning (unused_value): Unused trait implementation
+───╯
+Warning: [0007]
+   ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/task_guidance_state.mbt:4:3 ]
+   │
+ 4 │   selection : Json?
+   │   ────┬────  
+   │       ╰────── Warning (unused_field): Field 'selection' is never read
+───╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/task_guidance_state.mbt:173:17 ]
+     │
+ 173 │       reference.to_json()
+     │                 ───┬───  
+     │                    ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperRecordReference`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperRecordReference with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/task_guidance_state.mbt:179:64 ]
+     │
+ 179 │   Ok({ "handoff": handoff, "query": query, "lesson": reference.to_json() })
+     │                                                                ───┬───  
+     │                                                                   ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookkeeperRecordReference`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookkeeperRecordReference with ToJson::{to_json, ..}` declaration.
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/task_guidance_state.mbt:229:10 ]
+     │
+ 229 │     true.to_json() {
+     │          ───┬───  
+     │             ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/task_guidance_state.mbt:232:66 ]
+     │
+ 232 │   if lesson_task_field(result, "activation_authorized") != false.to_json() ||
+     │                                                                  ───┬───  
+     │                                                                     ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/task_guidance_state.mbt:234:11 ]
+     │
+ 234 │     false.to_json() {
+     │           ───┬───  
+     │              ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/task_guidance_state.mbt:264:34 ]
+     │
+ 264 │   fields["book_origin"] = origin.to_json()
+     │                                  ───┬───  
+     │                                     ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/task_guidance_state.mbt:265:39 ]
+     │
+ 265 │   fields["observed_at"] = observed_at.to_json()
+     │                                       ───┬───  
+     │                                          ╰───── Warning (deprecated): Use `Json(value)` instead
+─────╯
+Finished. moon: ran 17 tasks, now up to date (116 warnings, 0 errors)
+built ../cli-book -> ../cli-book/book

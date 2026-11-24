@@ -1,0 +1,19 @@
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/bundle.mbt:21:17 ]
+    │
+ 21 │   let builder = StringBuilder::new()
+    │                 ─────────┬────────  
+    │                          ╰────────── Warning (deprecated): Use `StringBuilder()` instead
+────╯
+Warning: [0020]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/bundle.mbt:472:31 ]
+     │
+ 472 │   let created_at = @env.now().to_int64()
+     │                               ────┬───  
+     │                                   ╰───── Warning (deprecated): Use `reinterpret_as_int64` instead
+─────╯
+Warning: diagnostic output limited by --diagnostic-limit: 0 errors and 1100 warnings were not displayed.
+initialized wiki workspace at /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/cli-book
+raw sources: /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/cli-book/raw
+wiki pages: /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/cli-book/wiki
+schema: /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/cli-book/AGENTS.md

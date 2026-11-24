@@ -1,0 +1,30 @@
+Warning: [0079]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/bookkeeper/capability_activation_request.mbt:31:10 ]
+    │
+ 31 │ } derive(Debug, Eq, ToJson)
+    │          ──┬──  
+    │            ╰──── Warning (implicit_impl_as_method): The methods to_repr from `impl @moonbitlang/core/debug.Debug for CapabilityActivationRequest` are implicit promoted as regular method for `CapabilityActivationRequest`. This behavior is deprecated and will be removed in the future. Add a `pub extend CapabilityActivationRequest with @moonbitlang/core/debug.Debug::{to_repr}` declaration or manually define regular methods for type `CapabilityActivationRequest` instead. If the promotion is not desirable, add `#deprecated` on the `extend` declaration.
+────╯
+Warning: [0079]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/bookkeeper/capability_activation_request.mbt:31:17 ]
+    │
+ 31 │ } derive(Debug, Eq, ToJson)
+    │                 ─┬  
+    │                  ╰── Warning (implicit_impl_as_method): The methods not_equal, equal from `impl Eq for CapabilityActivationRequest` are implicit promoted as regular method for `CapabilityActivationRequest`. This behavior is deprecated and will be removed in the future. Add a `pub extend CapabilityActivationRequest with Eq::{not_equal, equal}` declaration or manually define regular methods for type `CapabilityActivationRequest` instead. If the promotion is not desirable, add `#deprecated` on the `extend` declaration.
+────╯
+Warning: [0079]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/bookkeeper/capability_activation_request.mbt:31:21 ]
+    │
+ 31 │ } derive(Debug, Eq, ToJson)
+    │                     ───┬──  
+    │                        ╰──── Warning (implicit_impl_as_method): The methods to_json from `impl ToJson for CapabilityActivationRequest` are implicit promoted as regular method for `CapabilityActivationRequest`. This behavior is deprecated and will be removed in the future. Add a `pub extend CapabilityActivationRequest with ToJson::{to_json}` declaration or manually define regular methods for type `CapabilityActivationRequest` instead. If the promotion is not desirable, add `#deprecated` on the `extend` declaration.
+────╯
+Warning: [0079]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/bookkeeper/capability_adoption_contracts.mbt:14:10 ]
+    │
+ 14 │ } derive(Debug, Eq, ToJson)
+    │          ──┬──  
+    │            ╰──── Warning (implicit_impl_as_method): The methods to_repr from `impl @moonbitlang/core/debug.Debug for CapabilityEvaluationResult` are implicit promoted as regular method for `CapabilityEvaluationResult`. This behavior is deprecated and will be removed in the future. Add a `pub extend CapabilityEvaluationResult with @moonbitlang/core/debug.Debug::{to_repr}` declaration or manually define regular methods for type `CapabilityEvaluationResult` instead. If the promotion is not desirable, add `#deprecated` on the `extend` declaration.
+────╯
+Warning: diagnostic output limited by --diagnostic-limit: 0 errors and 975 warnings were not displayed.
+Total tests: 3, passed: 3, failed: 0.

@@ -1,0 +1,91 @@
+Downloading moonbit-community/flate@0.8.5
+Downloading moonbitlang/x@0.5.5
+Downloading moonbitlang/pdflite@0.3.6
+Downloading moonbitlang/async@0.22.4
+Downloading hustcer/fzip@0.8.8
+Warning: [0021]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:20:23 ]
+    │
+ 20 │         "size_bytes": Number(size),
+    │                       ──────┬─────  
+    │                             ╰─────── Warning (missing_pattern_arguments): The argument(s) repr of constructor Number are omitted (To ignore them, add ".." to the end of argument list).
+────╯
+Warning: [0035]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:40:3 ]
+    │
+ 40 │   package : String,
+    │   ───┬───  
+    │      ╰───── Warning (reserved_keyword): The word `package` is reserved for possible future use. Please consider using another name.
+────╯
+Warning: [0035]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:43:53 ]
+    │
+ 43 │   assert_true(@agent.verify_portable_import_members(package, target).is_empty())
+    │                                                     ───┬───  
+    │                                                        ╰───── Warning (reserved_keyword): The word `package` is reserved for possible future use. Please consider using another name.
+────╯
+Warning: [0035]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:44:41 ]
+    │
+ 44 │   let bundle = @agent.read_agent_bundle(package)
+    │                                         ───┬───  
+    │                                            ╰───── Warning (reserved_keyword): The word `package` is reserved for possible future use. Please consider using another name.
+────╯
+Warning: [0035]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:91:9 ]
+    │
+ 91 │     for member in selected.files {
+    │         ───┬──  
+    │            ╰──── Warning (reserved_keyword): The word `member` is reserved for possible future use. Please consider using another name.
+────╯
+Warning: [0035]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:92:28 ]
+    │
+ 92 │       let expected = match member.path {
+    │                            ───┬──  
+    │                               ╰──── Warning (reserved_keyword): The word `member` is reserved for possible future use. Please consider using another name.
+────╯
+Warning: [0035]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:95:57 ]
+    │
+ 95 │         _ => fail("unexpected Desk selected member: " + member.path)
+    │                                                         ───┬──  
+    │                                                            ╰──── Warning (reserved_keyword): The word `member` is reserved for possible future use. Please consider using another name.
+────╯
+Warning: [0035]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:97:46 ]
+    │
+ 97 │       assert_eq(@fsx.read_bytes(root + "/" + member.source_path), expected)
+    │                                              ───┬──  
+    │                                                 ╰──── Warning (reserved_keyword): The word `member` is reserved for possible future use. Please consider using another name.
+────╯
+Warning: [0035]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:107:9 ]
+     │
+ 107 │     let package = @agent.pack_agent(
+     │         ───┬───  
+     │            ╰───── Warning (reserved_keyword): The word `package` is reserved for possible future use. Please consider using another name.
+─────╯
+Warning: [0035]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:113:50 ]
+     │
+ 113 │     let source = @agent.describe_portable_source(package)
+     │                                                  ───┬───  
+     │                                                     ╰───── Warning (reserved_keyword): The word `package` is reserved for possible future use. Please consider using another name.
+─────╯
+Warning: [0035]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:136:7 ]
+     │
+ 136 │       package, target, expectation_path,
+     │       ───┬───  
+     │          ╰───── Warning (reserved_keyword): The word `package` is reserved for possible future use. Please consider using another name.
+─────╯
+Warning: [0035]
+     ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/agent/accepted_human_result_journey_test.mbt:151:45 ]
+     │
+ 151 │     let proofs = human_result_member_proofs(package, target)
+     │                                             ───┬───  
+     │                                                ╰───── Warning (reserved_keyword): The word `package` is reserved for possible future use. Please consider using another name.
+─────╯
+Warning: diagnostic output limited by --diagnostic-limit: 0 errors and 1454 warnings were not displayed.
+Finished. moon: ran 287 tasks, now up to date (1466 warnings, 0 errors)

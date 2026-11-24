@@ -1,0 +1,19 @@
+{
+  "raw_path": "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/cli-book/raw/imported/references.csl.json",
+  "references": [
+    {
+      "record_number": 1,
+      "title": "Aurora onboarding 跨团队",
+      "reference_id": "aurora-26",
+      "citation": "wiki/sources/csl-aurora-onboarding.md",
+      "page_path": "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/cli-book/wiki/sources/csl-aurora-onboarding.md"
+    },
+    {
+      "record_number": 2,
+      "title": "Capacity counterstudy",
+      "reference_id": "capacity-26",
+      "citation": "wiki/sources/csl-capacity-counterstudy.md",
+      "page_path": "/workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/cli-book/wiki/sources/csl-capacity-counterstudy.md"
+    }
+  ]
+}

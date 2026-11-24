@@ -1,0 +1,17 @@
+Downloading moonbit-community/rabbita@0.13.3
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_archive.mbt:19:11 ]
+    │
+ 19 │   archive.to_json().stringify(indent=2) + "\n"
+    │           ───┬───  
+    │              ╰───── Warning (deprecated): The method `to_json` is implicitly promoted from `impl ToJson for BookCollectionArchive`. This behavior is deprecated, either use `ToJson::to_json` instead or add a `extend BookCollectionArchive with ToJson::{to_json, ..}` declaration.
+────╯
+Warning: [0020]
+    ╭─[ /workspace/scratch/665adc5202cf/moonsuite-cloud-20261020/work/R794/moonbook/ui/rabbita-book/main/book_collection_archive.mbt:51:46 ]
+    │
+ 51 │       fields["history"] = ([] : Array[Json]).to_json()
+    │                                              ───┬───  
+    │                                                 ╰───── Warning (deprecated): Use `Json(value)` instead
+────╯
+Warning: diagnostic output limited by --diagnostic-limit: 0 errors and 223 warnings were not displayed.
+Finished. moon: ran 19 tasks, now up to date (225 warnings, 0 errors)

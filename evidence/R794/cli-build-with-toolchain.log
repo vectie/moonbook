@@ -1,0 +1,6 @@
+Error: Failed to resolve the module dependency graph
+
+Caused by:
+    0: When installing packages
+    1: Failed to sync dependencies: `frozen` is set, so the build system cannot change the modules directory, but new modules need to be installed
+moonbook render failed: Failure(cmd/main/rabbita_book_assets.mbt:163:5-163:71@vectie/moonbook FAILED: MoonBook Rabbita JS build exited with code 255)

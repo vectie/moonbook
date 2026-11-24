@@ -1,0 +1,21 @@
+[
+  {
+    "id": "aurora-26",
+    "type": "article-journal",
+    "title": "Aurora onboarding 跨团队",
+    "author": [{"family": "Rivera", "given": "Ana"}],
+    "issued": {"date-parts": [[2026, 10, 20]]},
+    "DOI": "10.0000/synthetic.aurora",
+    "URL": "https://example.invalid/aurora",
+    "abstract": "Synthetic fixture: eight teams completed guided setup.",
+    "custom": {"project": "Synthetic onboarding study"}
+  },
+  {
+    "id": "capacity-26",
+    "type": "report",
+    "title": "Capacity counterstudy",
+    "author": [{"literal": "Synthetic Research Group"}],
+    "issued": {"date-parts": [[2026]]},
+    "abstract": "Synthetic fixture: only five teams received follow-up support."
+  }
+]
