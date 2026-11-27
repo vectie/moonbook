@@ -108,7 +108,7 @@ fn BibtexReader::literal(self : BibtexReader, quoted : Bool) -> String raise {
 
 ///|
 fn BibtexReader::value(self : BibtexReader) -> String raise {
-  let result = StringBuilder::new()
+  let result = StringBuilder()
   let mut size = 0
   while true {
     self.space()
@@ -170,7 +170,7 @@ fn parse_bibtex(content : String) -> Array[BibtexRecord] raise {
     },
   }
   let records : Array[BibtexRecord] = []
-  let keys : Map[String, Unit] = {}
+  let keys : Map[String, Unit] = Map([])
   let mut definitions = 0
   while reader.pos < content.length() {
     // BibTeX permits free text between entries. The next @ starts a block.
@@ -255,7 +255,7 @@ fn parse_bibtex(content : String) -> Array[BibtexRecord] raise {
     keys[key.to_lower()] = ()
     reader.expect(',', "comma after citation key")
     let fields : Array[(String, String)] = []
-    let names : Map[String, Unit] = {}
+    let names : Map[String, Unit] = Map([])
     let mut record_size = 0
     let mut title = ""
     while !reader.take(close) {

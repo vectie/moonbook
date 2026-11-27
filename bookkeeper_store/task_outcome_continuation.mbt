@@ -70,7 +70,7 @@ fn task_outcome_progress(
         record.source_product == submission.source_product &&
         record.subject == Some(deliverable.record) &&
         lesson_handoff_field(record.payload, "request") ==
-        submission.submission.to_json()
+        ToJson::to_json(submission.submission)
       })
       if outcomes.length() > 1 {
         fail("The saved outcome binding is ambiguous")
@@ -81,7 +81,7 @@ fn task_outcome_progress(
           record.subject == Some(outcome.record) &&
           record.links.contains(outcome.record) &&
           lesson_handoff_field(record.payload, "request") ==
-          submission.submission.to_json()
+          ToJson::to_json(submission.submission)
         })
         if assessments.length() > 1 {
           fail("The saved outcome assessment is ambiguous")
@@ -116,19 +116,19 @@ fn task_outcome_progress(
       envelope.message_kind == "product.result" &&
       envelope.subject == deliverable.record &&
       lesson_handoff_field(envelope.payload, "submission") ==
-      submission.submission.to_json()
+      ToJson::to_json(submission.submission)
     }) {
     state = "continue_required"
     next_record = None
   }
   {
-    "submission": submission.submission.to_json(),
-    "deliverable": deliverable.record.to_json(),
+    "submission": ToJson::to_json(submission.submission),
+    "deliverable": ToJson::to_json(deliverable.record),
     "title": submission.deliverable_title,
     "outcome_summary": submission.outcome_summary,
     "state": state,
     "next_record": match next_record {
-      Some(reference) => reference.to_json()
+      Some(reference) => ToJson::to_json(reference)
       None => Json::null()
     },
   }

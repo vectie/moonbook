@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/async",
   "moonbitlang/async/process",
   "moonbitlang/core/encoding/utf8" @encoding/utf8,
   "moonbitlang/core/env",
@@ -14,5 +13,9 @@ import {
 }
 
 supported_targets = "native"
+
+import {
+  "moonbitlang/async",
+} for "wbtest"
 
 pkgtype(kind: "executable")

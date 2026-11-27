@@ -35,7 +35,7 @@ fn append_section_block(
 // Wenyu has no memory candidates. Field labels match
 // wiki/extension_api.mbt: persisted_result_block.
 fn persisted_result_block(result : BookResult) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("### \{result.result_id}\n\n")
   builder.write_string("- Summary: \{result.summary}\n")
   builder.write_string("- Requires review: `\{result.requires_review}`\n")

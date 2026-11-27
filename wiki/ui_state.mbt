@@ -1,49 +1,56 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiStatusChip {
   label : String
   tone : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiMetric {
   label : String
   value : String
   note : String
   tone : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiWorkflowItem {
   title : String
   detail : String
   status : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiPanelItem {
   title : String
   detail : String
   meta : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiJourneyItem {
   title : String
   stage : String
   status : String
   summary : String
   highlights : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiChapterLink {
   title : String
   href : String
   source_path : String
   number : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiSkillDiagnostics {
   total_count : Int32
   workspace_count : Int32
@@ -55,9 +62,10 @@ pub struct UiSkillDiagnostics {
   duplicate_names : Array[String]
   missing_reference_paths : Array[String]
   warnings : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiSkillItem {
   key : String
   name : String
@@ -83,14 +91,15 @@ pub struct UiSkillItem {
   compare_selected_excerpt : Array[String]
   compare_baseline_excerpt : Array[String]
   content : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiResearchReportSection {
   title : String
   detail : String
   evidence : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 priv struct ResearchEvidenceRow {
@@ -102,21 +111,24 @@ priv struct ResearchEvidenceRow {
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiMarketingSection {
   title : String
   body : String
   bullets : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiMarketingBrief {
   source_path : String
   headline : String
   lede : String
   sections : Array[UiMarketingSection]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct UiState {
   root : String
   title : String
@@ -139,7 +151,7 @@ pub struct UiState {
   research_report : Array[UiResearchReportSection]
   synthesis_preview : String
   bookkeeper : @bookkeeper.BookkeeperUiState
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub async fn generate_ui_state(root : String) -> UiState {
@@ -258,7 +270,7 @@ pub async fn write_ui_state(root : String, output_path : String) -> String {
   let state = generate_ui_state(root)
   @fsx.write_to_file(
     output_path,
-    state.to_json().stringify(indent=2),
+    ToJson::to_json(state).stringify(indent=2),
     create=0o644,
   )
   output_path
@@ -514,12 +526,12 @@ async fn render_marketing_projection(
   let skills_state_path = moonbook_wiki_path(generated_dir)
     .join(moonbook_wiki_path("skills-state.json"))
     .to_string()
-  publish(state_path, state.to_json().stringify(indent=2))
+  publish(state_path, ToJson::to_json(state).stringify(indent=2))
   publish(index_path, marketing_projection_html(state, updated_note))
   publish(entry_index_path, marketing_projection_entry_html(state))
-  publish(journal_state_path, state.to_json().stringify(indent=2))
+  publish(journal_state_path, ToJson::to_json(state).stringify(indent=2))
   publish(journal_index_path, journal_projection_html(state, updated_note))
-  publish(course_state_path, state.to_json().stringify(indent=2))
+  publish(course_state_path, ToJson::to_json(state).stringify(indent=2))
   publish(
     reader_state_path,
     reader_bundle_projection_json(reader, reader_projections).stringify(
@@ -530,7 +542,7 @@ async fn render_marketing_projection(
     course_index_path,
     course_projection_html(state, reader, reader_projections),
   )
-  publish(skills_state_path, state.to_json().stringify(indent=2))
+  publish(skills_state_path, ToJson::to_json(state).stringify(indent=2))
   publish(skills_index_path, skills_projection_html(state, updated_note))
   let _ = render_generated_knowledge_bundle(root, generated_dir, publish)
   let _ = render_generated_book_state(root, generated_dir, publish)

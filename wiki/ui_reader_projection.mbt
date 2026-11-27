@@ -104,22 +104,22 @@ fn reader_bundle_projection_json(
     "canonical_revision": bundle.identity.revision,
     "canonical_digest": bundle.identity.digest,
     "review_candidates": {
-      "canonical_source": projections.canonical_candidate.to_json(),
+      "canonical_source": ToJson::to_json(projections.canonical_candidate),
       "projections": [
-        projections.learn_candidate.to_json(),
-        projections.apply_candidate.to_json(),
-        projections.research_candidate.to_json(),
+        ToJson::to_json(projections.learn_candidate),
+        ToJson::to_json(projections.apply_candidate),
+        ToJson::to_json(projections.research_candidate),
       ],
     },
     "projections": [
-      projections.learn.to_json(),
-      projections.apply.to_json(),
-      projections.research.to_json(),
+      ToJson::to_json(projections.learn),
+      ToJson::to_json(projections.apply),
+      ToJson::to_json(projections.research),
     ],
     "readiness": [
-      projections.learn.readiness().to_json(),
-      projections.apply.readiness().to_json(),
-      projections.research.readiness().to_json(),
+      ToJson::to_json(projections.learn.readiness()),
+      ToJson::to_json(projections.apply.readiness()),
+      ToJson::to_json(projections.research.readiness()),
     ],
   }
 }
@@ -272,7 +272,7 @@ fn reader_projection_review_candidate(
     "adapter_version": "moonbook.reader.adapter.v2",
     "subject_kind": "reader_projection",
     "book_id": identity.book_id,
-    "canonical_subject": canonical_subject.to_json(),
+    "canonical_subject": ToJson::to_json(canonical_subject),
     "view": artifact.view,
     "title": artifact.title,
     "summary": artifact.summary,

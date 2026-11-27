@@ -73,7 +73,7 @@ pub async fn append_batch(root : String, batch : ArtifactBatch) -> StoredBatch {
     version: journal.version + 1,
     batches: journal.batches + [entry],
   }
-  let encoded = next.to_json().stringify()
+  let encoded = ToJson::to_json(next).stringify()
   guard @utf8.encode(encoded).length() <= 8388608 else {
     fail("artifact journal capacity exceeded")
   }

@@ -37,7 +37,7 @@ async test "task guidance query route reads exact pre-start binding without jour
   assert_eq(lesson_handoff_field(result, "handoff"), handoff)
   assert_eq(
     lesson_handoff_field(result, "activation_authorized"),
-    false.to_json(),
+    ToJson::to_json(false),
   )
   assert_eq(replay_bookkeeper_store(root), before)
 }
@@ -63,7 +63,7 @@ fn guidance_test_query(
   {
     "contract_version": "moonbook.outcome-lesson-query.v1",
     "target_task": lesson_handoff_field(handoff, "target_task"),
-    "conditions": (conditions + known).to_json(),
+    "conditions": ToJson::to_json(conditions + known),
   }
 }
 
@@ -73,7 +73,7 @@ fn guidance_test_request(
   query : Json,
   reference : @bookkeeper.VersionedRecordReference,
 ) -> Json {
-  { "handoff": handoff, "query": query, "lesson": reference.to_json() }
+  { "handoff": handoff, "query": query, "lesson": ToJson::to_json(reference) }
 }
 
 ///|
@@ -110,11 +110,11 @@ async test "task guidance selection exports only exact accepted advice and produ
   assert_eq(lesson_handoff_text(exported, "guidance"), draft.guidance)
   assert_eq(
     lesson_handoff_field(exported, "reference"),
-    record.record.to_json(),
+    ToJson::to_json(record.record),
   )
   assert_eq(
     lesson_handoff_field(lesson_handoff_field(selection, "review"), "receipt"),
-    review.receipt.to_json(),
+    ToJson::to_json(review.receipt),
   )
   assert_eq(lesson_handoff_text(selection, "currentness"), "legacy_unselected")
   assert_false(selection.stringify().contains("outcome_summary"))
@@ -141,7 +141,7 @@ async test "task guidance selection exports only exact accepted advice and produ
     let wire : Json = {
       "handoff": handoff,
       "query": query,
-      "reference": record.record.to_json(),
+      "reference": ToJson::to_json(record.record),
       "query_response": query_response,
       "retrieval_response": retrieval_response,
       "selection_request": request,
@@ -180,7 +180,7 @@ async test "task guidance rejects missing wrong invalidated scope and never conf
   let wrong = guidance_test_set(
     guidance_test_query(handoff, original.applicability),
     "target_task",
-    submission_test_ref("another-task").to_json(),
+    ToJson::to_json(submission_test_ref("another-task")),
   )
   assert_eq(
     outcome_lesson_request(
@@ -316,11 +316,15 @@ async test "task guidance query rejects rewritten identity context and private p
   let valid = guidance_test_handoff()
   for
     bad in [
-      guidance_test_set(valid, "authorizing", true.to_json()),
-      guidance_test_set(valid, "conditions", [].to_json()),
-      guidance_test_set(valid, "source_product", "moonfind".to_json()),
-      guidance_test_set(valid, "task_snapshot", "{}".to_json()),
-      guidance_test_set(valid, "raw_outcome", "private".to_json()),
+      guidance_test_set(valid, "authorizing", ToJson::to_json(true)),
+      guidance_test_set(
+        valid,
+        "conditions",
+        ToJson::to_json(([] : Array[String])),
+      ),
+      guidance_test_set(valid, "source_product", ToJson::to_json("moonfind")),
+      guidance_test_set(valid, "task_snapshot", ToJson::to_json("{}")),
+      guidance_test_set(valid, "raw_outcome", ToJson::to_json("private")),
     ] {
     assert_eq(
       outcome_lesson_request(

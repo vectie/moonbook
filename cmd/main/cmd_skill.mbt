@@ -51,7 +51,7 @@ async fn run_skill_hub(args : Array[String]) -> Unit {
         }
       "-p" | "--port" =>
         if index + 1 < args.length() {
-          port = @string.parse_int(args[index + 1][:], base=10) catch {
+          port = @string.parse_int(args[index + 1][:], radix=10) catch {
             _ => {
               println(
                 "moonbook skill hub usage: moonbook skill hub [root] [-n hostname] [-p port] [-o]",
@@ -116,7 +116,7 @@ async fn run_skill_show(root : String, name : String) -> Unit {
     }
   }
   match maybe_record {
-    Some(record) => println(record.to_json().stringify(indent=2))
+    Some(record) => println(ToJson::to_json(record).stringify(indent=2))
     None => println("moonbook skill show failed: no skill found for \{name}")
   }
 }
@@ -145,7 +145,7 @@ async fn run_skill_compare(root : String, name : String) -> Unit {
       return
     }
   }
-  println(result.to_json().stringify(indent=2))
+  println(ToJson::to_json(result).stringify(indent=2))
 }
 
 ///|

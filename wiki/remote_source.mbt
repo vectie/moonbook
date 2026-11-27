@@ -96,7 +96,7 @@ fn remote_text_extract(body : String) -> String {
     ),
     "noscript",
   )
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let mut inside_tag = false
   for character in body {
     if character == '<' {
@@ -160,7 +160,7 @@ fn remote_remove_element(body : String, tag : String) -> String {
 
 ///|
 fn remote_collapse_whitespace(text : String) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let mut last_was_space = true
   for character in text {
     let is_space = character == ' ' ||

@@ -2,18 +2,21 @@
 pub let moonbook_version : String = "0.5.2"
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct Book {
   items : Array[BookItem]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub enum BookItem {
   Chapter(Chapter)
   Separator
   PartTitle(String)
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct Chapter {
   name : String
   content : String
@@ -22,12 +25,13 @@ pub struct Chapter {
   path : String?
   source_path : String?
   parent_names : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct SectionNumber {
   items : Array[Int32]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn new() -> Book {
@@ -179,7 +183,7 @@ pub fn SectionNumber::to_string(self : SectionNumber) -> String {
   if self.items.is_empty() {
     "0"
   } else {
-    let builder = StringBuilder::new()
+    let builder = StringBuilder()
     for item in self.items {
       builder.write_string(item.to_string())
       builder.write_char('.')

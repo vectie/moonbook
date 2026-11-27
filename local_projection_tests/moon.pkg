@@ -2,7 +2,6 @@ import {
   "moonbitlang/async",
   "vectie/moonbook/wiki",
   "moonbitlang/async/fs",
-  "moonbitlang/core/json",
-}
+} for "test"
 
 supported_targets = "native"

@@ -11,13 +11,17 @@ import {
 // Errors
 
 // Types and methods
-type BookkeeperMoonClawPacket derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookkeeperMoonClawPacket
 
-type BookkeeperMoonClawRequest derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookkeeperMoonClawRequest
 
-type BookkeeperMoonClawResult derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookkeeperMoonClawResult
 
-type BookkeeperMoonClawResultCandidate derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookkeeperMoonClawResultCandidate
 
 type ParsedBookkeeperMoonClawArgs
 

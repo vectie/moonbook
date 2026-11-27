@@ -3,6 +3,7 @@ package "vectie/moonbook/internal/watcher"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -14,7 +15,7 @@ pub fn parse_watch_args(Array[String]) -> WatchOptions?
 
 pub fn parse_watcher_kind(String) -> WatcherKind?
 
-pub async fn rebuild_on_change(Array[String], interval_ms? : Int, filter? : WatchFilter?, async (Array[String]) -> Unit) -> Unit
+pub async fn rebuild_on_change(Array[String], interval_ms? : Int32, filter? : WatchFilter?, async (Array[String]) -> Unit) -> Unit
 
 pub async fn scan_paths(Array[String]) -> Map[String, FileState]
 
@@ -23,29 +24,33 @@ pub async fn scan_paths_filtered(Array[String], WatchFilter?) -> Map[String, Fil
 // Errors
 
 // Types and methods
+#derive(Compare, Eq, @debug.Debug, @json.ToJson)
 pub struct FileState {
   path : String
   kind : String
   mtime : Int64
-} derive(Compare, Eq, ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub struct WatchFilter {
   root : String
   patterns : Array[String]
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub struct WatchOptions {
   root : String
-  interval_ms : Int
+  interval_ms : Int32
   dest_dir : String?
   open_browser : Bool
   watcher_kind : String
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub enum WatcherKind {
   Poll
   Native
-} derive(ToJson, @debug.Debug)
+}
 
 // Type aliases
 

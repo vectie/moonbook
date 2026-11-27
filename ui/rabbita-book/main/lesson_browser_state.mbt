@@ -1,18 +1,21 @@
 ///|
+#derive(FromJson)
 priv struct LessonBrowserEntry {
   lesson : BookkeeperRawRecord
   review : BookkeeperRawReview
   selection_review : Json
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct LessonBrowserExclusion {
   lesson : BookkeeperRawRecord
   lesson_id : String
   reason : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct LessonBrowserResult {
   contract_version : String
   query : Json
@@ -20,7 +23,7 @@ priv struct LessonBrowserResult {
   exclusions : Array[LessonBrowserExclusion]
   activation_authorized : Bool
   external_side_effects_applied : Bool
-} derive(FromJson)
+}
 
 ///|
 priv struct LessonBrowserWorkspace {

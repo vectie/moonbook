@@ -172,7 +172,7 @@ async test "EML ingest retains exact original appends repeats and searches attri
       query.excerpts.any(item => {
         item.citation == citation && item.excerpt.contains(term)
       }),
-      msg=term + ": " + query.to_json().stringify(),
+      msg=term + ": " + ToJson::to_json(query).stringify(),
     )
   }
   let repeated = ingest_source(root, input)
@@ -184,12 +184,12 @@ async test "EML ingest retains exact original appends repeats and searches attri
     @fsx.write_to_file(path + "/support-source.md", page, create=0o644)
     @fsx.write_to_file(
       path + "/import-result.json",
-      result.to_json().stringify(indent=2),
+      ToJson::to_json(result).stringify(indent=2),
       create=0o644,
     )
     @fsx.write_to_file(
       path + "/late-body-query.json",
-      query_wiki(root, "跨团队复盘").to_json().stringify(indent=2),
+      ToJson::to_json(query_wiki(root, "跨团队复盘")).stringify(indent=2),
       create=0o644,
     )
   }

@@ -153,14 +153,14 @@ fn attest_research(draft_fields : Map[String, Json]) -> Json raise {
       "product_id": "moonbook",
       "functionality": "moonwiki",
       "operation": "research-goal",
-      "sources": sources.to_json(),
-      "claims": claims.to_json(),
-      "contradictions": contradictions.to_json(),
-      "limitations": limitations.to_json(),
-      "remaining_information_gaps": gaps.to_json(),
-      "query_lineage": lineage.to_json(),
+      "sources": ToJson::to_json(sources),
+      "claims": ToJson::to_json(claims),
+      "contradictions": ToJson::to_json(contradictions),
+      "limitations": ToJson::to_json(limitations),
+      "remaining_information_gaps": ToJson::to_json(gaps),
+      "query_lineage": ToJson::to_json(lineage),
       "stopping_rationale": string_field(draft_fields, "stopping_rationale"),
-      "web_provenance": web_provenance.to_json(),
+      "web_provenance": ToJson::to_json(web_provenance),
       "research_quality": {
         "provenance_complete": true,
         "tool_provenance_verified": true,
@@ -204,7 +204,7 @@ fn audit_reflection(
     failure_modes: ["the evidence digest or criterion changes"],
     recorded_at,
   }
-  @wiki.reflect_on_observation(observation).to_json()
+  ToJson::to_json(@wiki.reflect_on_observation(observation))
 }
 
 ///|
@@ -278,10 +278,10 @@ fn attest_audit(
       "contract_id": "moonbook.outcome-audit.v1",
       "product_id": "moonbook",
       "operation": "audit-outcome",
-      "criterion_decisions": decisions.to_json(),
-      "open_gaps": open_gaps.to_json(),
-      "residual_risks": residual_risks.to_json(),
-      "metacognitive_reflections": reflections.to_json(),
+      "criterion_decisions": ToJson::to_json(decisions),
+      "open_gaps": ToJson::to_json(open_gaps),
+      "residual_risks": ToJson::to_json(residual_risks),
+      "metacognitive_reflections": ToJson::to_json(reflections),
       "final_claim": final_claim,
       "claim_ceiling": claim_ceiling,
       "physical_readiness": false,

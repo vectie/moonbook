@@ -11,7 +11,7 @@ fn render_inline_with_refs(
   text : String,
   references : Map[String, String],
 ) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let mut i = 0
   while i < text.length() {
     if text[i] == '\\' && i + 1 < text.length() {
@@ -204,7 +204,7 @@ fn inline_text_content(
   text : String,
   references : Map[String, String],
 ) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let mut i = 0
   while i < text.length() {
     if text[i] == '\\' && i + 1 < text.length() {

@@ -46,15 +46,15 @@ test "public version choice uses explicit nullable reference JSON" {
     recorded_at: 2,
   }
   assert_true(
-    selection.to_json()
+    ToJson::to_json(selection)
     is { "expected_head": { "record_id": "review", .. }, .. },
   )
   let decoded : @bookkeeper_store.OutcomeLessonSelection = @json.from_json(
-    selection.to_json(),
+    ToJson::to_json(selection),
   )
   assert_eq(decoded, selection)
   assert_true(
-    { ..selection, expected_head: None, }.to_json()
+    ToJson::to_json({ ..selection, expected_head: None, })
     is { "expected_head": Null, .. },
   )
 }

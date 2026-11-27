@@ -168,17 +168,17 @@ async test "BibTeX import reaches query full inspection and exact retained expor
   assert_eq(query_page_text(root, second.citation), second_page)
   @fsx.write_to_file(
     root + "/import-result.json",
-    imported.to_json().stringify(indent=2),
+    ToJson::to_json(imported).stringify(indent=2),
     create=0o644,
   )
   @fsx.write_to_file(
     root + "/query-guided-setup.json",
-    query_wiki(root, "guided setup").to_json().stringify(indent=2),
+    ToJson::to_json(query_wiki(root, "guided setup")).stringify(indent=2),
     create=0o644,
   )
   @fsx.write_to_file(
     root + "/retained-source.json",
-    retained.to_json().stringify(indent=2),
+    ToJson::to_json(retained).stringify(indent=2),
     create=0o644,
   )
 }

@@ -1,11 +1,13 @@
 ///|
+#derive(ToJson, FromJson)
 priv struct NativeWenyuWrite {
   path : String
   before : String?
   after : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct NativeWenyuIntent {
   contract : String
   root : String
@@ -13,7 +15,7 @@ priv struct NativeWenyuIntent {
   payload_text : String
   outcome : PersistResultOutcome
   writes : Array[NativeWenyuWrite]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 async fn native_wenyu_kind(path : String) -> @fs.FileKind? {
@@ -199,14 +201,14 @@ async fn persist_native_wenyu_import(
       native_wenyu_write(
         normalized_root,
         intent_relative,
-        prepared.to_json().stringify(indent=2),
+        ToJson::to_json(prepared).stringify(indent=2),
       )
       prepared
     }
   }
   if native_wenyu_read(normalized_root, receipt_relative) is Some(text) {
     let outcome : PersistResultOutcome = @json.from_json(@json.parse(text))
-    guard outcome.to_json() == intent.outcome.to_json() else {
+    guard ToJson::to_json(outcome) == ToJson::to_json(intent.outcome) else {
       fail("native Wenyu import receipt does not match its immutable intent")
     }
     // Never rewrite pages or latest.json after commit, including after human
@@ -238,7 +240,7 @@ async fn persist_native_wenyu_import(
   native_wenyu_write(
     normalized_root,
     receipt_relative,
-    intent.outcome.to_json().stringify(indent=2),
+    ToJson::to_json(intent.outcome).stringify(indent=2),
   )
   native_wenyu_checkpoint(intent.writes.length() + 1, fail_after)
   intent.outcome

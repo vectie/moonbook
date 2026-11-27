@@ -220,7 +220,7 @@ async fn ensure_claim_review_items(
     "# Pending Review\n\n## Items\n\n_None yet._\n"
   }
   let review_id = "claim-review-\{slugify_title(source_title)}"
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("### Claim review | \{source_title}\n\n")
   builder.write_string("- Review ID: `\{review_id}`\n")
   builder.write_string("- Source page: [\{source_title}](\{source_link})\n")
@@ -1167,7 +1167,7 @@ fn lowercase_word_candidates(text : String) -> Array[String] {
 ///|
 fn split_words(text : String) -> Array[String] {
   let words : Array[String] = []
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   for c in text {
     if is_word_char(c) {
       builder.write_char(c)

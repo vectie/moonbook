@@ -155,7 +155,7 @@ fn render_footnotes(
   if footnotes.is_empty() {
     return ""
   }
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string(
     "<section class=\"footnotes\"><hr><ol class=\"footnote-definition\">",
   )

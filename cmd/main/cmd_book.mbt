@@ -106,7 +106,7 @@ async fn run_load(root : String) -> Unit {
       return
     }
   }
-  println(book.to_json().stringify(indent=2))
+  println(ToJson::to_json(book).stringify(indent=2))
 }
 
 ///|

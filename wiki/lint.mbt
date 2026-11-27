@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, ToJson)
 pub struct LintFinding {
   kind : String
   path : String?
   message : String
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct LintResult {
   findings : Array[LintFinding]
   report : String
-} derive(Debug, ToJson)
+}
 
 ///|
 pub async fn lint_wiki(root : String) -> LintResult {
@@ -204,7 +206,7 @@ async fn page_content_map(
 
 ///|
 fn maintained_analysis_content(content : String) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let mut in_fence = false
   let mut ignored_section = false
   for raw in strip_moonbook_metadata_block(content).split("\n") {
@@ -684,7 +686,7 @@ fn clamp_line(text : String) -> String {
 
 ///|
 fn lint_report(findings : Array[LintFinding]) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("# Wiki Lint\n\n")
   if findings.is_empty() {
     builder.write_string("No findings.\n")

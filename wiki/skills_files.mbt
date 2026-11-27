@@ -90,7 +90,7 @@ async fn copy_skill_tree_replace(
 
 ///|
 fn skill_slug(name : String) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let mut wrote_dash = false
   let mut wrote_any = false
   for rune in name.to_lower() {

@@ -12,6 +12,7 @@ pub fn product_outcome_submission_receipt_contract_version() -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ProductOutcomeSubmission {
   contract_version : String
   submission : @bookkeeper.VersionedRecordReference
@@ -31,11 +32,12 @@ pub(all) struct ProductOutcomeSubmission {
   capability_version : String?
   capability_change_digest : String?
   capability_summary : String?
-} derive(Debug, Eq)
+}
 
 ///|
 /// The receipt is deliberately non-activating. Replaying the exact submission
 /// after each MoonBook review advances the same durable closure chain.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductOutcomeSubmissionReceipt {
   contract_version : String
   submission : @bookkeeper.VersionedRecordReference
@@ -48,7 +50,7 @@ pub(all) struct ProductOutcomeSubmissionReceipt {
   pending_human_gate : String
   activation_authorized : Bool
   external_side_effects_applied : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn submission_reference_complete(
@@ -231,12 +233,12 @@ async fn intake_product_outcome(
   let deliverable_payload : Json = {
     "contract_version": @bookkeeper.bookkeeper_contract_version(),
     "candidate_schema": "product_outcome_submission.v1",
-    "submission": submission.submission.to_json(),
-    "product_outcome_submission": submission.to_json(),
+    "submission": ToJson::to_json(submission.submission),
+    "product_outcome_submission": ToJson::to_json(submission),
     "source_product": submission.source_product,
     "decision_evidence_id": submission.decision_evidence_id,
     "outcome_summary": submission.outcome_summary,
-    "evidence_refs": submission.evidence_refs.to_json(),
+    "evidence_refs": ToJson::to_json(submission.evidence_refs),
   }
   let deliverable_ref = submission_record_reference(
     submission, "deliverable", deliverable_payload,
@@ -267,7 +269,7 @@ async fn intake_product_outcome(
 
   let result_payload : Json = {
     "contract_version": "moonsuite.product-result.v1",
-    "submission": submission.submission.to_json(),
+    "submission": ToJson::to_json(submission.submission),
     "source_product": submission.source_product,
     "summary": submission.outcome_summary,
     "decision_evidence_id": submission.decision_evidence_id,

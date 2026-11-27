@@ -23,7 +23,7 @@ fn render_navigation(
   items : Array[@core.BookItem],
   current_page : String,
 ) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let search_href = escape_html(
     relative_href(current_page, "__moonbook/search.html"),
   )
@@ -157,7 +157,7 @@ fn render_live_reload_script(config : @core.Config) -> String {
 
 ///|
 fn render_head_assets(config : @core.Config, current_page : String) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   for asset in html_additional_css(config) {
     let href = relative_href(current_page, @pathx.normalize(asset))
     builder.write_string(
@@ -276,7 +276,7 @@ fn render_not_found_head(config : @core.Config) -> String {
 
 ///|
 fn render_not_found_assets(config : @core.Config) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   for asset in html_additional_css(config) {
     builder.write_string(
       "<link rel=\"stylesheet\" href=\"\{escape_html(@pathx.normalize(asset))}\">",

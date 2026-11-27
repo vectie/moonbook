@@ -31,7 +31,7 @@ async test "public task handoff rejects incomplete references without journal ad
   let (status, response) = @bookkeeper_store.outcome_lesson_request(
     root,
     "/api/bookkeeper/lessons/task-handoff",
-    handoff.to_json(),
+    ToJson::to_json(handoff),
   )
   assert_eq(status, 422)
   assert_true(response is { "ok": false, .. })

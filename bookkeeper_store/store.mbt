@@ -203,7 +203,7 @@ pub async fn install_bookkeeper_authority_grant(
   registry.grants.push(grant)
   write_atomic_json(
     bookkeeper_authority_registry_path(root),
-    registry.to_json(),
+    ToJson::to_json(registry),
   )
   registry
 }
@@ -831,5 +831,8 @@ pub async fn replay_bookkeeper_store(root : String) -> BookkeeperStoreSnapshot {
 ///|
 async fn persist_event(root : String, event : BookkeeperJournalEvent) -> Unit {
   ensure_store(root)
-  write_atomic_json(journal_event_path(root, event.event), event.to_json())
+  write_atomic_json(
+    journal_event_path(root, event.event),
+    ToJson::to_json(event),
+  )
 }

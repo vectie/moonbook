@@ -8,21 +8,23 @@ async test "accepted task outcome can enter review through the production lesson
     "/api/bookkeeper/lessons/outcome-import",
     @json.parse(
       (
-        { "handoff": handoff.to_json(), "submission": submission.to_json() } :
-        Json).stringify(),
+        {
+          "handoff": ToJson::to_json(handoff),
+          "submission": ToJson::to_json(submission),
+        } : Json).stringify(),
     ),
   )
   assert_eq(status, 200, msg=response.stringify())
   assert_eq(
     lesson_handoff_field(lesson_handoff_field(response, "result"), "handoff"),
-    handoff.to_json(),
+    ToJson::to_json(handoff),
   )
   assert_eq(
     lesson_handoff_field(
       lesson_handoff_field(response, "result"),
       "activation_authorized",
     ),
-    false.to_json(),
+    ToJson::to_json(false),
   )
   guard lesson_handoff_field(
       lesson_handoff_field(response, "result"),
@@ -61,7 +63,7 @@ async fn task_outcome_test_call(
     root,
     "/api/bookkeeper/lessons/" + operation,
     @json.parse(
-      ({ "handoff": handoff.to_json(), "submission": submission } : Json).stringify(),
+      ({ "handoff": ToJson::to_json(handoff), "submission": submission } : Json).stringify(),
     ),
   )
   assert_eq(status, 200, msg=response.stringify())
@@ -95,7 +97,7 @@ async test "outcome continuation uses existing human reviews and stops before ca
     root,
     "outcome-import",
     handoff,
-    submission.to_json(),
+    ToJson::to_json(submission),
   )
   let first = replay_bookkeeper_store(root)
   assert_eq(first.records.length(), 1)
@@ -106,7 +108,7 @@ async test "outcome continuation uses existing human reviews and stops before ca
       root,
       "outcome-import",
       handoff,
-      submission.to_json(),
+      ToJson::to_json(submission),
     ),
     imported,
   )
@@ -116,7 +118,7 @@ async test "outcome continuation uses existing human reviews and stops before ca
         root,
         "outcome-continue",
         handoff,
-        submission.submission.to_json(),
+        ToJson::to_json(submission.submission),
       ),
       "result",
     ),
@@ -134,7 +136,7 @@ async test "outcome continuation uses existing human reviews and stops before ca
     root,
     "outcome-continue",
     handoff,
-    submission.submission.to_json(),
+    ToJson::to_json(submission.submission),
   )
   assert_eq(
     lesson_handoff_text(task_outcome_test_entry(continued), "state"),
@@ -148,7 +150,7 @@ async test "outcome continuation uses existing human reviews and stops before ca
       root,
       "outcome-continue",
       handoff,
-      submission.submission.to_json(),
+      ToJson::to_json(submission.submission),
     ),
     continued,
   )
@@ -159,7 +161,7 @@ async test "outcome continuation uses existing human reviews and stops before ca
     root,
     "outcome-continue",
     handoff,
-    submission.submission.to_json(),
+    ToJson::to_json(submission.submission),
   )
   assert_eq(
     lesson_handoff_text(task_outcome_test_entry(ready), "state"),
@@ -171,7 +173,7 @@ async test "outcome continuation uses existing human reviews and stops before ca
       root,
       "outcome-import",
       handoff,
-      submission.to_json(),
+      ToJson::to_json(submission),
     ),
   )
   assert_eq(replay_bookkeeper_store(root), reviewed)
@@ -218,7 +220,7 @@ async test "outcome continuation retains rejected and nonfinal review states" {
       root,
       "outcome-import",
       handoff,
-      submission.to_json(),
+      ToJson::to_json(submission),
     )
     task_outcome_test_review(root, imported, "ui-" + label, disposition)
     let before = replay_bookkeeper_store(root)
@@ -226,7 +228,7 @@ async test "outcome continuation retains rejected and nonfinal review states" {
       root,
       "outcome-continue",
       handoff,
-      submission.submission.to_json(),
+      ToJson::to_json(submission.submission),
     )
     assert_eq(
       lesson_handoff_text(task_outcome_test_entry(continued), "state"),
@@ -245,7 +247,7 @@ async test "outcome continuation retains rejected and nonfinal review states" {
     root,
     "outcome-import",
     handoff,
-    submission.to_json(),
+    ToJson::to_json(submission),
   )
   task_outcome_test_review(
     root,
@@ -257,7 +259,7 @@ async test "outcome continuation retains rejected and nonfinal review states" {
     root,
     "outcome-continue",
     handoff,
-    submission.submission.to_json(),
+    ToJson::to_json(submission.submission),
   )
   task_outcome_test_review(
     root,
@@ -270,7 +272,7 @@ async test "outcome continuation retains rejected and nonfinal review states" {
     root,
     "outcome-continue",
     handoff,
-    submission.submission.to_json(),
+    ToJson::to_json(submission.submission),
   )
   assert_eq(
     lesson_handoff_text(task_outcome_test_entry(rejected), "state"),
@@ -289,7 +291,7 @@ async test "outcome import rejects incomplete changed or differently bound submi
       root,
       "outcome-import",
       handoff,
-      submission.to_json(),
+      ToJson::to_json(submission),
     ),
   )
   let before = replay_bookkeeper_store(root)
@@ -317,7 +319,10 @@ async test "outcome import rejects incomplete changed or differently bound submi
     let (status, _) = outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/outcome-import",
-      { "handoff": handoff.to_json(), "submission": invalid.to_json() },
+      {
+        "handoff": ToJson::to_json(handoff),
+        "submission": ToJson::to_json(invalid),
+      },
     )
     assert_eq(status, 422)
     assert_eq(replay_bookkeeper_store(root), before)
@@ -330,7 +335,10 @@ async test "outcome import rejects incomplete changed or differently bound submi
     let (status, _) = outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/outcome-continue",
-      { "handoff": handoff.to_json(), "submission": reference.to_json() },
+      {
+        "handoff": ToJson::to_json(handoff),
+        "submission": ToJson::to_json(reference),
+      },
     )
     assert_eq(status, 422)
     assert_eq(replay_bookkeeper_store(root), before)
@@ -340,8 +348,8 @@ async test "outcome import rejects incomplete changed or differently bound submi
     other,
     "/api/bookkeeper/lessons/outcome-continue",
     {
-      "handoff": handoff.to_json(),
-      "submission": submission.submission.to_json(),
+      "handoff": ToJson::to_json(handoff),
+      "submission": ToJson::to_json(submission.submission),
       "root": root,
     },
   )
@@ -351,8 +359,11 @@ async test "outcome import rejects incomplete changed or differently bound submi
     root,
     "/api/bookkeeper/lessons/outcome-import",
     {
-      "handoff": { ..handoff, task_snapshot: handoff.task_snapshot + " ", }.to_json(),
-      "submission": submission.to_json(),
+      "handoff": ToJson::to_json({
+        ..handoff,
+        task_snapshot: handoff.task_snapshot + " ",
+      }),
+      "submission": ToJson::to_json(submission),
     },
   )
   assert_eq(status, 422)
@@ -370,7 +381,7 @@ async test "outcome continuation resumes interrupted intake using the saved exac
       source_root,
       "outcome-import",
       handoff,
-      submission.to_json(),
+      ToJson::to_json(submission),
     ),
   )
   let record = replay_bookkeeper_store(source_root).records[0]
@@ -384,7 +395,7 @@ async test "outcome continuation resumes interrupted intake using the saved exac
     root,
     "outcome-continue",
     handoff,
-    submission.submission.to_json(),
+    ToJson::to_json(submission.submission),
   )
   assert_eq(
     lesson_handoff_text(task_outcome_test_entry(recovered), "state"),
@@ -404,7 +415,7 @@ async test "concurrent outcome retries create one assessment and ambiguous revie
     root,
     "outcome-import",
     handoff,
-    submission.to_json(),
+    ToJson::to_json(submission),
   )
   task_outcome_test_review(
     root,
@@ -421,7 +432,7 @@ async test "concurrent outcome retries create one assessment and ambiguous revie
             root,
             "outcome-continue",
             handoff,
-            submission.submission.to_json(),
+            ToJson::to_json(submission.submission),
           ),
         )
       })
@@ -449,8 +460,8 @@ async test "concurrent outcome retries create one assessment and ambiguous revie
     root,
     "/api/bookkeeper/lessons/outcome-continue",
     {
-      "handoff": handoff.to_json(),
-      "submission": submission.submission.to_json(),
+      "handoff": ToJson::to_json(handoff),
+      "submission": ToJson::to_json(submission.submission),
     },
   )
   assert_eq(status, 422)
@@ -471,12 +482,12 @@ async test "actual Proj bytes produce an ordered outcome review wire without pre
       id="outcome-native-wire",
     )
     let import_request : Json = {
-      "handoff": handoff.to_json(),
-      "submission": submission.to_json(),
+      "handoff": ToJson::to_json(handoff),
+      "submission": ToJson::to_json(submission),
     }
     let continue_request : Json = {
-      "handoff": handoff.to_json(),
-      "submission": submission.submission.to_json(),
+      "handoff": ToJson::to_json(handoff),
+      "submission": ToJson::to_json(submission.submission),
     }
     let initial = resolve_outcome_lesson_handoff(root, handoff)
     assert_eq(
@@ -487,7 +498,7 @@ async test "actual Proj bytes produce an ordered outcome review wire without pre
       root,
       "outcome-import",
       handoff,
-      submission.to_json(),
+      ToJson::to_json(submission),
     )
     task_outcome_test_review(
       root,
@@ -498,14 +509,14 @@ async test "actual Proj bytes produce an ordered outcome review wire without pre
     let (ready_status, ready_to_continue) = outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/task-handoff",
-      handoff.to_json(),
+      ToJson::to_json(handoff),
     )
     assert_eq(ready_status, 200)
     let continued = task_outcome_test_call(
       root,
       "outcome-continue",
       handoff,
-      submission.submission.to_json(),
+      ToJson::to_json(submission.submission),
     )
     task_outcome_test_review(
       root,
@@ -516,7 +527,7 @@ async test "actual Proj bytes produce an ordered outcome review wire without pre
     let (status, reviewed) = outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/task-handoff",
-      handoff.to_json(),
+      ToJson::to_json(handoff),
     )
     assert_eq(status, 200)
     assert_eq(
@@ -531,8 +542,8 @@ async test "actual Proj bytes produce an ordered outcome review wire without pre
     )
     let wire : Json = {
       "fixture": "synthetic exact Proj producer bytes plus current native outcome handlers",
-      "handoff": handoff.to_json(),
-      "submission": submission.to_json(),
+      "handoff": ToJson::to_json(handoff),
+      "submission": ToJson::to_json(submission),
       "initial": initial,
       "import_request": import_request,
       "imported": imported,
@@ -541,7 +552,7 @@ async test "actual Proj bytes produce an ordered outcome review wire without pre
       "continued": continued,
       "reviewed": reviewed,
       "journal_root": root,
-      "snapshot": snapshot.to_json(),
+      "snapshot": ToJson::to_json(snapshot),
     }
     @fs.write_file(
       output,
@@ -566,7 +577,7 @@ async test "outcome review readback and exact retries survive a fresh process" {
     let (status, readback) = outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/task-handoff",
-      handoff.to_json(),
+      ToJson::to_json(handoff),
     )
     assert_eq(status, 200)
     assert_eq(readback, lesson_handoff_field(wire, "reviewed"))
@@ -634,7 +645,7 @@ async test "actual UI serialized outcome requests advance the native handler fro
     assert_eq(status, 200)
     assert_eq(reviewed, lesson_handoff_field(wire, "reviewed"))
     assert_eq(
-      replay_bookkeeper_store(root).to_json(),
+      ToJson::to_json(replay_bookkeeper_store(root)),
       lesson_handoff_field(wire, "snapshot"),
     )
     println(

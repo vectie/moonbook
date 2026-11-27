@@ -17,7 +17,7 @@ async fn ensure_maintenance_plan_entry(
     maintenance_plan_text()
   }
   let source_link = relative_from_page("wiki/" + relative_page, source_page)
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("### \{title}\n\n")
   builder.write_string("- Kind: `\{kind}`\n")
   builder.write_string("- Source: [\{source_page}](\{source_link})\n")

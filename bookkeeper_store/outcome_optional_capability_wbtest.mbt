@@ -50,11 +50,11 @@ async test "capture baseline legacy outcome bytes and persisted no-change journa
     assert_eq(final_receipt.state, "closed_no_capability_change")
     let fixture : Json = {
       "fixture": "Captured before optional-capability implementation; complete legacy descriptor",
-      "submission_text": submission.to_json().stringify(),
-      "closure_text": closure.to_json().stringify(),
-      "receipt": final_receipt.to_json(),
+      "submission_text": ToJson::to_json(submission).stringify(),
+      "closure_text": ToJson::to_json(closure).stringify(),
+      "receipt": ToJson::to_json(final_receipt),
       "root": root,
-      "snapshot": replay_bookkeeper_store(root).to_json(),
+      "snapshot": ToJson::to_json(replay_bookkeeper_store(root)),
     }
     @fs.write_file(path, fixture.stringify(indent=2), create_mode=CreateNew)
   }
@@ -62,7 +62,7 @@ async test "capture baseline legacy outcome bytes and persisted no-change journa
 
 ///|
 async test "no-gap outcome permits omitted descriptor without a sentinel identity" {
-  let wire = optional_capability_legacy_submission().to_json()
+  let wire = ToJson::to_json(optional_capability_legacy_submission())
   guard wire is Object(fields) else { fail("submission object") }
   for
     key in [
@@ -71,7 +71,7 @@ async test "no-gap outcome permits omitted descriptor without a sentinel identit
     ignore(fields.remove(key))
   }
   let submission : ProductOutcomeSubmission = @json.from_json(wire)
-  assert_eq(submission.to_json(), wire)
+  assert_eq(ToJson::to_json(submission), wire)
   let root = @fs.tmpdir(prefix="book-no-change-omitted-")
   let first = submit_product_outcome(root, submission)
   assert_eq(first.state, "deliverable_review_required")
@@ -90,15 +90,15 @@ async test "complete legacy outcome bytes summaries and durable journal replay a
     let closure : ProductOutcomeClosureRequest = @json.from_json(
       @json.parse(closure_text),
     )
-    assert_eq(submission.to_json().stringify(), submission_text)
-    assert_eq(closure.to_json().stringify(), closure_text)
+    assert_eq(ToJson::to_json(submission).stringify(), submission_text)
+    assert_eq(ToJson::to_json(closure).stringify(), closure_text)
     let root = lesson_handoff_text(fixture, "root")
     let before : BookkeeperStoreSnapshot = @json.from_json(
       lesson_handoff_field(fixture, "snapshot"),
     )
     assert_eq(replay_bookkeeper_store(root), before)
     assert_eq(
-      submit_product_outcome(root, submission).to_json(),
+      ToJson::to_json(submit_product_outcome(root, submission)),
       lesson_handoff_field(fixture, "receipt"),
     )
     let receipt : ProductOutcomeSubmissionReceipt = @json.from_json(

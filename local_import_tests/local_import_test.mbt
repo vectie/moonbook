@@ -274,7 +274,11 @@ async test "Town exact import retains its distinct source binding and receipt" {
     ),
   }
   let binding_path = root + "/binding.json"
-  @fsx.write_to_file(binding_path, binding.to_json().stringify(), create=0o644)
+  @fsx.write_to_file(
+    binding_path,
+    ToJson::to_json(binding).stringify(),
+    create=0o644,
+  )
   let receipt = @agent.import_agent_bundle_exact(
     package_path,
     root + "/town",
@@ -287,6 +291,6 @@ async test "Town exact import retains its distinct source binding and receipt" {
   assert_eq(receipt.status, "complete")
   assert_eq(
     @fsx.read_file(root + "/town/state/portable-source-binding.json"),
-    receipt.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(receipt).stringify(indent=2) + "\n",
   )
 }

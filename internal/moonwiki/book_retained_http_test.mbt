@@ -140,7 +140,7 @@ async test "retained source real native HTTP generated ingest complete Unicode C
         "source": {
           "text": String(text),
           "bytes_base64": String(encoded),
-          "size": Number(size),
+          "size": Number(size, ..),
           "digest": String(digest),
           ..
         },

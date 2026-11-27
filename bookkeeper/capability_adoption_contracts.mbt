@@ -8,45 +8,51 @@ pub fn capability_adoption_contract_version() -> String {
 ///|
 /// Explicit evaluation outcome. A declared pass is still non-authorizing until
 /// every test, evidence, metric, rollback, and exact-link check succeeds.
+#derive(Debug, Eq, ToJson)
 pub(all) enum CapabilityEvaluationResult {
   Passed
   Failed
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Metric evidence may be a direct observation or an immutable receipt.
+#derive(Debug, Eq, ToJson)
 pub(all) enum CapabilityMetricKind {
   MetricObservation
   MetricReceipt
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Versioned digest of one artifact reported as changed by MoonCode.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ChangedArtifactReference {
   artifact_id : String
   artifact_version : String
   artifact_digest : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// One declared test result with exact versioned supporting evidence.
+#derive(Debug, Eq, ToJson)
 pub(all) struct CapabilityTestResult {
   test_record : VersionedRecordReference
   complete : Bool
   passed : Bool
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// One versioned metric observation or receipt with exact evidence linkage.
+#derive(Debug, Eq, ToJson)
 pub(all) struct CapabilityMetricRecord {
   metric : VersionedRecordReference
   kind : CapabilityMetricKind
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Typed fail-closed findings for result, evaluation, and adoption review.
+#derive(Debug, Eq, ToJson)
 pub(all) enum CapabilityAdoptionIssue {
   MissingAdoptionReference(String)
   InvalidAdoptionContract(String)
@@ -68,11 +74,12 @@ pub(all) enum CapabilityAdoptionIssue {
   AdoptionAttestationMismatch(String)
   NonHumanAdoptionAttestation(ReviewerKind)
   UnauthorizedAdoptionReviewer
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Opaque, canonical MoonCode result bound to one exact prior human-attested
 /// work-order projection, proposal, and accepted learning receipt.
+#derive(Debug, Eq, ToJson)
 pub struct MoonCodeWorkResultCandidate {
   contract_version : String
   result : VersionedRecordReference
@@ -88,16 +95,17 @@ pub struct MoonCodeWorkResultCandidate {
   changed_artifacts : ReadOnlyArray[ChangedArtifactReference]
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Fail-closed result-binding decision. No candidate is exposed on any issue.
+#derive(Debug, Eq, ToJson)
 pub struct MoonCodeWorkResultDecision {
   contract_version : String
   issues : ReadOnlyArray[CapabilityAdoptionIssue]
   candidate : MoonCodeWorkResultCandidate?
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn MoonCodeWorkResultDecision::is_candidate(
@@ -109,6 +117,7 @@ pub fn MoonCodeWorkResultDecision::is_candidate(
 ///|
 /// Immutable evaluation of one exact result candidate. Invalid, failed, and
 /// incomplete evaluations remain inspectable but cannot authorize adoption.
+#derive(Debug, Eq, ToJson)
 pub struct CapabilityEvaluation {
   contract_version : String
   evaluation : VersionedRecordReference
@@ -121,7 +130,7 @@ pub struct CapabilityEvaluation {
   issues : ReadOnlyArray[CapabilityAdoptionIssue]
   passing : Bool
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn CapabilityEvaluation::is_passing(self : CapabilityEvaluation) -> Bool {
@@ -133,6 +142,7 @@ pub fn CapabilityEvaluation::is_passing(self : CapabilityEvaluation) -> Bool {
 
 ///|
 /// Opaque adoption authority statement over every exact reviewed input.
+#derive(Debug, Eq, ToJson)
 pub struct CapabilityAdoptionAttestation {
   contract_version : String
   attestation : VersionedRecordReference
@@ -153,11 +163,12 @@ pub struct CapabilityAdoptionAttestation {
   old_capability : VersionedRecordReference
   new_capability : VersionedRecordReference
   rollback : VersionedRecordReference
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Immutable reviewed authorization value. There is no public constructor and
 /// no operation that applies, executes, installs, persists, or deploys it.
+#derive(Debug, Eq, ToJson)
 pub struct CapabilityVersionReceipt {
   contract_version : String
   receipt : VersionedRecordReference
@@ -186,7 +197,7 @@ pub struct CapabilityVersionReceipt {
   rollback : VersionedRecordReference
   adoption_authorized : Bool
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// The receipt is an authorization value only and is always non-applying.
@@ -199,6 +210,7 @@ pub fn CapabilityVersionReceipt::has_side_effects(
 ///|
 /// Auditable adoption decision. Only a validated `Accept` can carry a receipt;
 /// all decisions explicitly record that no side effect was applied.
+#derive(Debug, Eq, ToJson)
 pub struct CapabilityAdoptionDecision {
   contract_version : String
   decision : VersionedRecordReference
@@ -209,7 +221,7 @@ pub struct CapabilityAdoptionDecision {
   issues : ReadOnlyArray[CapabilityAdoptionIssue]
   version_receipt : CapabilityVersionReceipt?
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn CapabilityAdoptionDecision::is_authorized(

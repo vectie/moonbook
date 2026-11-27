@@ -1,6 +1,7 @@
 ///|
 /// Deliberately curated reader snapshot. Raw records, grants, task handoffs and
 /// hidden payload fields never enter the planning notebook or its export.
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonNotebookSnapshot {
   reference : BookkeeperRecordReference
   lesson_id : String
@@ -14,23 +15,25 @@ priv struct LessonNotebookSnapshot {
   reviewer : String
   review_summary : String
   selection_review : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonNotebookItem {
   snapshot : LessonNotebookSnapshot
   stance : String
   note : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonNotebookDraft {
   schema : String
   question : String
   decision : String
   uncertainty : String
   items : Array[LessonNotebookItem]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 extend LessonNotebookDraft with ToJson::{to_json}

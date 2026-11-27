@@ -14,17 +14,19 @@ pub fn product_outcome_closure_receipt_contract_version() -> String {
 /// A product-supplied, evidence-bound statement for one Three-Gap dimension.
 /// MoonBook validates and canonicalizes these statements; it does not ask an
 /// LLM to invent or reclassify them.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductOutcomeGapStatement {
   present : Bool
   severity : Int32
   summary : String
   evidence_refs : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Generic closure request. The deliverable, product result, evidence set, and
 /// named-human acceptance receipt must already exist in the durable store with
 /// exact identity/version/digest linkage.
+#derive(Debug, Eq)
 pub(all) struct ProductOutcomeClosureRequest {
   contract_version : String
   request : @bookkeeper.VersionedRecordReference
@@ -44,12 +46,13 @@ pub(all) struct ProductOutcomeClosureRequest {
   capability_version : String?
   capability_change_digest : String?
   capability_summary : String?
-} derive(Debug, Eq)
+}
 
 ///|
 /// Durable progress receipt. Replaying the same request after a named human
 /// reviews the assessment or proposal advances the same chain. No field in the
 /// receipt grants activation authority.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductOutcomeClosureReceipt {
   contract_version : String
   request : @bookkeeper.VersionedRecordReference
@@ -66,7 +69,7 @@ pub(all) struct ProductOutcomeClosureReceipt {
   activation_authorized : Bool
   workspace_records_applied : Bool
   external_side_effects_applied : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn closure_record_complete(
@@ -378,16 +381,18 @@ fn closure_proposal_payload(
       provenance_ref: reference.provenance_ref,
     })
   }
-  @bookkeeper.CapabilityProposal::new(
-    proposal_id=request.request.record_id + ".capability-proposal",
-    proposal_version=request.request.record_version,
-    capability_id~,
-    capability_version~,
-    owner_route=request.owner_route,
-    change_digest~,
-    summary~,
-    evidence_refs=legacy_evidence,
-  ).to_json()
+  ToJson::to_json(
+    @bookkeeper.CapabilityProposal::new(
+      proposal_id=request.request.record_id + ".capability-proposal",
+      proposal_version=request.request.record_version,
+      capability_id~,
+      capability_version~,
+      owner_route=request.owner_route,
+      change_digest~,
+      summary~,
+      evidence_refs=legacy_evidence,
+    ),
+  )
 }
 
 ///|
@@ -427,13 +432,13 @@ async fn prepare_product_outcome_assessment(
   let outcome_payload : Json = {
     "contract_version": @bookkeeper.three_gap_contract_version(),
     "schema": "product_outcome_binding.v1",
-    "request": request.request.to_json(),
-    "deliverable": deliverable.record.to_json(),
-    "result": result.envelope.to_json(),
-    "deliverable_review": deliverable_review.receipt.to_json(),
+    "request": ToJson::to_json(request.request),
+    "deliverable": ToJson::to_json(deliverable.record),
+    "result": ToJson::to_json(result.envelope),
+    "deliverable_review": ToJson::to_json(deliverable_review.receipt),
     "observed_at": request.observed_at,
     "summary": request.outcome_summary,
-    "evidence_refs": evidence.to_json(),
+    "evidence_refs": ToJson::to_json(evidence),
   }
   let outcome_ref = closure_reference(
     request.request,
@@ -477,10 +482,10 @@ async fn prepare_product_outcome_assessment(
   let assessment_payload : Json = {
     "contract_version": @bookkeeper.three_gap_contract_version(),
     "candidate_schema": "three_gap_assessment.v1",
-    "request": request.request.to_json(),
-    "subject": outcome_ref.to_json(),
-    "assessment": assessment.to_json(),
-    "evidence_refs": evidence.to_json(),
+    "request": ToJson::to_json(request.request),
+    "subject": ToJson::to_json(outcome_ref),
+    "assessment": ToJson::to_json(assessment),
+    "evidence_refs": ToJson::to_json(evidence),
   }
   let assessment_ref = closure_reference(
     request.request,
@@ -648,14 +653,14 @@ pub async fn close_product_outcome(
 
   let handoff_payload : Json = {
     "contract_version": "moonbook.bookkeeper.capability_handoff.v1",
-    "request": request.request.to_json(),
-    "proposal": proposal_ref.to_json(),
-    "proposal_review": proposal_review.unwrap().receipt.to_json(),
-    "outcome_binding": outcome_ref.to_json(),
-    "three_gap_assessment": assessment_ref.to_json(),
+    "request": ToJson::to_json(request.request),
+    "proposal": ToJson::to_json(proposal_ref),
+    "proposal_review": ToJson::to_json(proposal_review.unwrap().receipt),
+    "outcome_binding": ToJson::to_json(outcome_ref),
+    "three_gap_assessment": ToJson::to_json(assessment_ref),
     "activation_authorized": false,
     "required_next_gate": "moonflow_evaluation_and_separate_activation_review",
-    "evidence_refs": evidence.to_json(),
+    "evidence_refs": ToJson::to_json(evidence),
   }
   let handoff_ref = closure_reference(
     request.request,

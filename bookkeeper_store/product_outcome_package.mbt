@@ -76,7 +76,7 @@ fn product_outcome_packages(
     guard find_record(snapshot, envelope.subject) is Some(deliverable) &&
       deliverable.stage == DeliverableAcceptance &&
       lesson_handoff_field(deliverable.payload, "product_outcome_submission") ==
-      submission.to_json() else {
+      ToJson::to_json(submission) else {
       fail("Saved source package has no matching deliverable")
     }
     if result.any(item => item.0.submission == submission.submission) {
@@ -105,7 +105,7 @@ fn product_package_readback(
       record.stage == ThreeGapFinding &&
       review.stage == ThreeGapFinding &&
       lesson_handoff_field(record.payload, "request") ==
-      submission.submission.to_json() &&
+      ToJson::to_json(submission.submission) &&
       snapshot.records.any(outcome => {
         outcome.stage == OutcomeBinding &&
         outcome.source_product == submission.source_product &&
@@ -113,7 +113,7 @@ fn product_package_readback(
         record.subject == Some(outcome.record) &&
         record.links.contains(outcome.record) &&
         lesson_handoff_field(outcome.payload, "request") ==
-        submission.submission.to_json()
+        ToJson::to_json(submission.submission)
       })
     })
   })
@@ -122,7 +122,7 @@ fn product_package_readback(
     "package_digest": lesson_handoff_field(source_pack, "package_digest"),
     "package": source_pack,
     "progress": progress,
-    "reviews": reviews.to_json(),
+    "reviews": ToJson::to_json(reviews),
     "activation_authorized": false,
     "external_side_effects_applied": false,
   }

@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum GoalIntentClass {
   ResearchOutcome
   SoftwareArtifact
   PhysicalSystemDigitalTwin
   GeneralDigitalArtifact
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn GoalIntentClass::id(self : GoalIntentClass) -> String {
@@ -17,6 +18,7 @@ pub fn GoalIntentClass::id(self : GoalIntentClass) -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GoalCompileRecord {
   contract_id : String
   goal_path : String
@@ -25,9 +27,10 @@ pub(all) struct GoalCompileRecord {
   graph_path : String
   intent_class : String
   graph : Json
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct GoalRuntimeRecord {
   contract_id : String
   capabilities_path : String
@@ -35,7 +38,7 @@ pub(all) struct GoalRuntimeRecord {
   review_policy_path : String
   envelope_request_path : String
   expected_artifacts : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn classify_goal_intent(goal : String) -> GoalIntentClass {
@@ -464,7 +467,7 @@ pub async fn compile_goal_file(
   let assumptions_path = book_root + "/flow/goal-compilation.json"
   @fsx.write_to_file(
     declaration_path,
-    document.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(document).stringify(indent=2) + "\n",
     create=0o644,
   )
   @fsx.write_to_file(graph_path, graph.stringify(indent=2) + "\n", create=0o644)
@@ -510,8 +513,8 @@ fn goal_capability_json(
       "protocol": "moonflow.adapter.v1",
       "operations": [binding.operation],
       "authority_classes": [action.requested_authority],
-      "input_contracts": binding.input_contracts.to_json(),
-      "output_contracts": binding.output_contracts.to_json(),
+      "input_contracts": ToJson::to_json(binding.input_contracts),
+      "output_contracts": ToJson::to_json(binding.output_contracts),
       "claim_ceiling": binding.required_claim,
       "healthy": true,
       "supports_cancel": true,
@@ -733,10 +736,12 @@ pub async fn prepare_goal_unattended_runtime(
       (
         {
           "product_id": action.executor_product,
-          "operations": operations.to_json(),
+          "operations": ToJson::to_json(operations),
           "authority_ceiling": authority.id(),
           "claim_ceiling": claim.id(),
-          "artifact_prefixes": goal_artifact_prefixes(safe_book_id).to_json(),
+          "artifact_prefixes": ToJson::to_json(
+            goal_artifact_prefixes(safe_book_id),
+          ),
         } : Json),
     )
   }

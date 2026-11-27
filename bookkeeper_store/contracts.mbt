@@ -9,6 +9,7 @@ pub fn bookkeeper_transport_contract_version() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum BookkeeperStage {
   DeliverableAcceptance
   OutcomeBinding
@@ -20,7 +21,7 @@ pub(all) enum BookkeeperStage {
   MoonCodeResult
   Evaluation
   Adoption
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn BookkeeperStage::id(self : BookkeeperStage) -> String {
@@ -52,6 +53,7 @@ pub fn BookkeeperStage::is_reviewable(self : BookkeeperStage) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DurableBookkeeperRecord {
   contract_version : String
   record : @bookkeeper.VersionedRecordReference
@@ -70,20 +72,22 @@ pub(all) struct DurableBookkeeperRecord {
   recorded_at : Int32
   payload : Json
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// JSON-facing reviewer authority snapshot. The core Bookkeeper type keeps
 /// evidence immutable; the store copies it into an owned array for replay.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoreReviewerAuthority {
   grant : @bookkeeper.VersionedRecordReference
   reviewer_id : String
   authority_ref : String
   authorized : Bool
   evidence_refs : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperAuthorityGrant {
   contract_version : String
   grant : @bookkeeper.VersionedRecordReference
@@ -93,15 +97,17 @@ pub(all) struct BookkeeperAuthorityGrant {
   evidence_refs : Array[String]
   active : Bool
   granted_at : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperAuthorityRegistry {
   contract_version : String
   grants : Array[BookkeeperAuthorityGrant]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GovernedReviewMutation {
   contract_version : String
   mutation : @bookkeeper.VersionedRecordReference
@@ -114,9 +120,10 @@ pub(all) struct GovernedReviewMutation {
   evidence_refs : Array[@bookkeeper.VersionedEvidenceReference]
   summary : String
   decided_at : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GovernedReviewReceipt {
   contract_version : String
   mutation : @bookkeeper.VersionedRecordReference
@@ -133,15 +140,17 @@ pub(all) struct GovernedReviewReceipt {
   issues : Array[String]
   review_complete : Bool
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum EnvelopeDirection {
   Ingress
   Egress
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperTransportEnvelope {
   contract_version : String
   envelope : @bookkeeper.VersionedRecordReference
@@ -157,9 +166,10 @@ pub(all) struct BookkeeperTransportEnvelope {
   payload : Json
   external_activation_allowed : Bool
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperJournalEvent {
   contract_version : String
   sequence : Int32
@@ -169,9 +179,10 @@ pub(all) struct BookkeeperJournalEvent {
   record : DurableBookkeeperRecord?
   review : GovernedReviewReceipt?
   envelope : BookkeeperTransportEnvelope?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperStoreSnapshot {
   contract_version : String
   mut last_sequence : Int32
@@ -179,9 +190,10 @@ pub(all) struct BookkeeperStoreSnapshot {
   reviews : Array[GovernedReviewReceipt]
   envelopes : Array[BookkeeperTransportEnvelope]
   replay_issues : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperMutationResult {
   accepted : Bool
   idempotent : Bool
@@ -189,50 +201,55 @@ pub(all) struct BookkeeperMutationResult {
   review : GovernedReviewReceipt?
   issues : Array[String]
   ui_state_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Explicit operator request to project one accepted capability proposal into
 /// a non-executing MoonCode work order. All remaining values are derived from
 /// the durable proposal, its exact accepted review, and the installed grant.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GovernedWorkOrderBridgeRequest {
   contract_version : String
   proposal : @bookkeeper.VersionedRecordReference
   proposal_review : @bookkeeper.VersionedRecordReference
   authority_grant : @bookkeeper.VersionedRecordReference
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Separate operator authorization for handing an accepted work order to the
 /// generic transport boundary. This action cannot activate or execute it.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GovernedWorkOrderEgressRequest {
   contract_version : String
   work_order : @bookkeeper.VersionedRecordReference
   work_order_review : @bookkeeper.VersionedRecordReference
   authority_grant : @bookkeeper.VersionedRecordReference
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Exact egress selection used by the optional draft-only MoonClaw importer.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonCodeDraftImportRequest {
   contract_version : String
   envelope : @bookkeeper.VersionedRecordReference
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Idempotent delivery identity for one exact reviewed work-order egress.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonCodeDraftDeliveryRequest {
   contract_version : String
   delivery_id : String
   delivery_version : String
   envelope : @bookkeeper.VersionedRecordReference
   expected_envelope_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Durable pre-import plan. A persisted plan is a fail-closed claim: if the
 /// importer outcome is interrupted before its receipt is committed, replay
 /// cannot silently submit the packet again.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonCodeDraftDeliveryPlan {
   contract_version : String
   request : MoonCodeDraftDeliveryRequest
@@ -246,11 +263,12 @@ pub(all) struct MoonCodeDraftDeliveryPlan {
   claim_digest : String
   already_imported : Bool
   existing_receipt : MoonCodeDraftImportReceipt?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Immutable evidence that MoonClaw accepted a draft proposal only. The false
 /// authority fields are invariants and can never be promoted by this adapter.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonCodeDraftImportReceipt {
   contract_version : String
   receipt : @bookkeeper.VersionedRecordReference
@@ -268,4 +286,4 @@ pub(all) struct MoonCodeDraftImportReceipt {
   executed : Bool
   external_effect_authorized : Bool
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}

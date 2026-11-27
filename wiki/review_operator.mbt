@@ -413,9 +413,9 @@ pub async fn review_operator_request(
           )
       }
       let fields : Map[String, Json] = {
-        "schema": "moonbook.wiki-review-operator.v1".to_json(),
-        "ok": false.to_json(),
-        "error": message.to_json(),
+        "schema": ToJson::to_json("moonbook.wiki-review-operator.v1"),
+        "ok": ToJson::to_json(false),
+        "error": ToJson::to_json(message),
       }
       let review_id = review_operator_text(body, "review_id")
       if review_id != "" {

@@ -5,7 +5,7 @@ fn observation(
   limit_value~ : Double = 15.0,
   outcome~ : String = "blocked",
   next_action_present~ : Bool = false,
-) -> BookkeeperObservation {
+) -> @wiki.BookkeeperObservation {
   {
     observation_id: "selene-route-edge-17",
     book_id: "selene-crater-service-rover",
@@ -87,7 +87,7 @@ async test "Bookkeeper proposal compiles with canonical authority and source dig
   let observation_path = root + "/observation.json"
   @fsx.write_to_file(
     observation_path,
-    observation().to_json().stringify(indent=2),
+    ToJson::to_json(observation()).stringify(indent=2),
   )
   let record = @wiki.reflect_bookkeeper_file(root, observation_path)
   let document = @wiki.decode_executable_document(
@@ -113,13 +113,13 @@ async test "reviewed high-confidence procedure promotion becomes durable memory"
   let observation_path = root + "/observation.json"
   @fsx.write_to_file(
     observation_path,
-    observation(
-      measured_value=11.0,
-      outcome="accepted",
-      next_action_present=true,
-    )
-    .to_json()
-    .stringify(indent=2),
+    ToJson::to_json(
+      observation(
+        measured_value=11.0,
+        outcome="accepted",
+        next_action_present=true,
+      ),
+    ).stringify(indent=2),
   )
   let record = @wiki.reflect_bookkeeper_file(root, observation_path)
   let review_ref = "reviews/procedure-promotion.json"
@@ -183,7 +183,10 @@ async test "complete spatial reference study becomes candidate procedural memory
   @fsx.write_to_file(root + "/artifacts/habitat.glb", "fixture")
   @fsx.write_to_file(root + "/artifacts/habitat-transform.json", "{}")
   let study_path = root + "/study.json"
-  @fsx.write_to_file(study_path, spatial_study().to_json().stringify(indent=2))
+  @fsx.write_to_file(
+    study_path,
+    ToJson::to_json(spatial_study()).stringify(indent=2),
+  )
   let record = @wiki.record_spatial_reference_file(root, study_path)
   assert_true(@fsx.exists(record.study_path))
   assert_true(record.reflection_record.reflection.gaps.is_empty())
@@ -206,9 +209,9 @@ async test "unknown spatial scale remains an information gap and cannot become h
   let study_path = root + "/study.json"
   @fsx.write_to_file(
     study_path,
-    spatial_study(unknowns=["no reliable real-world dimension is visible"])
-    .to_json()
-    .stringify(indent=2),
+    ToJson::to_json(
+      spatial_study(unknowns=["no reliable real-world dimension is visible"]),
+    ).stringify(indent=2),
   )
   let record = @wiki.record_spatial_reference_file(root, study_path)
   assert_true(

@@ -27,13 +27,13 @@ async test "no change owner summary persists through public Book API without acc
   let outcome = @native_wenyu_import.persist(root, envelope)
   assert_eq(outcome, @native_wenyu_import.persist(root, envelope))
   guard outcome is Object(fields) else { fail("expected outcome") }
-  assert_eq(fields["review_queued"], true.to_json())
-  assert_eq(fields["notify_town"], true.to_json())
+  assert_eq(fields["review_queued"], ToJson::to_json(true))
+  assert_eq(fields["notify_town"], ToJson::to_json(true))
   guard fields["executable_event"] is Object(event) else {
     fail("expected review event")
   }
-  assert_eq(event["accepted"], false.to_json())
-  assert_eq(event["event_type"], "review_required".to_json())
+  assert_eq(event["accepted"], ToJson::to_json(false))
+  assert_eq(event["event_type"], ToJson::to_json("review_required"))
   guard result is Object(result_fields) else { fail("expected result") }
   assert_eq(event["summary"], result_fields["summary"])
   assert_eq(event["artifacts"], result_fields["artifacts"])

@@ -18,7 +18,7 @@ fn agent_basename(path : String) -> String {
 
 ///|
 fn agent_slug(value : String) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let mut dash = false
   let mut wrote_any = false
   for rune in value.to_lower() {
@@ -273,7 +273,9 @@ fn agent_unsigned_bundle(bundle : AgentBundle) -> AgentBundle {
 
 ///|
 fn agent_bundle_digest(bundle : AgentBundle) -> String {
-  @wiki.executable_sha256(agent_unsigned_bundle(bundle).to_json().stringify())
+  @wiki.executable_sha256(
+    ToJson::to_json(agent_unsigned_bundle(bundle)).stringify(),
+  )
 }
 
 ///|
@@ -469,7 +471,7 @@ pub async fn build_agent_bundle(
   agent_collect_outputs(normalized_root, outputs, files)
   files.sort_by((left, right) => left.path.compare(right.path))
   exclusions.sort_by((left, right) => left.path.compare(right.path))
-  let created_at = @env.now().to_int64()
+  let created_at = @env.now().reinterpret_as_int64()
   let initial : AgentBundle = {
     contract: agent_bundle_contract(),
     agent_id: knowledge.book_id,
@@ -515,7 +517,7 @@ pub async fn pack_agent(
   )
   @fsx.write_to_file(
     path,
-    bundle.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(bundle).stringify(indent=2) + "\n",
     create=0o644,
   )
   path

@@ -73,7 +73,7 @@ async test "Book search real temporary Book native query socket host and immutab
     is { "excerpts": excerpts, "brief": String(brief), "saved": false, .. } else {
     fail("missing search fields")
   }
-  assert_eq(excerpts, native.excerpts.to_json())
+  assert_eq(excerpts, ToJson::to_json(native.excerpts))
   assert_eq(brief, @wiki.query_context_brief(native))
   let inspect_body : Json = {
     "question": question,

@@ -14,10 +14,22 @@ async test "native review public query is typed read only and never initializes 
   )
   assert_eq(absent.status, @native_wenyu_import.Unresolved)
   assert_true(!@fsx.exists(absent_root))
-  assert_eq(@native_wenyu_import.Pending.to_json(), "pending".to_json())
-  assert_eq(@native_wenyu_import.Approved.to_json(), "approved".to_json())
-  assert_eq(@native_wenyu_import.Rejected.to_json(), "rejected".to_json())
-  assert_eq(@native_wenyu_import.Unresolved.to_json(), "unresolved".to_json())
+  assert_eq(
+    ToJson::to_json(@native_wenyu_import.Pending),
+    ToJson::to_json("pending"),
+  )
+  assert_eq(
+    ToJson::to_json(@native_wenyu_import.Approved),
+    ToJson::to_json("approved"),
+  )
+  assert_eq(
+    ToJson::to_json(@native_wenyu_import.Rejected),
+    ToJson::to_json("rejected"),
+  )
+  assert_eq(
+    ToJson::to_json(@native_wenyu_import.Unresolved),
+    ToJson::to_json("unresolved"),
+  )
 }
 
 ///|

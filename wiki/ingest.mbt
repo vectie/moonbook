@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson)
 pub struct IngestResult {
   page_path : String
   raw_path : String
@@ -6,9 +7,10 @@ pub struct IngestResult {
   imported : Bool
   related_pages : Array[String]
   keeper_packet_path : String
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct IngestKeeperProposal {
   title : String
   request : String
@@ -24,16 +26,17 @@ priv struct IngestKeeperProposal {
   related_pages : Array[String]
   skill_paths : Array[String]
   notes : Array[String]
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct IngestGatherLane {
   id : String
   title : String
   objective : String
   expected_artifacts : Array[String]
   expected_outputs : Array[String]
-} derive(ToJson)
+}
 
 ///|
 pub async fn ingest_source(root : String, source_path : String) -> IngestResult {

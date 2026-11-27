@@ -1,22 +1,25 @@
 ///|
+#derive(Debug, ToJson)
 pub struct MDBook {
   root : String
   config : @core.Config
   book : @core.Book
   summary : @summary.Summary
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct CleanStats {
   files_removed : Int32
   directories_removed : Int32
   bytes_removed : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 struct UiClientConfig {
   live_reload_endpoint : String?
-} derive(Debug, ToJson)
+}
 
 ///|
 pub async fn load(book_root : String) -> MDBook {
@@ -145,7 +148,7 @@ pub async fn MDBook::build(self : MDBook) -> Unit {
     .join(moonbook_driver_path("book.json"))
     .to_string()
   let manifest = { ..self, book: preprocessed_book, }
-  write_text_file(manifest_path, manifest.to_json().stringify(indent=2))
+  write_text_file(manifest_path, ToJson::to_json(manifest).stringify(indent=2))
   if is_wiki_workspace(self.root, self.config) {
     let ui_state_path = moonbook_driver_path(build_dir)
       .join(moonbook_driver_path("moonbook-ui-state.json"))
@@ -160,7 +163,7 @@ pub async fn MDBook::build(self : MDBook) -> Unit {
       .to_string()
     write_text_file(
       ui_config_path,
-      ui_client_config(self.config).to_json().stringify(indent=2),
+      ToJson::to_json(ui_client_config(self.config)).stringify(indent=2),
     )
   }
 }
@@ -465,7 +468,7 @@ async fn write_text_file(path : String, content : String) -> Unit {
 
 ///|
 fn config_to_toml(config : @core.Config) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("[book]\n")
   match config.book.title {
     Some(title) => builder.write_string("title = \"" + title + "\"\n")

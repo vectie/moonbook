@@ -1,18 +1,20 @@
 ///|
 /// An exact decoded maintained page selected by its Book-relative citation.
+#derive(ToJson)
 pub struct ExportedWikiPage {
   citation : String
   digest : String
   metadata_status : String
   content : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub struct WikiPageDossier {
   schema : String
   notice : String
   pages : Array[ExportedWikiPage]
-} derive(ToJson)
+}
 
 ///|
 /// Export only explicitly selected maintained pages, in caller order. No raw
@@ -24,7 +26,7 @@ pub async fn export_wiki_pages(
   guard citations.length() > 0 && citations.length() <= 32 else {
     fail("select between 1 and 32 maintained-page citations")
   }
-  let seen : Map[String, Bool] = {}
+  let seen : Map[String, Bool] = Map([])
   for citation in citations {
     guard !seen.contains(citation) else { fail("duplicate page citation") }
     seen[citation] = true
@@ -65,11 +67,11 @@ pub fn WikiPageDossier::to_markdown(self : WikiPageDossier) -> String {
   for index, page in self.pages {
     out.write_string("## Page " + (index + 1).to_string() + "\n\n")
     let metadata = "Citation: " +
-      page.citation.to_json().stringify() +
+      ToJson::to_json(page.citation).stringify() +
       "\nContent digest: " +
       page.digest +
       "\nPage metadata status: " +
-      page.metadata_status.to_json().stringify()
+      ToJson::to_json(page.metadata_status).stringify()
     out.write_string(page_export_literal_block(metadata) + "\n")
     out.write_string(page_export_literal_block(page.content) + "\n")
   }

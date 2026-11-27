@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct PortableImportReceipt {
   contract : String
   source : PortableSource
@@ -12,7 +13,7 @@ pub struct PortableImportReceipt {
   imported_at : Int64
   member_bytes_verified : Bool
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 async fn portable_check_members(
@@ -98,13 +99,13 @@ pub async fn import_agent_bundle_exact(
     installation_receipt_id: installed.receipt_id,
     local_target_root: root,
     local_book_id: @wiki.book_identity(root),
-    imported_at: @env.now().to_int64(),
+    imported_at: @env.now().reinterpret_as_int64(),
     member_bytes_verified: true,
     status: "complete",
   }
   @fsx.write_to_file(
     @pathx.join(root, "state/portable-source-binding.json"),
-    receipt.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(receipt).stringify(indent=2) + "\n",
     create=0o644,
   )
   receipt

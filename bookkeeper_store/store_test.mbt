@@ -15,11 +15,11 @@ fn test_evidence(id : String) -> @bookkeeper.VersionedEvidenceReference {
 
 ///|
 fn test_record(
-  stage : BookkeeperStage,
+  stage : @bookkeeper_store.BookkeeperStage,
   id : String,
   links : Array[@bookkeeper.VersionedRecordReference],
   source_product~ : String = "fixture",
-) -> DurableBookkeeperRecord {
+) -> @bookkeeper_store.DurableBookkeeperRecord {
   let payload_contract = match stage {
     DeliverableAcceptance | CapabilityProposal =>
       @bookkeeper.bookkeeper_contract_version()
@@ -27,15 +27,16 @@ fn test_record(
       @bookkeeper.three_gap_contract_version()
     MoonCodeResult | Evaluation | Adoption =>
       @bookkeeper.capability_adoption_contract_version()
-    ThreeGapReview | CapabilityReview => bookkeeper_store_contract_version()
+    ThreeGapReview | CapabilityReview =>
+      @bookkeeper_store.bookkeeper_store_contract_version()
   }
   let payload : Json = { "contract_version": payload_contract, "fixture": id }
   {
-    contract_version: bookkeeper_store_contract_version(),
+    contract_version: @bookkeeper_store.bookkeeper_store_contract_version(),
     record: {
       record_id: id,
       record_version: "1",
-      record_digest: bookkeeper_payload_digest(payload),
+      record_digest: @bookkeeper_store.bookkeeper_payload_digest(payload),
     },
     stage,
     subject: None,
@@ -57,12 +58,12 @@ fn test_record(
 
 ///|
 fn test_review(
-  record : DurableBookkeeperRecord,
+  record : @bookkeeper_store.DurableBookkeeperRecord,
   id : String,
   reviewer_kind~ : @bookkeeper.ReviewerKind = @bookkeeper.Human,
-) -> GovernedReviewMutation {
+) -> @bookkeeper_store.GovernedReviewMutation {
   {
-    contract_version: bookkeeper_store_contract_version(),
+    contract_version: @bookkeeper_store.bookkeeper_store_contract_version(),
     mutation: test_record_ref("mutation-\{id}"),
     receipt: test_record_ref("receipt-\{id}"),
     stage: record.stage,
@@ -85,8 +86,8 @@ fn test_review(
 ///|
 async fn install_test_reviewer(root : String) -> Unit {
   ignore(
-    install_bookkeeper_authority_grant(root, {
-      contract_version: bookkeeper_store_contract_version(),
+    @bookkeeper_store.install_bookkeeper_authority_grant(root, {
+      contract_version: @bookkeeper_store.bookkeeper_store_contract_version(),
       grant: test_record_ref("grant-human-reviewer"),
       reviewer_id: "human-reviewer",
       reviewer_kind: @bookkeeper.Human,
@@ -103,21 +104,21 @@ async test "durable Bookkeeper replay preserves exact reviews and projections" {
   let root = "/tmp/moonbook-bookkeeper-store-\{@async.now().to_int()}"
   let deliverable = test_record(DeliverableAcceptance, "deliverable-1", [])
   install_test_reviewer(root)
-  let first = persist_bookkeeper_record(root, deliverable)
+  let first = @bookkeeper_store.persist_bookkeeper_record(root, deliverable)
   inspect(first.accepted, content="true")
   inspect(first.idempotent, content="false")
-  let duplicate = persist_bookkeeper_record(root, deliverable)
+  let duplicate = @bookkeeper_store.persist_bookkeeper_record(root, deliverable)
   inspect(duplicate.accepted, content="true")
   inspect(duplicate.idempotent, content="true")
 
-  let nonhuman = apply_governed_review(
+  let nonhuman = @bookkeeper_store.apply_governed_review(
     root,
     test_review(deliverable, "nonhuman", reviewer_kind=@bookkeeper.Agent),
   )
   inspect(nonhuman.accepted, content="false")
   assert_true(nonhuman.review.unwrap().disposition == @bookkeeper.Revise)
 
-  let reviewed = apply_governed_review(
+  let reviewed = @bookkeeper_store.apply_governed_review(
     root,
     test_review(deliverable, "deliverable"),
   )
@@ -125,11 +126,13 @@ async test "durable Bookkeeper replay preserves exact reviews and projections" {
   inspect(reviewed.review.unwrap().review_complete, content="true")
 
   let outcome = test_record(OutcomeBinding, "outcome-1", [deliverable.record])
-  let outcome_result = persist_bookkeeper_record(root, outcome)
+  let outcome_result = @bookkeeper_store.persist_bookkeeper_record(
+    root, outcome,
+  )
   inspect(outcome_result.accepted, content="true")
 
-  let envelope : BookkeeperTransportEnvelope = {
-    contract_version: bookkeeper_transport_contract_version(),
+  let envelope : @bookkeeper_store.BookkeeperTransportEnvelope = {
+    contract_version: @bookkeeper_store.bookkeeper_transport_contract_version(),
     envelope: test_record_ref("envelope-1"),
     direction: Egress,
     source_product: "moonbook",
@@ -144,20 +147,20 @@ async test "durable Bookkeeper replay preserves exact reviews and projections" {
     external_activation_allowed: false,
     side_effects_applied: false,
   }
-  let handed_off = persist_transport_envelope(root, envelope)
+  let handed_off = @bookkeeper_store.persist_transport_envelope(root, envelope)
   inspect(handed_off.accepted, content="true")
 
-  let replayed = replay_bookkeeper_store(root)
+  let replayed = @bookkeeper_store.replay_bookkeeper_store(root)
   inspect(replayed.records.length(), content="2")
   inspect(replayed.reviews.length(), content="1")
   inspect(replayed.envelopes.length(), content="1")
   inspect(replayed.replay_issues.length(), content="0")
-  let ui = project_bookkeeper_ui_state(root, replayed)
+  let ui = @bookkeeper_store.project_bookkeeper_ui_state(root, replayed)
   inspect(ui.deliverable_acceptance.length(), content="1")
   inspect(ui.deliverable_acceptance[0].status, content="accepted")
   inspect(ui.outcome_binding.length(), content="1")
-  assert_true(@fsx.exists(bookkeeper_snapshot_path(root)))
-  assert_true(@fsx.exists(bookkeeper_ui_state_path(root)))
+  assert_true(@fsx.exists(@bookkeeper_store.bookkeeper_snapshot_path(root)))
+  assert_true(@fsx.exists(@bookkeeper_store.bookkeeper_ui_state_path(root)))
 }
 
 ///|
@@ -168,9 +171,9 @@ async test "transport envelopes never carry external activation authority" {
     "deliverable-activation",
     [],
   )
-  ignore(persist_bookkeeper_record(root, deliverable))
-  let envelope : BookkeeperTransportEnvelope = {
-    contract_version: bookkeeper_transport_contract_version(),
+  ignore(@bookkeeper_store.persist_bookkeeper_record(root, deliverable))
+  let envelope : @bookkeeper_store.BookkeeperTransportEnvelope = {
+    contract_version: @bookkeeper_store.bookkeeper_transport_contract_version(),
     envelope: test_record_ref("envelope-activation"),
     direction: Egress,
     source_product: "moonbook",
@@ -185,7 +188,7 @@ async test "transport envelopes never carry external activation authority" {
     external_activation_allowed: true,
     side_effects_applied: false,
   }
-  let result = persist_transport_envelope(root, envelope)
+  let result = @bookkeeper_store.persist_transport_envelope(root, envelope)
   inspect(result.accepted, content="false")
   assert_true(
     result.issues.any(fn(issue) { issue.contains("external activation") }),
@@ -200,8 +203,8 @@ async test "HTTP-style review payload cannot self-assert reviewer authority" {
     "deliverable-untrusted",
     [],
   )
-  ignore(persist_bookkeeper_record(root, deliverable))
-  let result = apply_governed_review(
+  ignore(@bookkeeper_store.persist_bookkeeper_record(root, deliverable))
+  let result = @bookkeeper_store.apply_governed_review(
     root,
     test_review(deliverable, "untrusted-human"),
   )
@@ -217,20 +220,23 @@ async test "exact governed acceptance returns the durable receipt and rechecks c
   let root = "/tmp/moonbook-bookkeeper-exact-acceptance-\{@async.now().to_int()}"
   let deliverable = test_record(DeliverableAcceptance, "deliverable-1", [])
   install_test_reviewer(root)
-  assert_true(persist_bookkeeper_record(root, deliverable).accepted)
-  let reviewed = apply_governed_review(
+  assert_true(
+    @bookkeeper_store.persist_bookkeeper_record(root, deliverable).accepted,
+  )
+  let reviewed = @bookkeeper_store.apply_governed_review(
     root,
     test_review(deliverable, "exact-acceptance"),
   )
   assert_true(reviewed.accepted)
-  match load_exact_governed_acceptance(root, deliverable.record) {
+  match
+    @bookkeeper_store.load_exact_governed_acceptance(root, deliverable.record) {
     Ok(receipt) => assert_eq(receipt, reviewed.review.unwrap())
     Err(issue) => fail("expected exact governed acceptance: \{issue}")
   }
 
   ignore(
-    install_bookkeeper_authority_grant(root, {
-      contract_version: bookkeeper_store_contract_version(),
+    @bookkeeper_store.install_bookkeeper_authority_grant(root, {
+      contract_version: @bookkeeper_store.bookkeeper_store_contract_version(),
       grant: test_record_ref("grant-human-reviewer-revoked"),
       reviewer_id: "human-reviewer",
       reviewer_kind: Human,
@@ -240,7 +246,8 @@ async test "exact governed acceptance returns the durable receipt and rechecks c
       granted_at: 102,
     }),
   )
-  match load_exact_governed_acceptance(root, deliverable.record) {
+  match
+    @bookkeeper_store.load_exact_governed_acceptance(root, deliverable.record) {
     Ok(_) => fail("revoked reviewer authority must fail closed")
     Err(issue) => assert_true(issue.contains("authority is not current"))
   }
@@ -251,14 +258,23 @@ async test "exact governed acceptance rejects ambiguous receipts" {
   let root = "/tmp/moonbook-bookkeeper-ambiguous-acceptance-\{@async.now().to_int()}"
   let deliverable = test_record(DeliverableAcceptance, "deliverable-1", [])
   install_test_reviewer(root)
-  assert_true(persist_bookkeeper_record(root, deliverable).accepted)
   assert_true(
-    apply_governed_review(root, test_review(deliverable, "acceptance-one")).accepted,
+    @bookkeeper_store.persist_bookkeeper_record(root, deliverable).accepted,
   )
   assert_true(
-    apply_governed_review(root, test_review(deliverable, "acceptance-two")).accepted,
+    @bookkeeper_store.apply_governed_review(
+      root,
+      test_review(deliverable, "acceptance-one"),
+    ).accepted,
   )
-  match load_exact_governed_acceptance(root, deliverable.record) {
+  assert_true(
+    @bookkeeper_store.apply_governed_review(
+      root,
+      test_review(deliverable, "acceptance-two"),
+    ).accepted,
+  )
+  match
+    @bookkeeper_store.load_exact_governed_acceptance(root, deliverable.record) {
     Ok(_) => fail("ambiguous governed acceptances must fail closed")
     Err(issue) => assert_true(issue.contains("ambiguous"))
   }
@@ -274,7 +290,11 @@ async test "exact governed acceptance rejects a replay with any issue" {
     "not-json",
     create=0o644,
   )
-  match load_exact_governed_acceptance(root, test_record_ref("deliverable-1")) {
+  match
+    @bookkeeper_store.load_exact_governed_acceptance(
+      root,
+      test_record_ref("deliverable-1"),
+    ) {
     Ok(_) => fail("a Bookkeeper replay issue must fail closed")
     Err(issue) => assert_true(issue.contains("replay has issues"))
   }

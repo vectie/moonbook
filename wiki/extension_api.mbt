@@ -477,11 +477,11 @@ async fn write_executable_book_event(
   let latest_path = moonbook_wiki_path(events_dir)
     .join(moonbook_wiki_path("latest.json"))
     .to_string()
-  let json = event.to_json().stringify(indent=2)
+  let json = ToJson::to_json(event).stringify(indent=2)
   @fsx.write_to_file(event_path, json, create=0o644)
   @fsx.write_to_file(
     latest_path,
-    event.to_json().stringify(indent=2),
+    ToJson::to_json(event).stringify(indent=2),
     create=0o644,
   )
   (
@@ -1175,7 +1175,7 @@ async fn ensure_observations_page(workspace : Paths) -> String {
 
 ///|
 fn persisted_result_block(result : BookResult) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("### \{result.result_id}\n\n")
   builder.write_string("- Summary: \{result.summary}\n")
   builder.write_string("- Requires review: `\{result.requires_review}`\n")
@@ -1396,7 +1396,7 @@ fn format_review_candidate_lines(candidates : Array[MemoryCandidate]) -> String 
   if candidates.is_empty() {
     ""
   } else {
-    let builder = StringBuilder::new()
+    let builder = StringBuilder()
     builder.write_string("- Durable candidates:\n")
     for candidate in candidates {
       let target = candidate.target_page.unwrap_or("")
@@ -1585,7 +1585,7 @@ fn standing_watch_history_block(result : BookResult) -> String {
     "next_check_hint",
     "normal",
   )
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("### \{result.result_id}\n\n")
   builder.write_string("- Decision: `\{decision}`\n")
   builder.write_string("- Delta score: `\{delta_score}`\n")

@@ -211,10 +211,10 @@ async fn rebuild_bookkeeper_projection_unlocked(
   root : String,
 ) -> BookkeeperStoreSnapshot {
   let snapshot = replay_bookkeeper_store(root)
-  write_atomic_json(bookkeeper_snapshot_path(root), snapshot.to_json())
+  write_atomic_json(bookkeeper_snapshot_path(root), ToJson::to_json(snapshot))
   write_atomic_json(
     bookkeeper_ui_state_path(root),
-    project_bookkeeper_ui_state(root, snapshot).to_json(),
+    ToJson::to_json(project_bookkeeper_ui_state(root, snapshot)),
   )
   snapshot
 }

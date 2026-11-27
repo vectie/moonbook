@@ -67,7 +67,7 @@ fn debug_journal_entry_block(
   updated_pages : Array[String],
   bootstrap_cluster_complete : Bool,
 ) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let stage = debug_journal_stage_label(result)
   let entry_id = debug_journal_entry_id(result)
   builder.write_string("### \{entry_id}\n\n")

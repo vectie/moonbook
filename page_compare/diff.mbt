@@ -1,14 +1,16 @@
 ///|
 /// A line including its original LF terminator, if present. CR is retained.
 /// Added lines have no before_line; removed lines have no after_line.
+#derive(ToJson)
 pub struct PageDiffLine {
   kind : String
   before_line : Int32?
   after_line : Int32?
   text : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub struct PageTextDiff {
   before_lines : Int32
   after_lines : Int32
@@ -16,7 +18,7 @@ pub struct PageTextDiff {
   removed : Int32
   unchanged : Int32
   lines : Array[PageDiffLine]
-} derive(ToJson)
+}
 
 ///|
 fn comparison_lines(text : String) -> Array[String] raise {

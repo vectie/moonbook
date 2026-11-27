@@ -3,6 +3,6 @@ import {
   "moonbitlang/async/fs",
   "moonbitlang/core/env",
   "vectie/moonbook/driver",
-}
+} for "test"
 
 supported_targets = "native"

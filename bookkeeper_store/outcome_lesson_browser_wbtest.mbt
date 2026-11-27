@@ -16,7 +16,7 @@ fn browser_test_refs(result : Json) -> Array[Json] raise {
   browser_test_lessons(result).map(value => {
     match value {
       { "lesson": { "record": reference, .. }, .. } => reference
-      _ => ().to_json()
+      _ => ToJson::to_json(())
     }
   })
 }
@@ -32,7 +32,7 @@ async test "planning browser finds accepted guidance without task metadata and p
   }
   let query = browser_test_query()
   let result = browse_outcome_lessons(root, query)
-  assert_eq(browser_test_refs(result), [original.record.to_json()])
+  assert_eq(browser_test_refs(result), [ToJson::to_json(original.record)])
   guard result
     is {
       "query": actual_query,
@@ -51,11 +51,11 @@ async test "planning browser finds accepted guidance without task metadata and p
     } else {
     fail("unexpected browser contract")
   }
-  assert_eq(actual_query, query.to_json())
-  assert_eq(actual_lesson, original.to_json())
+  assert_eq(actual_query, ToJson::to_json(query))
+  assert_eq(actual_lesson, ToJson::to_json(original))
   assert_eq(
     actual_review,
-    lesson_accepted_review(before, original).unwrap().to_json(),
+    ToJson::to_json(lesson_accepted_review(before, original).unwrap()),
   )
   assert_false(result.stringify().contains("target_task"))
   for
@@ -70,7 +70,7 @@ async test "planning browser finds accepted guidance without task metadata and p
     ] {
     assert_eq(
       browser_test_refs(browse_outcome_lessons(root, browser_test_query(text~))),
-      [original.record.to_json()],
+      [ToJson::to_json(original.record)],
       msg=text,
     )
   }
@@ -100,9 +100,9 @@ async test "planning browser finds accepted guidance without task metadata and p
   if @env.get_env_var("MOONBOOK_BROWSER_RESTART") is Some(path) {
     @fs.write_file(
       path,
-      ({ "root": root, "query": query.to_json(), "result": result } : Json).stringify(
-        indent=2,
-      ),
+      (
+        { "root": root, "query": ToJson::to_json(query), "result": result } :
+        Json).stringify(indent=2),
       create_mode=CreateOrTruncate,
     )
   }
@@ -123,7 +123,7 @@ async test "browser separates proposed rejected historical and ambiguous legacy 
     closure_test_decide(root, rejected, "browser-rejected", @bookkeeper.Reject),
   )
   let result = browse_outcome_lessons(root, browser_test_query())
-  assert_eq(browser_test_refs(result), [original.record.to_json()])
+  assert_eq(browser_test_refs(result), [ToJson::to_json(original.record)])
   assert_true(result is { "exclusions": [_, _], .. })
   let legacy = version_record(
     root,
@@ -156,7 +156,7 @@ async test "browser separates proposed rejected historical and ambiguous legacy 
   ignore(closure_test_accept(root, selected, "browser-choose"))
   assert_eq(
     browser_test_refs(browse_outcome_lessons(root, browser_test_query())),
-    [original.record.to_json()],
+    [ToJson::to_json(original.record)],
   )
   let historical = browse_outcome_lessons(
     root,
@@ -185,12 +185,12 @@ async test "browser follows reviewed revisions and rollback without changing imm
   )
   assert_eq(
     browser_test_refs(browse_outcome_lessons(root, browser_test_query())),
-    [original.record.to_json()],
+    [ToJson::to_json(original.record)],
   )
   ignore(closure_test_accept(root, second, "browser-revision"))
   assert_eq(
     browser_test_refs(browse_outcome_lessons(root, browser_test_query())),
-    [second.record.to_json()],
+    [ToJson::to_json(second.record)],
   )
   let rollback = version_record(
     root,
@@ -201,16 +201,16 @@ async test "browser follows reviewed revisions and rollback without changing imm
   )
   assert_eq(
     browser_test_refs(browse_outcome_lessons(root, browser_test_query())),
-    [second.record.to_json()],
+    [ToJson::to_json(second.record)],
   )
   let review = closure_test_accept(root, rollback, "browser-rollback")
   let before = replay_bookkeeper_store(root)
   let history = outcome_lesson_history(root, draft.lesson_id)
   let result = browse_outcome_lessons(root, browser_test_query())
-  assert_eq(browser_test_refs(result), [original.record.to_json()])
+  assert_eq(browser_test_refs(result), [ToJson::to_json(original.record)])
   assert_true(
     result is { "lessons": [{ "selection_review": actual, .. }], .. } &&
-    actual == review.receipt.to_json(),
+    actual == ToJson::to_json(review.receipt),
   )
   assert_eq(outcome_lesson_history(root, draft.lesson_id), history)
   assert_eq(replay_bookkeeper_store(root), before)
@@ -232,7 +232,7 @@ async test "browser host route validates contract and corrupt replay fails close
   let (status, response) = outcome_lesson_request(
     root,
     "/api/bookkeeper/lessons/browse",
-    query.to_json(),
+    ToJson::to_json(query),
   )
   assert_eq(status, 200)
   assert_true(
@@ -250,13 +250,13 @@ async test "browser host route validates contract and corrupt replay fails close
       },
       ..
     } &&
-    actual == query.to_json(),
+    actual == ToJson::to_json(query),
   )
   assert_eq(replay_bookkeeper_store(root), before)
   if @env.get_env_var("MOONBOOK_BROWSER_WIRE") is Some(path) {
     @fs.write_file(
       path,
-      ({ "query": query.to_json(), "response": response } : Json).stringify(
+      ({ "query": ToJson::to_json(query), "response": response } : Json).stringify(
         indent=2,
       ),
       create_mode=CreateOrTruncate,
@@ -281,7 +281,7 @@ async test "browser host route validates contract and corrupt replay fails close
   let (status, response) = outcome_lesson_request(
     root,
     "/api/bookkeeper/lessons/browse",
-    query.to_json(),
+    ToJson::to_json(query),
   )
   assert_eq(status, 422)
   assert_true(
@@ -304,7 +304,7 @@ async test "browser never shows an ambiguous final acceptance as current guidanc
   let (status, response) = outcome_lesson_request(
     root,
     "/api/bookkeeper/lessons/browse",
-    browser_test_query().to_json(),
+    ToJson::to_json(browser_test_query()),
   )
   assert_eq(status, 422)
   assert_true(

@@ -21,42 +21,48 @@ using @html {
 }
 
 ///|
+#derive(Debug, FromJson)
 struct WorkspaceMetric {
   label : String
   value : String
   note : String
   tone : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct WorkflowItem {
   title : String
   detail : String
   status : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct PanelItem {
   title : String
   detail : String
   meta : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct StatusChip {
   label : String
   tone : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct ChapterLink {
   title : String
   href : String
   source_path : String
   number : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct BookkeeperItem {
   stage : String
   title : String
@@ -70,24 +76,27 @@ struct BookkeeperItem {
   issue_count : Int
   requires_human_review : Bool
   next_action : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct BookkeeperRecordReference {
   record_id : String
   record_version : String
   record_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct BookkeeperEvidenceReference {
   reference_id : String
   reference_version : String
   digest : String
   provenance_ref : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct BookkeeperRawRecord {
   contract_version : String
   record : BookkeeperRecordReference
@@ -106,9 +115,10 @@ struct BookkeeperRawRecord {
   recorded_at : Int
   payload : Json
   side_effects_applied : Bool
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct BookkeeperAuthorityGrant {
   contract_version : String
   grant : BookkeeperRecordReference
@@ -118,24 +128,27 @@ struct BookkeeperAuthorityGrant {
   evidence_refs : Array[String]
   active : Bool
   granted_at : Int
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct BookkeeperAuthorityRegistry {
   contract_version : String
   grants : Array[BookkeeperAuthorityGrant]
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct BookkeeperReviewerAuthority {
   grant : BookkeeperRecordReference
   reviewer_id : String
   authority_ref : String
   authorized : Bool
   evidence_refs : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct BookkeeperRawReview {
   contract_version : String
   mutation : BookkeeperRecordReference
@@ -152,9 +165,10 @@ struct BookkeeperRawReview {
   issues : Array[String]
   review_complete : Bool
   side_effects_applied : Bool
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct BookkeeperStoreSnapshot {
   contract_version : String
   last_sequence : Int
@@ -162,9 +176,10 @@ struct BookkeeperStoreSnapshot {
   reviews : Array[BookkeeperRawReview]
   envelopes : Array[Json]
   replay_issues : Array[String]
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 struct BookkeeperReviewDraft {
   contract_version : String
   mutation : BookkeeperRecordReference
@@ -177,9 +192,10 @@ struct BookkeeperReviewDraft {
   evidence_refs : Array[BookkeeperEvidenceReference]
   summary : String
   decided_at : Int
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct BookkeeperMutationResult {
   accepted : Bool
   idempotent : Bool
@@ -187,33 +203,37 @@ struct BookkeeperMutationResult {
   review : Json?
   issues : Array[String]
   ui_state_path : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 struct BookkeeperWorkOrderProjectDraft {
   contract_version : String
   proposal : BookkeeperRecordReference
   proposal_review : BookkeeperRecordReference
   authority_grant : BookkeeperRecordReference
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 struct BookkeeperWorkOrderEgressDraft {
   contract_version : String
   work_order : BookkeeperRecordReference
   work_order_review : BookkeeperRecordReference
   authority_grant : BookkeeperRecordReference
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct BookkeeperBrowserResponse {
   ok : Bool
   status : Int
   body : String
   error : String?
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct BookkeeperState {
   contract_version : String
   projection_version : String
@@ -228,9 +248,10 @@ struct BookkeeperState {
   mooncode_work_order : Array[BookkeeperItem]
   evaluation : Array[BookkeeperItem]
   adoption : Array[BookkeeperItem]
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct UiState {
   title : String
   summary : String
@@ -243,12 +264,13 @@ struct UiState {
   chapters : Array[ChapterLink]
   synthesis_preview : String
   bookkeeper : BookkeeperState
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct UiClientConfig {
   live_reload_endpoint : String?
-} derive(Debug, FromJson)
+}
 
 ///|
 struct Model {

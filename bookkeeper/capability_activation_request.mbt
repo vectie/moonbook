@@ -9,6 +9,7 @@ pub fn capability_activation_request_contract_version() -> String {
 /// A fail-closed projection of one exact capability receipt into a separately
 /// reviewed rollout request. This value never installs or activates anything;
 /// MoonFlow remains the sole owner of rollout state transitions.
+#derive(Debug, Eq, ToJson)
 pub(all) struct CapabilityActivationRequest {
   contract_version : String
   request : VersionedRecordReference
@@ -28,7 +29,7 @@ pub(all) struct CapabilityActivationRequest {
   adoption_authorized : Bool
   source_side_effects_applied : Bool
   activation_side_effects_applied : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn valid_rollout_mode(mode : String) -> Bool {

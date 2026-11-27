@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson)
 pub struct BookConfig {
   title : String?
   authors : Array[String]
@@ -6,28 +7,31 @@ pub struct BookConfig {
   language : String?
   multilingual : Bool
   description : String?
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct BuildConfig {
   build_dir : String
   create_missing : Bool
   use_default_preprocessors : Bool
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct RustConfig {
   edition : String?
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct Config {
   book : BookConfig
   build : BuildConfig
   rust : RustConfig
   output : Json
   preprocessor : Json
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn default() -> Config {
@@ -291,7 +295,7 @@ fn parse_toml_like(src : String) -> Json raise {
 ///|
 fn trim_comment(line : String) -> String {
   let mut quoted = false
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   for c in line {
     if c == '"' {
       quoted = !quoted

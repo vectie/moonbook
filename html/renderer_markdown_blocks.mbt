@@ -21,7 +21,7 @@ fn render_markdown_with_refs(
   references : Map[String, String],
   headings~ : Array[ChapterHeading] = [],
 ) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let paragraph : Array[String] = []
   let list_stack : Array[(Int32, Bool, Int32, Array[String])] = []
   let quote_lines : Array[String] = []
@@ -273,7 +273,7 @@ fn render_code_lines(
   modifiers : Array[String],
   code_lines : Array[String],
 ) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let hidden_prefix = code_hidelines_prefix(language, modifiers)
   for i = 0; i < code_lines.length(); i = i + 1 {
     let line = code_lines[i]
@@ -705,7 +705,7 @@ fn unique_heading_id(text : String, ids : Map[String, Int32]) -> String {
 
 ///|
 fn slugify_heading(text : String) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let mut previous_dash = false
   for c in text.to_lower() {
     let normalized = if (c >= 'a' && c <= 'z') ||

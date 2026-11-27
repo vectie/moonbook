@@ -25,7 +25,9 @@ async test "verified bundle rejects a self-consistent manifest with missing app 
         ..outputs[0],
         app_entrypoint: Some("portable/outputs/app/missing.html"),
       }
-      let bytes = @utf8.encode({ ..manifest, outputs, }.to_json().stringify())
+      let bytes = @utf8.encode(
+        ToJson::to_json({ ..manifest, outputs, }).stringify(),
+      )
       files[i] = {
         ..file,
         digest: agent_sha256_bytes(bytes),
@@ -36,14 +38,18 @@ async test "verified bundle rejects a self-consistent manifest with missing app 
   }
   let invalid = { ..bundle, files, book_revision: agent_book_revision(files), }
   let invalid = { ..invalid, bundle_digest: agent_bundle_digest(invalid), }
-  let package = root + "/tampered.moonbook-agent"
-  @fsx.write_to_file(package, invalid.to_json().stringify(), create=0o644)
-  let verification = verify_agent_bundle(package)
+  let pkg_value = root + "/tampered.moonbook-agent"
+  @fsx.write_to_file(
+    pkg_value,
+    ToJson::to_json(invalid).stringify(),
+    create=0o644,
+  )
+  let verification = verify_agent_bundle(pkg_value)
   assert_false(verification.ok)
   assert_true(
     verification.issues.any(issue => issue.contains("app entrypoint")),
   )
-  try describe_portable_source(package) catch {
+  try describe_portable_source(pkg_value) catch {
     _ => ()
   } noraise {
     _ => fail("invalid app manifest cannot yield source descriptor")
@@ -71,9 +77,13 @@ async test "failed exact application preserves original conflict and emits no co
   files.sort_by((a, b) => a.path.compare(b.path))
   let bundle = { ..bundle, files, book_revision: agent_book_revision(files), }
   let bundle = { ..bundle, bundle_digest: agent_bundle_digest(bundle), }
-  let package = root + "/obstruction.moonbook-agent"
-  @fsx.write_to_file(package, bundle.to_json().stringify(), create=0o644)
-  let source = describe_portable_source(package)
+  let pkg_value = root + "/obstruction.moonbook-agent"
+  @fsx.write_to_file(
+    pkg_value,
+    ToJson::to_json(bundle).stringify(),
+    create=0o644,
+  )
+  let source = describe_portable_source(pkg_value)
   let binding : PortableTownBinding = {
     contract: "moontown.portable-listing-binding.v1",
     listing_id: "obstruction",
@@ -87,10 +97,14 @@ async test "failed exact application preserves original conflict and emits no co
   }
   let binding = { ..binding, binding_digest: portable_binding_digest(binding), }
   let binding_path = root + "/binding.json"
-  @fsx.write_to_file(binding_path, binding.to_json().stringify(), create=0o644)
+  @fsx.write_to_file(
+    binding_path,
+    ToJson::to_json(binding).stringify(),
+    create=0o644,
+  )
   let target = root + "-partial-target"
   let error_message = try
-    import_agent_bundle_exact(package, target, binding_path)
+    import_agent_bundle_exact(pkg_value, target, binding_path)
   catch {
     error => "\{error}"
   } noraise {

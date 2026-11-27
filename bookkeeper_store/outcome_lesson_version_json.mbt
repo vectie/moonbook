@@ -2,7 +2,7 @@
 fn lesson_nullable_reference(
   reference : @bookkeeper.VersionedRecordReference?,
 ) -> Json {
-  reference.map(value => value.to_json()).unwrap_or(Json::null())
+  reference.map(value => ToJson::to_json(value)).unwrap_or(Json::null())
 }
 
 ///|
@@ -36,10 +36,10 @@ fn lesson_version_head(
 pub impl ToJson for OutcomeLessonRevision with fn to_json(self) {
   {
     "contract_version": self.contract_version,
-    "lesson": self.lesson.to_json(),
-    "supersedes": self.supersedes.to_json(),
+    "lesson": ToJson::to_json(self.lesson),
+    "supersedes": ToJson::to_json(self.supersedes),
     "expected_head": lesson_nullable_reference(self.expected_head),
-    "accepted_reviews": self.accepted_reviews.to_json(),
+    "accepted_reviews": ToJson::to_json(self.accepted_reviews),
     "reason": self.reason,
   }
 }
@@ -65,9 +65,9 @@ pub impl ToJson for OutcomeLessonSelection with fn to_json(self) {
     "contract_version": self.contract_version,
     "selection_id": self.selection_id,
     "lesson_id": self.lesson_id,
-    "target": self.target.to_json(),
+    "target": ToJson::to_json(self.target),
     "expected_head": lesson_nullable_reference(self.expected_head),
-    "accepted_reviews": self.accepted_reviews.to_json(),
+    "accepted_reviews": ToJson::to_json(self.accepted_reviews),
     "reason": self.reason,
     "recorded_at": self.recorded_at,
   }

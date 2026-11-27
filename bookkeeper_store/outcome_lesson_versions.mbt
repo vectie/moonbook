@@ -1,5 +1,6 @@
 ///|
 /// A new immutable lesson and the exact accepted history its reviewer will replace.
+#derive(Debug, Eq)
 pub(all) struct OutcomeLessonRevision {
   contract_version : String
   lesson : OutcomeLessonDraft
@@ -7,11 +8,12 @@ pub(all) struct OutcomeLessonRevision {
   expected_head : @bookkeeper.VersionedRecordReference?
   accepted_reviews : Array[@bookkeeper.VersionedRecordReference]
   reason : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// Explicitly choose an already accepted version, including a rollback.
 /// Preparing this artifact never makes the chosen version current.
+#derive(Debug, Eq)
 pub(all) struct OutcomeLessonSelection {
   contract_version : String
   selection_id : String
@@ -21,7 +23,7 @@ pub(all) struct OutcomeLessonSelection {
   accepted_reviews : Array[@bookkeeper.VersionedRecordReference]
   reason : String
   recorded_at : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 fn lesson_revision(
@@ -225,8 +227,8 @@ fn lesson_revision_record(
   let payload : Json = {
     "contract_version": @bookkeeper.bookkeeper_contract_version(),
     "candidate_schema": "outcome_lesson.v2",
-    "outcome_lesson": revision.lesson.to_json(),
-    "revision": revision.to_json(),
+    "outcome_lesson": ToJson::to_json(revision.lesson),
+    "revision": ToJson::to_json(revision),
   }
   {
     ..base,
@@ -269,7 +271,7 @@ fn lesson_selection_record(
   let payload : Json = {
     "contract_version": @bookkeeper.bookkeeper_contract_version(),
     "candidate_schema": "outcome_lesson_selection.v1",
-    "selection": selection.to_json(),
+    "selection": ToJson::to_json(selection),
   }
   {
     ..target,
@@ -396,15 +398,15 @@ pub async fn outcome_lesson_history(root : String, lesson_id : String) -> Json {
     if outcome_lesson_draft(record) is Some(draft) &&
       draft.lesson_id == lesson_id {
       versions.push({
-        "lesson": record.to_json(),
-        "reviews": reviews.to_json(),
+        "lesson": ToJson::to_json(record),
+        "reviews": ToJson::to_json(reviews),
         "current": current == Some(record.record),
       })
     } else if lesson_selection(record) is Some(selection) &&
       selection.lesson_id == lesson_id {
       selections.push({
-        "record": record.to_json(),
-        "reviews": reviews.to_json(),
+        "record": ToJson::to_json(record),
+        "reviews": ToJson::to_json(reviews),
       })
     }
   }
@@ -413,8 +415,8 @@ pub async fn outcome_lesson_history(root : String, lesson_id : String) -> Json {
     "lesson_id": lesson_id,
     "head": lesson_nullable_reference(head),
     "current": lesson_nullable_reference(current),
-    "accepted_reviews": accepted_reviews.to_json(),
-    "versions": versions.to_json(),
-    "selections": selections.to_json(),
+    "accepted_reviews": ToJson::to_json(accepted_reviews),
+    "versions": ToJson::to_json(versions),
+    "selections": ToJson::to_json(selections),
   }
 }

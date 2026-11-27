@@ -3,12 +3,13 @@
 /// review and work-order projection accept `Human` only; the other kinds remain
 /// representable for fail-closed audit decisions and cannot be mistaken for a
 /// person from a string value.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ReviewerKind {
   Human
   Automation
   Agent
   System
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Internal version for the immutable authority-attestation contract.
@@ -27,6 +28,7 @@ fn finding_review_authority_attestation_contract_version() -> String {
 /// bound to the finding, replay-safety keys, proposed receipt, reviewer,
 /// evidence set, and requested disposition. Callers cannot construct or alter
 /// its fields directly.
+#derive(Debug, Eq, ToJson)
 pub struct FindingReviewAuthorityAttestation {
   contract_version : String
   attestation : VersionedRecordReference
@@ -38,7 +40,7 @@ pub struct FindingReviewAuthorityAttestation {
   reviewer : ReviewerAuthority
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
   requested : BookkeeperDisposition
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Create an immutable authority statement over the exact values presented for
@@ -71,12 +73,13 @@ pub fn FindingReviewAuthorityAttestation::new(
 /// Immutable, versioned request to project one exact work-order reference with
 /// exact evidence. Construction records intent only and has no submission,
 /// persistence, execution, or application behavior.
+#derive(Debug, Eq, ToJson)
 pub struct WorkOrderProjectionRequest {
   contract_version : String
   request : VersionedRecordReference
   work_order : VersionedRecordReference
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Construct a side-effect-free projection request. Validation remains at the
@@ -98,6 +101,7 @@ pub fn WorkOrderProjectionRequest::new(
 /// Opaque authority attestation bound to one proposal, learning receipt,
 /// reviewer authority, evidence set, and projection request. Callers cannot
 /// construct or alter its fields directly; projection revalidates every binding.
+#derive(Debug, Eq, ToJson)
 pub struct ReviewAuthorityAttestation {
   contract_version : String
   attestation : VersionedRecordReference
@@ -108,7 +112,7 @@ pub struct ReviewAuthorityAttestation {
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
   projection_request : VersionedRecordReference
   work_order : VersionedRecordReference
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Create an immutable authority statement over the exact values presented to

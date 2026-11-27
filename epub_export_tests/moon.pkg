@@ -4,6 +4,6 @@ import {
   "moonbitlang/core/env",
   "vectie/moonbook/driver",
   "hustcer/fzip",
-}
+} for "test"
 
 supported_targets = "native"

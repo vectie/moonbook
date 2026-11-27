@@ -1,17 +1,19 @@
 ///|
+#derive(ToJson)
 priv struct LessonEvolutionCase {
   name : String
   input : String
   output : String
   required : Array[String]
   forbidden : Array[String]
-} derive(ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 priv struct LessonEvolutionLine {
   kind : String
   text : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Exact line comparison, with a bounded fallback that preserves all text.

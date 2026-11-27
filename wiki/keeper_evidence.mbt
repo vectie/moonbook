@@ -40,7 +40,7 @@ async fn append_result_evidence(
     .to_string()
   let current = @fsx.read_file(absolute)
   let evidence_id = "EV-\{slugify_title(result.result_id)}-\{@async.now().to_int()}"
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let status = if result.requires_review {
     "pending-review"
   } else {

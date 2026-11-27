@@ -53,7 +53,7 @@ async fn run_wiki_import_ris(root : String, source : String) -> Unit {
       @os.exit(1)
     }
   }
-  println(result.to_json().stringify(indent=2))
+  println(ToJson::to_json(result).stringify(indent=2))
 }
 
 ///|
@@ -64,7 +64,7 @@ async fn run_wiki_projection(root : String) -> Unit {
       @os.exit(1)
     }
   }
-  println(outcome.to_json().stringify())
+  println(ToJson::to_json(outcome).stringify())
 }
 
 ///|
@@ -745,7 +745,7 @@ fn resolve_keeper_packet_path(root : String, packet_path : String) -> String {
 
 ///|
 fn default_moonclaw_root(root : String) -> String {
-  match @sys.get_env_var("MOONCLAW_ROOT") {
+  match @env.get_env_var("MOONCLAW_ROOT") {
     Some(root) if !root.is_empty() => root
     _ =>
       @moonsuite.product_external_tool_home(
@@ -766,7 +766,7 @@ async fn run_wiki_import_bibtex(root : String, source : String) -> Unit {
       @os.exit(1)
     }
   }
-  println(result.to_json().stringify(indent=2))
+  println(ToJson::to_json(result).stringify(indent=2))
 }
 
 ///|
@@ -777,5 +777,5 @@ async fn run_wiki_import_csl_json(root : String, source : String) -> Unit {
       @os.exit(1)
     }
   }
-  println(result.to_json().stringify(indent=2))
+  println(ToJson::to_json(result).stringify(indent=2))
 }

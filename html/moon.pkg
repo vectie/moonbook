@@ -13,6 +13,6 @@ import {
 
 import {
   "moonbitlang/core/json",
-} for "test"
+} for "wbtest"
 
 supported_targets = "native"

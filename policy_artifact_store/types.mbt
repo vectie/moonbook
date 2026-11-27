@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ArtifactPayload {
   record_id : String
   content : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A deliberately separate local-fixture port. It cannot accept decisions,
 /// impersonate a reviewer, or authorize a real MoonGate operation.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ArtifactBatch {
   contract_id : String
   execution_mode : String
@@ -17,22 +19,24 @@ pub(all) struct ArtifactBatch {
   requests : Array[Json]
   payloads : Array[ArtifactPayload]
   context : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoredBatch {
   batch : ArtifactBatch
   receipts : Array[Json]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ArtifactJournal {
   contract_id : String
   book_id : String
   case_id : String
   version : Int32
   batches : Array[StoredBatch]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn capability() -> Json {

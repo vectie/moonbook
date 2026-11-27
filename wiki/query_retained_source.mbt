@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct QueryRetainedDescriptor {
   reference : String
   page_digest : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct QueryRetainedSource {
   reference : String
   page_digest : String
@@ -12,7 +14,7 @@ pub(all) struct QueryRetainedSource {
   size : Int32
   bytes_base64 : String
   text : String?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Recognize only the generated source-page provenance header. Markdown links,

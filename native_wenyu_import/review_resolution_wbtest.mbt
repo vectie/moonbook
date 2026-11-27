@@ -4,7 +4,7 @@ async fn native_review_test_query(
   work_id~ : String = "native-work-1",
   request_digest~ : String = native_wenyu_digest("frozen-request"),
   payload_digest~ : String = native_wenyu_digest(
-    native_wenyu_test_result().to_json().stringify(),
+    ToJson::to_json(native_wenyu_test_result()).stringify(),
   ),
   result_id~ : String = "wenyu-goal-1-code-patch",
 ) -> NativeWenyuReviewResolution {
@@ -77,10 +77,16 @@ async test "native review approved and rejected readback preserves every file an
     )
     assert_eq(resolved.resolution_timestamp, Some("1730000000"))
     assert_eq(resolved.original_task_acceptance, "unevaluated")
-    assert_eq(native_review_test_query(root).to_json(), resolved.to_json())
+    assert_eq(
+      ToJson::to_json(native_review_test_query(root)),
+      ToJson::to_json(resolved),
+    )
     assert_eq(native_review_test_snapshot(root), before)
     assert_eq(persist(root, native_wenyu_test_payload()), original)
-    assert_eq(native_review_test_query(root).to_json(), resolved.to_json())
+    assert_eq(
+      ToJson::to_json(native_review_test_query(root)),
+      ToJson::to_json(resolved),
+    )
     assert_eq(native_review_test_snapshot(root), before)
   }
 }
@@ -266,7 +272,7 @@ async test "native review fails closed for partial conflicting duplicate and mis
       pending,
       finalized
       .replace(
-        old="- Payload digest: `\{native_wenyu_digest(native_wenyu_test_result().to_json().stringify())}`",
+        old="- Payload digest: `\{native_wenyu_digest(ToJson::to_json(native_wenyu_test_result()).stringify())}`",
         new="- Payload digest: `\{wrong_digest}`",
       )
       .to_string(),
@@ -365,23 +371,19 @@ async test "native review missing corrupt mismatched and noncanonical committed 
   for
     changed in [
       "broken-json",
-      { ..intent, root: root + "-wrong", }.to_json().stringify(),
-      {
+      ToJson::to_json({ ..intent, root: root + "-wrong", }).stringify(),
+      ToJson::to_json({
         ..intent,
         payload_text: @json.parse(intent.payload_text).stringify(indent=2),
-      }
-      .to_json()
-      .stringify(),
-      { ..intent, writes: [], }.to_json().stringify(),
-      {
+      }).stringify(),
+      ToJson::to_json({ ..intent, writes: [], }).stringify(),
+      ToJson::to_json({
         ..intent,
         identity: {
           ..intent.identity,
           request_digest: native_wenyu_digest("wrong"),
         },
-      }
-      .to_json()
-      .stringify(),
+      }).stringify(),
     ] {
     @fsx.write_to_file(intent_path, changed)
     assert_eq(native_review_test_query(root).status, Unresolved)

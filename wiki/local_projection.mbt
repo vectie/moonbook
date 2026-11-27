@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct LocalProjectionOutcome {
   contract : String
   generated_artifacts : Array[String]
   preserved_artifacts : Array[String]
   missing_artifacts : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Fill missing local Book site outputs using the normal Book renderer.
@@ -72,7 +73,7 @@ async fn local_projection_available_links(
   html : String,
 ) -> String {
   let parts = html.split("<a ").to_array()
-  let output = StringBuilder::new()
+  let output = StringBuilder()
   output.write_string(parts[0].to_owned())
   for part in parts[1:] {
     let original = "<a " + part.to_owned()

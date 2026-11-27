@@ -12,9 +12,9 @@ fn epub_xml_tag(tag : String) -> String {
         tag[position] != '/' {
     position += 1
   }
-  let name = tag[1:position].to_string()
+  let name = tag[1:position].to_owned()
   let result = StringBuilder()
-  result.write_string(tag[:position].to_string())
+  result.write_string(tag[:position].to_owned())
   while position < tag.length() {
     while position < tag.length() && whole_book_attribute_space(tag[position]) {
       position += 1
@@ -33,7 +33,7 @@ fn epub_xml_tag(tag : String) -> String {
     if start == position {
       return tag
     }
-    let attribute = tag[start:position].to_string()
+    let attribute = tag[start:position].to_owned()
     while position < tag.length() && whole_book_attribute_space(tag[position]) {
       position += 1
     }
@@ -62,7 +62,7 @@ fn epub_xml_tag(tag : String) -> String {
       return tag
     }
     position += 1
-    result.write_string(" " + tag[start:position].to_string())
+    result.write_string(" " + tag[start:position].to_owned())
   }
   if ["img", "br", "hr", "input"].contains(name) || tag.has_suffix("/>") {
     result.write_string(" />")
@@ -81,7 +81,7 @@ fn epub_chapter_document(chapter : @core.Chapter) -> @xml.Element raise {
         "EPUB chapter \{chapter.name}: content cannot become XHTML: \{error.to_string()}",
       )
   }
-  let ids : Map[String, Unit] = {}
+  let ids : Map[String, Unit] = Map([])
   epub_collect_ids(root, ids)
   let title_id = slugify_heading(chapter.name)
   // Ordinary HTML removes a duplicate leading title. Keep its authored anchor.

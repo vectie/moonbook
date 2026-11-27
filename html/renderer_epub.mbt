@@ -9,27 +9,27 @@ pub async fn export_epub(context : RenderContext) -> String {
     @pathx.join(context.root, context.config.book.src),
   )
   let output_dir = epub_destination(context.build_dir, source_root)
-  let targets : Map[String, String] = {}
+  let targets : Map[String, String] = Map([])
   let documents : Array[@xml.Element] = []
-  let anchors : Map[String, Map[String, Unit]] = {}
+  let anchors : Map[String, Map[String, Unit]] = Map([])
   for index, chapter in chapters {
     let target = "chapter-\{index + 1}.xhtml"
     for path in [chapter.path, chapter.source_path] {
       if path is Some(path) {
         for
-          alias in [
+          target_alias in [
             @pathx.normalize(path),
             fix_link_path(@pathx.normalize(path)),
           ] {
-          if targets.get(alias) is Some(other) && other != target {
-            fail("EPUB ambiguous chapter path: \{alias}")
+          if targets.get(target_alias) is Some(other) && other != target {
+            fail("EPUB ambiguous chapter path: \{target_alias}")
           }
-          targets[alias] = target
+          targets[target_alias] = target
         }
       }
     }
     let document = epub_chapter_document(chapter)
-    let ids : Map[String, Unit] = {}
+    let ids : Map[String, Unit] = Map([])
     epub_collect_ids(document, ids)
     documents.push(document)
     anchors[target] = ids
@@ -134,7 +134,7 @@ pub async fn export_epub(context : RenderContext) -> String {
   )
   let modified = epub_modified(input_paths)
   let fingerprint = StringBuilder()
-  fingerprint.write_string(context.config.book.to_json().stringify())
+  fingerprint.write_string(ToJson::to_json(context.config.book).stringify())
   let mut total_bytes = 0
   for (name, bytes) in entries {
     total_bytes += bytes.length()
@@ -164,14 +164,14 @@ pub async fn export_epub(context : RenderContext) -> String {
       "<dc:description>\{@xml.escape_text(description)}</dc:description>",
     )
   }
-  let package = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"book-id\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\">" +
+  let pkg_value = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"book-id\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\">" +
     metadata.to_string() +
     "</metadata><manifest>" +
     manifest.to_string() +
     "</manifest><spine>" +
     spine.to_string() +
     "</spine></package>"
-  entries.push(("EPUB/package.opf", @fzip.str_to_u8(package)))
+  entries.push(("EPUB/package.opf", @fzip.str_to_u8(pkg_value)))
   // Stored ZIP entries make mimetype the first uncompressed entry with no extra.
   // A fixed valid DOS timestamp avoids export-clock differences in ZIP headers.
   let archive = @fzip.zip_sync_checked(entries, opts={
@@ -198,7 +198,7 @@ async fn epub_destination(build_dir : String, source_root : String) -> String {
   let suffix : Array[String] = []
   while !@afs.exists(existing) {
     suffix.push(moonbook_html_path(existing).basename().to_owned())
-    let parent = @pathx.dirname(existing).to_string()
+    let parent = @pathx.dirname(existing).to_owned()
     guard parent != existing else { fail("EPUB output has no existing parent") }
     existing = parent
   }

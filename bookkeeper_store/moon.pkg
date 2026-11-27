@@ -10,8 +10,7 @@ import {
 }
 
 import {
-  "moonbitlang/core/test",
   "moonbitlang/core/env",
-} for "test"
+} for "wbtest"
 
 supported_targets = "native"

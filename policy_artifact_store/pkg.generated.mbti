@@ -9,7 +9,7 @@ import {
 // Values
 pub async fn append_batch(String, ArtifactBatch) -> StoredBatch
 
-pub fn capability() -> Json
+pub fn capability() -> @json.Json
 
 pub fn content_digest(String) -> String
 
@@ -20,6 +20,7 @@ pub fn validate_journal(ArtifactJournal) -> Unit raise
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ArtifactBatch {
   contract_id : String
   execution_mode : String
@@ -27,28 +28,31 @@ pub(all) struct ArtifactBatch {
   book_id : String
   case_id : String
   expected_book_version : String
-  requests : Array[Json]
+  requests : Array[@json.Json]
   payloads : Array[ArtifactPayload]
-  context : Json
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  context : @json.Json
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ArtifactJournal {
   contract_id : String
   book_id : String
   case_id : String
-  version : Int
+  version : Int32
   batches : Array[StoredBatch]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ArtifactPayload {
   record_id : String
   content : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoredBatch {
   batch : ArtifactBatch
-  receipts : Array[Json]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  receipts : Array[@json.Json]
+}
 
 // Type aliases
 

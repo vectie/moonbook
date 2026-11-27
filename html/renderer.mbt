@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, ToJson)
 pub struct RenderContext {
   root : String
   build_dir : String
   config : @core.Config
   book : @core.Book
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn new_render_context(
@@ -636,8 +637,8 @@ test "default 404 markdown supports ui overrides" {
 ///|
 test "configured html assets render relative head tags" {
   let config = @core.default()
-    .set("output.html.additional-css", ["theme/custom.css"].to_json())
-    .set("output.html.additional-js", ["scripts/book.js"].to_json())
+    .set("output.html.additional-css", ToJson::to_json(["theme/custom.css"]))
+    .set("output.html.additional-js", ToJson::to_json(["scripts/book.js"]))
   let head = render_head_assets(config, "guide/chapter.html")
   assert_true(head.contains("href=\"../theme/custom.css\""))
   assert_true(head.contains("src=\"../scripts/book.js\""))
@@ -646,8 +647,8 @@ test "configured html assets render relative head tags" {
 ///|
 test "configured html assets are exposed for copying" {
   let config = @core.default()
-    .set("output.html.additional-css", ["theme/custom.css"].to_json())
-    .set("output.html.additional-js", ["scripts/book.js"].to_json())
+    .set("output.html.additional-css", ToJson::to_json(["theme/custom.css"]))
+    .set("output.html.additional-js", ToJson::to_json(["scripts/book.js"]))
   assert_true(
     configured_html_assets(config) == ["theme/custom.css", "scripts/book.js"],
   )
@@ -713,8 +714,8 @@ test "context title supports configurable default title" {
 ///|
 test "404 head assets use normalized root-relative paths" {
   let config = @core.default()
-    .set("output.html.additional-css", ["./theme/custom.css"].to_json())
-    .set("output.html.additional-js", ["scripts/book.js"].to_json())
+    .set("output.html.additional-css", ToJson::to_json(["./theme/custom.css"]))
+    .set("output.html.additional-js", ToJson::to_json(["scripts/book.js"]))
   let head = render_not_found_assets(config)
   assert_true(head.contains("href=\"theme/custom.css\""))
   assert_true(head.contains("src=\"scripts/book.js\""))

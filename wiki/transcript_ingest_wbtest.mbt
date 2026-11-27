@@ -132,7 +132,7 @@ async test "transcript ingest retains exact files searches late timed speech and
         item.excerpt.contains(term) &&
         item.excerpt.contains("00:12:34.500")
       }),
-      msg=query.to_json().stringify(),
+      msg=ToJson::to_json(query).stringify(),
     )
   }
   let repeated = ingest_source(root, input)
@@ -159,7 +159,7 @@ async test "transcript ingest retains exact files searches late timed speech and
     @fsx.write_to_file(path + "/transcript-source.md", page, create=0o644)
     @fsx.write_to_file(
       path + "/transcript-query.json",
-      query_wiki(root, "跨团队复盘").to_json().stringify(indent=2),
+      ToJson::to_json(query_wiki(root, "跨团队复盘")).stringify(indent=2),
       create=0o644,
     )
   }

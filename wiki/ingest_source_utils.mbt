@@ -197,7 +197,7 @@ fn title_case(text : String) -> String {
   if text.is_empty() {
     return text
   }
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let mut capitalize = true
   for c in text {
     if c == ' ' || c == '-' {
@@ -277,7 +277,7 @@ fn split_segments(path : String) -> Array[String] {
 
 ///|
 fn slugify_title(title : String) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let mut wrote_dash = false
   for c in title {
     let value = c.to_int()

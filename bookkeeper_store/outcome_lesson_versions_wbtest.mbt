@@ -125,7 +125,7 @@ async fn version_match_refs(
   ).map(value => {
     match value {
       { "lesson": { "record": reference, .. }, .. } => reference
-      _ => ().to_json()
+      _ => ToJson::to_json(())
     }
   })
 }
@@ -147,7 +147,7 @@ async test "revision review selects exact guidance and rejected deferred revisio
       @bookkeeper.Reject,
     ),
   )
-  assert_eq(version_match_refs(root, draft), [original.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(original.record)])
   let revised = version_revision(root, draft, original, "3")
   let record = version_record(
     root,
@@ -155,12 +155,12 @@ async test "revision review selects exact guidance and rejected deferred revisio
   )
   assert_true(prepare_outcome_lesson_revision(root, revised).idempotent)
   ignore(closure_test_decide(root, record, "version-defer", @bookkeeper.Revise))
-  assert_eq(version_match_refs(root, draft), [original.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(original.record)])
   let mutation = version_mutation(root, record, "version-accept")
   let accepted = apply_governed_review(root, mutation)
   assert_true(accepted.accepted)
   assert_true(apply_governed_review(root, mutation).idempotent)
-  assert_eq(version_match_refs(root, draft), [record.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(record.record)])
   let snapshot = replay_bookkeeper_store(root)
   assert_true(snapshot.replay_issues.is_empty())
   for old in original_snapshot.records {
@@ -194,13 +194,13 @@ async test "reviewed rollback restores original context with every version decis
     root,
     prepare_outcome_lesson_selection(root, selection),
   )
-  assert_eq(version_match_refs(root, draft), [record.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(record.record)])
   let mutation = version_mutation(root, choice, "rollback-one")
   assert_true(apply_governed_review(root, mutation).accepted)
   assert_true(prepare_outcome_lesson_selection(root, selection).idempotent)
   assert_true(apply_governed_review(root, mutation).idempotent)
   assert_true(apply_governed_review(root, revision_mutation).idempotent)
-  assert_eq(version_match_refs(root, draft), [original.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(original.record)])
   let history = outcome_lesson_history(root, draft.lesson_id)
   assert_true(history is { "versions": [_, _], "selections": [_], .. })
   let before = replay_bookkeeper_store(root)
@@ -241,7 +241,7 @@ async test "reviewed rollback restores original context with every version decis
   )
   @fs.write_file(
     root + "/query.json",
-    lesson_test_query(draft.applicability).to_json().stringify(),
+    ToJson::to_json(lesson_test_query(draft.applicability)).stringify(),
     create_mode=CreateNew,
   )
   @fs.write_file(
@@ -265,8 +265,8 @@ async test "legacy accepted versions stay retrievable until an explicit reviewed
   )
   ignore(closure_test_accept(root, second, "legacy-ten"))
   assert_eq(version_match_refs(root, draft), [
-    original.record.to_json(),
-    second.record.to_json(),
+    ToJson::to_json(original.record),
+    ToJson::to_json(second.record),
   ])
   assert_true(
     outcome_lesson_history(root, draft.lesson_id)
@@ -280,7 +280,7 @@ async test "legacy accepted versions stay retrievable until an explicit reviewed
     ),
   )
   ignore(closure_test_accept(root, choice, "choose-legacy"))
-  assert_eq(version_match_refs(root, draft), [original.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(original.record)])
   assert_true(
     outcome_lesson_history(root, draft.lesson_id) is { "versions": [_, _], .. },
   )
@@ -341,7 +341,7 @@ async test "ABA rollback and changed accepted legacy history reject stale choice
     )
     ignore(closure_test_accept(root, choice, id))
   }
-  assert_eq(version_match_refs(root, draft), [second.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(second.record)])
   assert_false(apply_governed_review(root, stale_mutation).accepted)
   let choice = version_record(
     root,
@@ -361,7 +361,7 @@ async test "ABA rollback and changed accepted legacy history reject stale choice
   )
   ignore(closure_test_accept(root, legacy, "late-legacy-accept"))
   assert_false(apply_governed_review(root, choice_mutation).accepted)
-  assert_eq(version_match_refs(root, draft), [second.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(second.record)])
 }
 
 ///|
@@ -423,7 +423,7 @@ async test "version choices reject wrong family source digests and unaccepted ta
   let malformed : Json = {
     "contract_version": @bookkeeper.bookkeeper_contract_version(),
     "candidate_schema": "outcome_lesson.v2",
-    "revision": revised.to_json(),
+    "revision": ToJson::to_json(revised),
   }
   assert_false(
     persist_bookkeeper_record(root, {
@@ -436,7 +436,7 @@ async test "version choices reject wrong family source digests and unaccepted ta
       payload: malformed,
     }).accepted,
   )
-  assert_eq(version_match_refs(root, draft), [original.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(original.record)])
 }
 
 ///|
@@ -446,14 +446,14 @@ async test "version host routes preserve exact histories and never auto accept" 
   let (status, response) = outcome_lesson_request(
     root,
     "/api/bookkeeper/lessons/revise",
-    revision.to_json(),
+    ToJson::to_json(revision),
   )
   assert_eq(status, 200)
   assert_true(
     response
     is { "operation": "revise", "result": { "accepted": true, .. }, .. },
   )
-  assert_eq(version_match_refs(root, draft), [original.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(original.record)])
   let before = replay_bookkeeper_store(root)
   let (status, response) = outcome_lesson_request(
     root,
@@ -471,11 +471,11 @@ async test "version host routes preserve exact histories and never auto accept" 
     outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/select",
-      selection.to_json(),
+      ToJson::to_json(selection),
     ).0,
     200,
   )
-  assert_eq(version_match_refs(root, draft), [original.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(original.record)])
   assert_eq(
     outcome_lesson_request(root, "/api/bookkeeper/lessons/history", {}).0,
     422,
@@ -503,7 +503,7 @@ async test "declined rollback keeps head and stale forged acceptance fails exact
   ignore(
     closure_test_decide(root, declined, "decline-rollback", @bookkeeper.Reject),
   )
-  assert_eq(version_match_refs(root, draft), [second.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(second.record)])
   let stale_draft = version_selection(root, draft, original, "stale-rollback")
   let stale = version_record(
     root,
@@ -545,7 +545,7 @@ async test "declined rollback keeps head and stale forged acceptance fails exact
     outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/retrieve",
-      lesson_test_query(draft.applicability).to_json(),
+      ToJson::to_json(lesson_test_query(draft.applicability)),
     ).0,
     422,
   )
@@ -569,7 +569,9 @@ async test "current version applies its own reviewed context and rollback restor
   )
   ignore(closure_test_accept(root, record, "scope-revision"))
   assert_true(version_match_refs(root, draft).is_empty())
-  assert_eq(version_match_refs(root, revised.lesson), [record.record.to_json()])
+  assert_eq(version_match_refs(root, revised.lesson), [
+    ToJson::to_json(record.record),
+  ])
   let rollback = version_record(
     root,
     prepare_outcome_lesson_selection(
@@ -578,6 +580,6 @@ async test "current version applies its own reviewed context and rollback restor
     ),
   )
   ignore(closure_test_accept(root, rollback, "scope-rollback"))
-  assert_eq(version_match_refs(root, draft), [original.record.to_json()])
+  assert_eq(version_match_refs(root, draft), [ToJson::to_json(original.record)])
   assert_true(version_match_refs(root, revised.lesson).is_empty())
 }

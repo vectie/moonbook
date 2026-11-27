@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq)
 struct BookCollectionFindHit {
   historical : Bool
   index : Int
   item : BookCollectionItem
   excerpts : Array[(String, String)]
-} derive(Debug, Eq)
+}
 
 ///|
 // Escape every regex operator: the user's query is always a literal phrase.

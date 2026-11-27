@@ -13,25 +13,28 @@ pub fn parse_summary(String) -> Summary raise
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub struct Link {
   name : String
   location : String?
   number : @core.SectionNumber?
   nested_items : Array[SummaryItem]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub struct Summary {
   title : String?
   prefix_chapters : Array[SummaryItem]
   numbered_chapters : Array[SummaryItem]
   suffix_chapters : Array[SummaryItem]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub enum SummaryItem {
   Link(Link)
   Separator
   PartTitle(String)
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

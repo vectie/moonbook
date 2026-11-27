@@ -25,11 +25,6 @@ import {
   "vectie/moonleaf/docx",
   "vectie/moonleaf/opc",
   "moonbitlang/x/path",
-  "moonbitlang/x/sys",
 }
-
-import {
-  "moonbitlang/core/test",
-} for "test"
 
 supported_targets = "native"

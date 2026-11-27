@@ -1,10 +1,11 @@
 ///|
+#derive(Eq, ToJson, FromJson)
 priv struct NativeWenyuImport {
   contract : String
   work_id : String
   request_digest : String
   payload_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn native_wenyu_digest(text : String) -> String {
@@ -95,5 +96,5 @@ fn decode_native_wenyu_import(
 /// }
 /// ```
 pub async fn persist(root : String, payload : Json) -> Json {
-  persist_native_wenyu_import(root, payload).to_json()
+  ToJson::to_json(persist_native_wenyu_import(root, payload))
 }

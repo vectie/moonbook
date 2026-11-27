@@ -2,6 +2,7 @@
 // Public Extension API data contracts and package-local coverage summaries.
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct BookTask {
   id : String
   title : String
@@ -10,26 +11,29 @@ pub struct BookTask {
   priority : Int32
   requires_review : Bool
   target_pages : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct BookTaskBatch {
   goal_id : String
   goal : String
   summary : String
   tasks : Array[BookTask]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct BookGoalAcceptance {
   goal_id : String
   accepted : Bool
   reason : String
   task_count : Int32
   summary : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct WorkerContextBundle {
   book_id : String
   workspace_root : String
@@ -44,20 +48,22 @@ pub struct WorkerContextBundle {
   working_memory : Array[String]
   memory_summary : String
   output_contract : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct MemoryCandidate {
   kind : String
   title : String
   detail : String
   durable : Bool
   target_page : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Named Keeper bounds shared with portable-agent export. These are policy,
 /// not hidden truncation literals or model-output limits.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct KeeperMemoryPolicy {
   contract : String
   active_entry_limit : Int32
@@ -66,9 +72,10 @@ pub struct KeeperMemoryPolicy {
   active_character_limit : Int32
   preference_character_limit : Int32
   working_character_limit : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct BookResult {
   result_id : String
   summary : String
@@ -76,9 +83,10 @@ pub struct BookResult {
   memory_candidates : Array[MemoryCandidate]
   requires_review : Bool
   notify_town : Bool
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct ExecutableBookLifecycleProof {
   contract_id : String
   owner : String
@@ -92,13 +100,14 @@ pub struct ExecutableBookLifecycleProof {
   first_blocker_id : String
   first_blocker_label : String
   first_blocker_evidence : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct DecodedBookResultPayload {
   result : BookResult
   lifecycle_proof : ExecutableBookLifecycleProof?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn decode_book_result_payload(value : Json) -> BookResult raise {
@@ -124,7 +133,7 @@ fn decode_provider_task_result(value : Json) -> BookResult? {
     normalized[key] = value
   }
   normalized.remove("task_id")
-  normalized["result_id"] = task_id.to_json()
+  normalized["result_id"] = ToJson::to_json(task_id)
   Some(@json.from_json(Json::object(normalized))) catch {
     _ => None
   }
@@ -227,6 +236,7 @@ pub fn decode_executable_book_lifecycle_proof(
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct PersistResultOutcome {
   log_path : String
   updated_pages : Array[String]
@@ -236,7 +246,7 @@ pub struct PersistResultOutcome {
   executable_event_path : String
   latest_executable_event_path : String
   executable_event : ExecutableBookEvent
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn executable_book_event_protocol() -> String {
@@ -244,6 +254,7 @@ pub fn executable_book_event_protocol() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct ExecutableBookEvent {
   protocol : String
   id : String
@@ -260,7 +271,7 @@ pub struct ExecutableBookEvent {
   evidence_id : String?
   review_path : String?
   lifecycle_proof : ExecutableBookLifecycleProof?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn ExecutableBookEvent::new(
@@ -330,6 +341,7 @@ pub fn BookResult::to_executable_book_event(
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct BookStateSummary {
   book_id : String
   root : String
@@ -352,9 +364,10 @@ pub struct BookStateSummary {
   operational_evidence_count : Int32
   substantive_coverage_ready : Bool
   summary : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct BookHealthReport {
   level : String
   summary : String
@@ -372,9 +385,10 @@ pub struct BookHealthReport {
   evidence_count : Int32
   substantive_coverage_ready : Bool
   issues : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct BookCatalogRecord {
   id : String
   name : String
@@ -383,7 +397,7 @@ pub struct BookCatalogRecord {
   memory_scope : String
   tags : Array[String]
   skills : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn knowledge_bundle_contract() -> String {
@@ -391,6 +405,7 @@ pub fn knowledge_bundle_contract() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct KnowledgeSourceLocation {
   workspace_path : String
   kind : String
@@ -402,9 +417,10 @@ pub struct KnowledgeSourceLocation {
   anchor : String?
   label : String
   content_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct KnowledgePageRecord {
   path : String
   moonbook_type : String
@@ -422,22 +438,25 @@ pub struct KnowledgePageRecord {
   sensitivity : String
   invalidation_conditions : Array[String]
   supersedes : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct KnowledgeGraphEdge {
   from : String
   to : String
   label : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct KnowledgeGraph {
   nodes : Array[KnowledgePageRecord]
   edges : Array[KnowledgeGraphEdge]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct KnowledgeBundle {
   contract : String
   book_id : String
@@ -450,7 +469,7 @@ pub struct KnowledgeBundle {
   graph : KnowledgeGraph
   review_queue_path : String
   event_protocol : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn book_state_contract() -> String {
@@ -458,15 +477,17 @@ pub fn book_state_contract() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct BookStatePaths {
   knowledge_manifest : String
   generated_knowledge_bundle : String
   generated_graph : String
   latest_event : String
   review_queue : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct BookStateSnapshot {
   contract : String
   book_id : String
@@ -479,7 +500,7 @@ pub struct BookStateSnapshot {
   knowledge : KnowledgeBundle
   latest_event : ExecutableBookEvent?
   paths : BookStatePaths
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 priv struct SourceCoverageSummary {

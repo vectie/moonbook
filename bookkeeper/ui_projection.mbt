@@ -2,6 +2,7 @@
 /// Stable, domain-neutral view model for the MoonBook-owned Bookkeeper UI.
 /// It contains presentation facts only and never grants review or mutation
 /// authority.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperUiItem {
   stage : String
   title : String
@@ -15,12 +16,13 @@ pub(all) struct BookkeeperUiItem {
   issue_count : Int32
   requires_human_review : Bool
   next_action : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// One complete Bookkeeper closed-loop snapshot. Arrays allow the projection
 /// producer to expose queues without introducing pack- or domain-specific
 /// fields into MoonBook.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperUiState {
   contract_version : String
   projection_version : String
@@ -35,7 +37,7 @@ pub(all) struct BookkeeperUiState {
   mooncode_work_order : Array[BookkeeperUiItem]
   evaluation : Array[BookkeeperUiItem]
   adoption : Array[BookkeeperUiItem]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn empty_bookkeeper_ui_state(source_path : String) -> BookkeeperUiState {
@@ -469,7 +471,7 @@ test "empty Bookkeeper UI projection is explicit and JSON round-trippable" {
   )
   inspect(state.item_count(), content="0")
   inspect(state.pending_human_review_count(), content="0")
-  let decoded : BookkeeperUiState = @json.from_json(state.to_json())
+  let decoded : BookkeeperUiState = @json.from_json(ToJson::to_json(state))
   inspect(decoded.loaded, content="false")
   inspect(decoded.contract_version, content="moonbook.bookkeeper.v1")
   inspect(decoded.projection_version, content="moonbook.bookkeeper.ui.v1")

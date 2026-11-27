@@ -50,7 +50,7 @@ pub async fn outcome_lesson_request(
       if !result.accepted {
         fail(result.issues.join("; "))
       }
-      result.to_json()
+      ToJson::to_json(result)
     } else if operation == "task-handoff" {
       let handoff : OutcomeLessonTaskHandoff = @json.from_json(payload)
       resolve_outcome_lesson_handoff(root, handoff)
@@ -62,14 +62,14 @@ pub async fn outcome_lesson_request(
       if !result.accepted {
         fail(result.issues.join("; "))
       }
-      result.to_json()
+      ToJson::to_json(result)
     } else if operation == "prepare" {
       let draft : OutcomeLessonDraft = @json.from_json(payload)
       let result = prepare_outcome_lesson(root, draft)
       if !result.accepted {
         fail(result.issues.join("; "))
       }
-      result.to_json()
+      ToJson::to_json(result)
     } else {
       let query : OutcomeLessonQuery = @json.from_json(payload)
       retrieve_outcome_lessons(root, query)

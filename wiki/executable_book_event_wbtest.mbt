@@ -19,7 +19,7 @@ test "book result emits portable executable book event" {
   assert_true(event.accepted)
   assert_true(event.notify_town)
   assert_true(event.artifacts.contains("tools/summarize/main.mbt"))
-  let text = event.to_json().stringify()
+  let text = ToJson::to_json(event).stringify()
   assert_true(text.contains("\"protocol\":\"moonbook.executable_event.v1\""))
   assert_true(text.contains("\"book_id\":\"research-tools\""))
   assert_true(text.contains("\"evidence_id\":\"EV-tool\""))
@@ -200,7 +200,7 @@ test "executable book event carries lifecycle proof" {
   )
   assert_true(event.lifecycle_proof is Some(_))
   assert_true(event.accepted)
-  let text = event.to_json().stringify()
+  let text = ToJson::to_json(event).stringify()
   assert_true(
     text.contains("\"contract_id\":\"mooncode-executable-book-lifecycle.v1\""),
   )

@@ -17,7 +17,7 @@ fn human_result_content(source : Bytes) -> Bytes raise {
       "content": {
         "encoding": "base64",
         "media_type": "text/plain;charset=utf-8",
-        "size_bytes": Number(size),
+        "size_bytes": Number(size, ..),
         "sha256": String(digest),
         "data": String(data),
         ..
@@ -37,11 +37,13 @@ fn human_result_content(source : Bytes) -> Bytes raise {
 
 ///|
 async fn human_result_member_proofs(
-  package : String,
+  pkg_value : String,
   target : String,
 ) -> Array[Json] {
-  assert_true(@agent.verify_portable_import_members(package, target).is_empty())
-  let bundle = @agent.read_agent_bundle(package)
+  assert_true(
+    @agent.verify_portable_import_members(pkg_value, target).is_empty(),
+  )
+  let bundle = @agent.read_agent_bundle(pkg_value)
   let proofs : Array[Json] = []
   for file in bundle.files {
     let expected = @base64.decode(file.content, ignore_whitespace=false)
@@ -88,13 +90,13 @@ async test "accepted human result paired producer selection packs and roundtrips
     artifact_ids.push(selected.artifact_id)
     assert_true(selected.included)
     assert_eq(selected.files.length(), 2)
-    for member in selected.files {
-      let expected = match member.path {
+    for member_item in selected.files {
+      let expected = match member_item.path {
         "source.json" => source_bytes
         "content.txt" => content_bytes
-        _ => fail("unexpected Desk selected member: " + member.path)
+        _ => fail("unexpected Desk selected member: " + member_item.path)
       }
-      assert_eq(@fsx.read_bytes(root + "/" + member.source_path), expected)
+      assert_eq(@fsx.read_bytes(root + "/" + member_item.source_path), expected)
     }
     // Desk stages inside a selected Book. The isolated fixture supplies only
     // that Book's normal metadata; its emitted output selection is unchanged.
@@ -104,13 +106,13 @@ async test "accepted human result paired producer selection packs and roundtrips
       "unicode-v2" => "sender-v2.moonbook-agent"
       _ => name + ".moonbook-agent"
     }
-    let package = @agent.pack_agent(
+    let pkg_value = @agent.pack_agent(
       root,
       version="accepted-human-result-" + name,
       output=dir + "/" + package_name,
       outputs~,
     )
-    let source = @agent.describe_portable_source(package)
+    let source = @agent.describe_portable_source(pkg_value)
     assert_eq(source.included_output_count, 1)
     assert_eq(source.reference_only_count, 0)
     let source_path = match name {
@@ -120,7 +122,7 @@ async test "accepted human result paired producer selection packs and roundtrips
     }
     @fsx.write_to_file(
       source_path,
-      source.to_json().stringify(indent=2) + "\n",
+      ToJson::to_json(source).stringify(indent=2) + "\n",
       create=0o644,
     )
     // This is an explicitly labelled synthetic expectation for the Book-only
@@ -128,12 +130,12 @@ async test "accepted human result paired producer selection packs and roundtrips
     let expectation_path = dir + "/" + name + "-synthetic-expectation.json"
     @fsx.write_to_file(
       expectation_path,
-      portable_test_binding(source).to_json().stringify(indent=2) + "\n",
+      ToJson::to_json(portable_test_binding(source)).stringify(indent=2) + "\n",
       create=0o644,
     )
     let target = dir + "/book-only-recipients/" + name + " renamed 学习结果"
     let receipt = @agent.import_agent_bundle_exact(
-      package, target, expectation_path,
+      pkg_value, target, expectation_path,
     )
     assert_true(receipt.member_bytes_verified)
     assert_eq(receipt.status, "complete")
@@ -148,8 +150,8 @@ async test "accepted human result paired producer selection packs and roundtrips
       @fsx.read_bytes(target + "/" + prefix + "content.txt"),
       content_bytes,
     )
-    let proofs = human_result_member_proofs(package, target)
-    let bundle = @agent.read_agent_bundle(package)
+    let proofs = human_result_member_proofs(pkg_value, target)
+    let bundle = @agent.read_agent_bundle(pkg_value)
     assert_eq(
       bundle.files.filter(file => file.path.has_prefix(prefix)).length(),
       2,
@@ -164,38 +166,38 @@ async test "accepted human result paired producer selection packs and roundtrips
       // only these synthetic staged inputs, verify v1, then restore them.
       let later_source = @fsx.read_bytes(proj + "/unicode-v2.json")
       let later_content = human_result_content(later_source)
-      for member in selected.files {
+      for member_item in selected.files {
         @fsx.write_bytes(
-          root + "/" + member.source_path,
-          if member.path == "source.json" {
+          root + "/" + member_item.source_path,
+          if member_item.path == "source.json" {
             later_source
           } else {
             later_content
           },
         )
       }
-      assert_eq(@agent.describe_portable_source(package), source)
+      assert_eq(@agent.describe_portable_source(pkg_value), source)
       assert_eq(
         @fsx.read_bytes(target + "/" + prefix + "source.json"),
         source_bytes,
       )
       assert_true(
-        @agent.verify_portable_import_members(package, target).is_empty(),
+        @agent.verify_portable_import_members(pkg_value, target).is_empty(),
       )
-      for member in selected.files {
+      for member_item in selected.files {
         @fsx.write_bytes(
-          root + "/" + member.source_path,
-          if member.path == "source.json" {
+          root + "/" + member_item.source_path,
+          if member_item.path == "source.json" {
             source_bytes
           } else {
             content_bytes
           },
         )
       }
-      for member in selected.files {
+      for member_item in selected.files {
         assert_eq(
-          @fsx.read_bytes(root + "/" + member.source_path),
-          if member.path == "source.json" {
+          @fsx.read_bytes(root + "/" + member_item.source_path),
+          if member_item.path == "source.json" {
             source_bytes
           } else {
             content_bytes
@@ -215,7 +217,7 @@ async test "accepted human result paired producer selection packs and roundtrips
         @fsx.read_bytes(selection_path),
       ),
       "artifact_id": selected.artifact_id,
-      "package": package,
+      "package": pkg_value,
       "source": source,
       "book_only_expectation_scope": "synthetic_offline_expectation_not_town_authorization",
       "receipt": receipt,
@@ -325,10 +327,12 @@ async test "accepted human result Town bound import survives copy rename and rej
   }
   let mut changed = false
   for file in files {
-    if file is Object(member) &&
-      member.get("path") is Some(String(path)) &&
+    if file is Object(member_item) &&
+      member_item.get("path") is Some(String(path)) &&
       path == content.path {
-      member["content"] = @base64.encode(b"tampered payload", padding=true).to_json()
+      member_item["content"] = ToJson::to_json(
+        @base64.encode(b"tampered payload", padding=true),
+      )
       changed = true
     }
   }

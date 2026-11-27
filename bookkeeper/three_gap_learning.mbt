@@ -1,18 +1,20 @@
 ///|
 /// Canonical Three-Gap classification.
+#derive(Debug, Eq, ToJson)
 pub(all) enum ThreeGapClass {
   InformationGap
   RecognitionGap
   DecisivenessGap
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// The semantic transition represented by each gap class.
+#derive(Debug, Eq, ToJson)
 pub(all) enum GapTransition {
   UnknownToKnown
   KnownToMatters
   MattersToAct
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ThreeGapClass::transition(self : ThreeGapClass) -> GapTransition {
@@ -26,6 +28,7 @@ pub fn ThreeGapClass::transition(self : ThreeGapClass) -> GapTransition {
 ///|
 /// Stable, typed finding submitted to the fast loop. It is only promoted to a
 /// reviewed finding by `review_three_gap_finding` after fail-closed validation.
+#derive(Debug, Eq, ToJson)
 pub struct CanonicalGapFinding {
   contract_version : String
   finding : VersionedRecordReference
@@ -37,7 +40,7 @@ pub struct CanonicalGapFinding {
   owner_route : String
   summary : String
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn CanonicalGapFinding::new(
@@ -67,6 +70,7 @@ pub fn CanonicalGapFinding::new(
 ///|
 /// Immediate human review receipt for one fast-loop finding. The four applied
 /// flags are invariants, not permissions, and are always false.
+#derive(Debug, Eq, ToJson)
 pub struct CanonicalLearningReceipt {
   contract_version : String
   receipt : VersionedRecordReference
@@ -84,23 +88,25 @@ pub struct CanonicalLearningReceipt {
   policy_change_applied : Bool
   skill_change_applied : Bool
   capability_change_applied : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Canonical reviewed finding. There is no public constructor, so slow-loop
 /// callers can only obtain it together with its exact human review receipt.
+#derive(Debug, Eq, ToJson)
 pub struct ReviewedGapFinding {
   finding : CanonicalGapFinding
   receipt : CanonicalLearningReceipt
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct GapFindingReviewDecision {
   contract_version : String
   issues : ReadOnlyArray[LearningProtocolIssue]
   receipt : CanonicalLearningReceipt
   reviewed_finding : ReviewedGapFinding?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn GapFindingReviewDecision::is_reviewed(
@@ -300,6 +306,7 @@ pub fn review_three_gap_finding(
 ///|
 /// Explicit slow-loop promotion policy. At least two independent reviewed
 /// findings are always required, even if a caller supplies a lower threshold.
+#derive(Debug, Eq, ToJson)
 pub struct CapabilityPromotionPolicy {
   contract_version : String
   policy : VersionedRecordReference
@@ -307,7 +314,7 @@ pub struct CapabilityPromotionPolicy {
   minimum_severity : Int32
   required_gap_classes : ReadOnlyArray[ThreeGapClass]
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn CapabilityPromotionPolicy::new(
@@ -330,6 +337,7 @@ pub fn CapabilityPromotionPolicy::new(
 ///|
 /// Deterministic aggregation result. Reasons are explicit whenever no proposal
 /// is produced.
+#derive(Debug, Eq, ToJson)
 pub struct CapabilityAggregationDecision {
   contract_version : String
   policy : VersionedRecordReference
@@ -337,7 +345,7 @@ pub struct CapabilityAggregationDecision {
   source_finding_refs : ReadOnlyArray[VersionedRecordReference]
   non_promotion_reasons : ReadOnlyArray[LearningProtocolIssue]
   proposal : CapabilityProposal?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn CapabilityAggregationDecision::is_promoted(
@@ -616,6 +624,7 @@ pub fn aggregate_capability_proposal(
 ///|
 /// Generic MoonCode-ready projection. It is a review-bound value and exposes no
 /// execution, persistence, application, or mutation operation.
+#derive(Debug, Eq, ToJson)
 pub struct MoonCodeWorkOrderProjection {
   contract_version : String
   projection_request : VersionedRecordReference
@@ -632,14 +641,15 @@ pub struct MoonCodeWorkOrderProjection {
   review_receipt : VersionedRecordReference
   review_attestation : VersionedRecordReference
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct WorkOrderProjectionDecision {
   contract_version : String
   issues : ReadOnlyArray[LearningProtocolIssue]
   work_order : MoonCodeWorkOrderProjection?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn WorkOrderProjectionDecision::is_ready(

@@ -1,15 +1,17 @@
 ///|
+#derive(FromJson)
 priv struct LessonHistoryVersion {
   lesson : BookkeeperRawRecord
   reviews : Array[BookkeeperRawReview]
   current : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct LessonHistorySelection {
   record : BookkeeperRawRecord
   reviews : Array[BookkeeperRawReview]
-} derive(FromJson)
+}
 
 ///|
 priv struct LessonHistory {
@@ -23,6 +25,7 @@ priv struct LessonHistory {
 }
 
 ///|
+#derive(FromJson)
 priv struct LessonHistoryWire {
   contract_version : String
   lesson_id : String
@@ -31,7 +34,7 @@ priv struct LessonHistoryWire {
   accepted_reviews : Array[BookkeeperRecordReference]
   versions : Array[LessonHistoryVersion]
   selections : Array[LessonHistorySelection]
-} derive(FromJson)
+}
 
 ///|
 fn lesson_nullable_reference(

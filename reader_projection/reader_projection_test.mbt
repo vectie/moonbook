@@ -178,7 +178,7 @@ test "accepted Learn projection is publishable and JSON round-trips" {
     original.projection_review.receipt.receipt_id,
   )
   let decoded : @reader_projection.ReaderProjection = @json.from_json(
-    original.to_json(),
+    ToJson::to_json(original),
   )
   assert_eq(decoded, original)
   assert_eq(decoded.view_mode(), Learn)
@@ -242,7 +242,7 @@ test "Apply and Research views enforce their own semantics" {
 
 ///|
 test "generic audience, long main message, and malformed digest fail closed" {
-  let encoded = complete_projection(Learn, None, None, "7").to_json()
+  let encoded = ToJson::to_json(complete_projection(Learn, None, None, "7"))
   guard encoded is Object(fields) else {
     fail("projection JSON must be an object")
   }
@@ -263,7 +263,7 @@ test "generic audience, long main message, and malformed digest fail closed" {
 
 ///|
 test "learning loop fields independently gate readiness" {
-  let encoded = complete_projection(Learn, None, None, "7").to_json()
+  let encoded = ToJson::to_json(complete_projection(Learn, None, None, "7"))
   guard encoded is Object(fields) else {
     fail("projection JSON must be an object")
   }
@@ -291,7 +291,7 @@ test "learning loop fields independently gate readiness" {
 
 ///|
 test "unrelated review subject and reused receipt fail exact binding" {
-  let encoded = complete_projection(Learn, None, None, "7").to_json()
+  let encoded = ToJson::to_json(complete_projection(Learn, None, None, "7"))
   guard encoded is Object(fields) else {
     fail("projection JSON must be an object")
   }
@@ -322,7 +322,7 @@ test "unrelated review subject and reused receipt fail exact binding" {
 
 ///|
 test "review trust rejects non-human reviewer and missing authority evidence" {
-  let encoded = complete_projection(Learn, None, None, "7").to_json()
+  let encoded = ToJson::to_json(complete_projection(Learn, None, None, "7"))
   guard encoded is Object(fields) else {
     fail("projection JSON must be an object")
   }
@@ -359,7 +359,7 @@ test "review trust rejects non-human reviewer and missing authority evidence" {
 
 ///|
 test "rejected disposition derives rejected status and cannot publish" {
-  let encoded = complete_projection(Learn, None, None, "7").to_json()
+  let encoded = ToJson::to_json(complete_projection(Learn, None, None, "7"))
   guard encoded is Object(fields) else {
     fail("projection JSON must be an object")
   }

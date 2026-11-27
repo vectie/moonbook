@@ -1,39 +1,45 @@
 ///|
+#derive(FromJson)
 priv struct ReaderReviewSubjectRefWire {
   kind : ReaderReviewSubjectKind
   subject_id : String
   version : String
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderReviewReceiptRefWire {
   receipt_id : String
   version : String
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderReviewerIdentityWire {
   reviewer_id : String
   kind : ReaderReviewerKind
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderAuthorityAttestationRefWire {
   attestation_id : String
   version : String
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderReviewEvidenceRefWire {
   reference_id : String
   version : String
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderReviewBindingWire {
   subject : ReaderReviewSubjectRefWire
   receipt : ReaderReviewReceiptRefWire
@@ -41,43 +47,48 @@ priv struct ReaderReviewBindingWire {
   reviewer : ReaderReviewerIdentityWire
   authority : ReaderAuthorityAttestationRefWire
   evidence_refs : Array[ReaderReviewEvidenceRefWire]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderSourceRefWire {
   reference_id : String
   title : String
   locator : String
   revision : String
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderSectionWire {
   section_id : String
   title : String
   plain_summary : String
   body_markdown : String
   source_ref_ids : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderGlossaryEntryWire {
   term : String
   plain_definition : String
   source_ref_ids : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderWorkedExampleWire {
   title : String
   situation : String
   steps : Array[String]
   takeaway : String
   source_ref_ids : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderExerciseWire {
   prompt : String
   expected_artifact : String
@@ -88,40 +99,45 @@ priv struct ReaderExerciseWire {
   revisit_prompt : String
   revisit_after_days : Int32
   source_ref_ids : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderApplyFrameWire {
   procedure_steps : Array[String]
   decision_points : Array[String]
   tradeoffs : Array[String]
   template_artifact : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderResearchFrameWire {
   research_method : String
   contradictions : Array[String]
   uncertainties : Array[String]
   limitations : Array[String]
   review_lineage : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderViewLinkWire {
   view : ReaderView
   href : String
   review_status : ReaderReviewStatus
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderNavigationWire {
   canonical_href : String
   maintenance_href : String
   view_links : Array[ReaderViewLinkWire]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ReaderProjectionWire {
   contract_version : String
   projection_id : String
@@ -153,7 +169,7 @@ priv struct ReaderProjectionWire {
   source_review : ReaderReviewBindingWire
   source_refs : Array[ReaderSourceRefWire]
   projection_review : ReaderReviewBindingWire
-} derive(FromJson)
+}
 
 ///|
 /// Decode the stable JSON representation without making its mutable wire
@@ -186,7 +202,7 @@ pub fn ReaderProjection::to_json_text(
   self : ReaderProjection,
   indent~ : Int32 = 2,
 ) -> String {
-  self.to_json().stringify(indent~)
+  ToJson::to_json(self).stringify(indent~)
 }
 
 ///|

@@ -1,14 +1,16 @@
 ///|
 /// An explicit condition such as customer_id, project_id, or decision_kind.
 /// Values are compared exactly; topical similarity never widens the scope.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OutcomeLessonCondition {
   key : String
   value : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A reusable correction is a reviewable artifact in the existing journal.
 /// Editing a rejected or accepted correction requires a new immutable version.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OutcomeLessonDraft {
   contract_version : String
   lesson_id : String
@@ -21,14 +23,15 @@ pub(all) struct OutcomeLessonDraft {
   applicability : Array[OutcomeLessonCondition]
   invalidation : Array[OutcomeLessonCondition]
   recorded_at : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OutcomeLessonQuery {
   contract_version : String
   target_task : @bookkeeper.VersionedRecordReference
   conditions : Array[OutcomeLessonCondition]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn lesson_conditions_issue(
@@ -52,7 +55,7 @@ fn outcome_lesson_payload(draft : OutcomeLessonDraft) -> Json {
   {
     "contract_version": @bookkeeper.bookkeeper_contract_version(),
     "candidate_schema": "outcome_lesson.v1",
-    "outcome_lesson": draft.to_json(),
+    "outcome_lesson": ToJson::to_json(draft),
   }
 }
 
@@ -253,7 +256,7 @@ fn outcome_lesson_retrieval(
       Some(review) if review.disposition == @bookkeeper.Accept => review
       _ => {
         exclusions.push({
-          "lesson": record.record.to_json(),
+          "lesson": ToJson::to_json(record.record),
           "reason": "lesson is not human-accepted",
         })
         continue
@@ -262,7 +265,7 @@ fn outcome_lesson_retrieval(
     let (head, current, _) = lesson_version_state(snapshot, draft.lesson_id)
     if head is Some(_) && current != Some(record.record) {
       exclusions.push({
-        "lesson": record.record.to_json(),
+        "lesson": ToJson::to_json(record.record),
         "reason": "accepted historical version is not the explicitly selected current lesson",
         "current": lesson_nullable_reference(current),
         "selection_review": lesson_nullable_reference(head),
@@ -277,34 +280,33 @@ fn outcome_lesson_retrieval(
     })
     if !missing.is_empty() || !invalidated.is_empty() {
       exclusions.push({
-        "lesson": record.record.to_json(),
+        "lesson": ToJson::to_json(record.record),
         "reason": "task conditions do not meet reviewed applicability",
-        "unmatched_conditions": missing.to_json(),
-        "invalidation_matches": invalidated.to_json(),
+        "unmatched_conditions": ToJson::to_json(missing),
+        "invalidation_matches": ToJson::to_json(invalidated),
       })
       continue
     }
     matches.push({
       "status": "scope-matched-reviewed-lesson",
-      "lesson": record.to_json(),
-      "review": review.to_json(),
+      "lesson": ToJson::to_json(record),
+      "review": ToJson::to_json(review),
       "selection_review": lesson_nullable_reference(head),
-      "outcome": find_record(snapshot, draft.outcome).unwrap().to_json(),
-      "assessment": find_record(snapshot, draft.assessment).unwrap().to_json(),
-      "assessment_review": closure_find_review(
-        snapshot,
-        draft.assessment_review,
-      )
-      .unwrap()
-      .to_json(),
+      "outcome": ToJson::to_json(find_record(snapshot, draft.outcome).unwrap()),
+      "assessment": ToJson::to_json(
+        find_record(snapshot, draft.assessment).unwrap(),
+      ),
+      "assessment_review": ToJson::to_json(
+        closure_find_review(snapshot, draft.assessment_review).unwrap(),
+      ),
       "applicability_decision_required": true,
     })
   }
   {
     "contract_version": "moonbook.outcome-lesson-retrieval.v1",
-    "query": query.to_json(),
-    "matches": matches.to_json(),
-    "exclusions": exclusions.to_json(),
+    "query": ToJson::to_json(query),
+    "matches": ToJson::to_json(matches),
+    "exclusions": ToJson::to_json(exclusions),
     "activation_authorized": false,
     "external_side_effects_applied": false,
   }

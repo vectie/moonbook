@@ -9,7 +9,7 @@ async test "native Wenyu public payload API retains exact receipt and leaves Boo
     "requires_review": true,
     "notify_town": true,
   })
-  let nested = result.to_json()
+  let nested = ToJson::to_json(result)
   let payload : Json = {
     "book_result": nested,
     "native_import": {
@@ -24,7 +24,7 @@ async test "native Wenyu public payload API retains exact receipt and leaves Boo
     @json.parse(payload.stringify()),
   )
   let second = @wiki.persist_result_payload(root, payload)
-  assert_eq(first.to_json(), second.to_json())
+  assert_eq(ToJson::to_json(first), ToJson::to_json(second))
   assert_true(first.review_queued && first.notify_town)
   assert_true(!first.executable_event.accepted)
   assert_eq(first.executable_event.artifacts, result.artifacts)
@@ -36,7 +36,7 @@ async test "native Wenyu public payload API retains exact receipt and leaves Boo
   assert_eq(first.executable_event, expected_event)
   let raw = @native_wenyu_import.persist(root, payload)
   let decoded : @wiki.PersistResultOutcome = @json.from_json(raw)
-  assert_eq(decoded.to_json(), first.to_json())
+  assert_eq(ToJson::to_json(decoded), ToJson::to_json(first))
   assert_true(!nested.stringify().contains("native_import"))
-  assert_eq(@wiki.decode_book_result_payload(payload).to_json(), nested)
+  assert_eq(ToJson::to_json(@wiki.decode_book_result_payload(payload)), nested)
 }

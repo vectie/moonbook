@@ -3,16 +3,18 @@ package "vectie/moonbook/native_wenyu_import"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
-pub async fn persist(String, Json) -> Json
+pub async fn persist(String, @json.Json) -> @json.Json
 
 pub async fn resolve_review(String, String, String, String, String) -> NativeWenyuReviewResolution noraise
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.ToJson)
 pub struct NativeWenyuReviewResolution {
   contract : String
   status : NativeWenyuReviewStatus
@@ -26,15 +28,16 @@ pub struct NativeWenyuReviewResolution {
   resolution_timestamp : String?
   original_task_acceptance : String
   reason : String
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum NativeWenyuReviewStatus {
   Pending
   Approved
   Rejected
   Unresolved
-} derive(Eq, @debug.Debug)
-pub impl ToJson for NativeWenyuReviewStatus
+}
+pub impl @json.ToJson for NativeWenyuReviewStatus
 
 // Type aliases
 

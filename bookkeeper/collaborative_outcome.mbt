@@ -2,6 +2,7 @@
 /// Fail-closed issues for accepting a collaborative handover as outcome
 /// evidence. MoonBook owns this acceptance boundary and the Three-Gap record;
 /// MoonFlow remains the owner of collaboration and handover lifecycle state.
+#derive(Debug, Eq, ToJson)
 pub(all) enum CollaborativeOutcomeIssueV1 {
   HandoverCompletionMissing
   HandoverBindingMismatch(String)
@@ -13,12 +14,13 @@ pub(all) enum CollaborativeOutcomeIssueV1 {
   ThreeGapBindingMismatch(String)
   ThreeGapEvidenceMismatch(String)
   InvalidCollaborativeOutcomeTimestamp
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Immutable MoonBook record joining an exact MoonFlow handover completion,
 /// accepted deliverable, observed outcome, human review, and Three-Gap
 /// assessment. It is deliberately not a MoonFlow lifecycle receipt.
+#derive(Debug, Eq)
 pub struct AcceptedHandoverOutcomeV1 {
   contract_id : String
   record_id : String
@@ -41,13 +43,14 @@ pub struct AcceptedHandoverOutcomeV1 {
   three_gap_assessment_version : String
   accepted_at : String
   content_digest : @capability.DigestRefV1
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct AcceptedHandoverOutcomeDecisionV1 {
   issues : ReadOnlyArray[CollaborativeOutcomeIssueV1]
   accepted : AcceptedHandoverOutcomeV1?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AcceptedHandoverOutcomeDecisionV1::is_accepted(
@@ -71,6 +74,7 @@ pub fn AcceptedHandoverOutcomeV1::handover_envelope_digest(
 }
 
 ///|
+#derive(ToJson)
 priv struct AcceptedHandoverOutcomePayloadWireV1 {
   contract_id : String
   record_id : String
@@ -94,13 +98,14 @@ priv struct AcceptedHandoverOutcomePayloadWireV1 {
   three_gap_assessment_id : String
   three_gap_assessment_version : String
   accepted_at : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 priv struct AcceptedHandoverOutcomeWireV1 {
   payload : Json
   content_digest : String
-} derive(ToJson)
+}
 
 ///|
 fn accepted_handover_outcome_payload_v1(

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson)
 pub struct ServeOptions {
   root : String
   hostname : String
@@ -6,7 +7,7 @@ pub struct ServeOptions {
   dest_dir : String?
   open_browser : Bool
   watcher_kind : String
-} derive(Debug, ToJson)
+}
 
 ///|
 pub let live_reload_token_file : String = "state/moonbook-livereload.token"
@@ -48,7 +49,7 @@ pub fn parse_serve_args(args : Array[String]) -> ServeOptions? {
         }
       "-p" | "--port" =>
         if index + 1 < args.length() {
-          port = @string.parse_int(args[index + 1][:], base=10) catch {
+          port = @string.parse_int(args[index + 1][:], radix=10) catch {
             _ => return None
           }
           index += 2
@@ -268,7 +269,7 @@ async fn handle_bookkeeper_request(
     }
     (Get, "/api/bookkeeper/state") => {
       let snapshot = @bookkeeper_store.replay_bookkeeper_store(workspace_root)
-      send_json_status(conn, 200, "OK", snapshot.to_json())
+      send_json_status(conn, 200, "OK", ToJson::to_json(snapshot))
       true
     }
     (Get, "/api/bookkeeper/ui-state") => {
@@ -276,14 +277,14 @@ async fn handle_bookkeeper_request(
       let state = @bookkeeper_store.project_bookkeeper_ui_state(
         workspace_root, snapshot,
       )
-      send_json_status(conn, 200, "OK", state.to_json())
+      send_json_status(conn, 200, "OK", ToJson::to_json(state))
       true
     }
     (Get, "/api/bookkeeper/authorities") => {
       let registry = @bookkeeper_store.bookkeeper_authority_registry(
         workspace_root,
       )
-      send_json_status(conn, 200, "OK", registry.to_json())
+      send_json_status(conn, 200, "OK", ToJson::to_json(registry))
       true
     }
     (Post, "/api/bookkeeper/replay") => {
@@ -291,7 +292,7 @@ async fn handle_bookkeeper_request(
         workspace_root,
       )
       sync_bookkeeper_projection_to_served_ui(static_root, workspace_root)
-      send_json_status(conn, 200, "OK", snapshot.to_json())
+      send_json_status(conn, 200, "OK", ToJson::to_json(snapshot))
       true
     }
     (Post, "/api/bookkeeper/records") => {
@@ -303,7 +304,7 @@ async fn handle_bookkeeper_request(
             conn,
             400,
             "Bad Request",
-            route_rejection(workspace_root, "\{error}").to_json(),
+            ToJson::to_json(route_rejection(workspace_root, "\{error}")),
           )
           return true
         }
@@ -326,7 +327,7 @@ async fn handle_bookkeeper_request(
         } else {
           "Unprocessable Content"
         },
-        result.to_json(),
+        ToJson::to_json(result),
       )
       true
     }
@@ -339,7 +340,7 @@ async fn handle_bookkeeper_request(
             conn,
             400,
             "Bad Request",
-            route_rejection(workspace_root, "\{error}").to_json(),
+            ToJson::to_json(route_rejection(workspace_root, "\{error}")),
           )
           return true
         }
@@ -362,7 +363,7 @@ async fn handle_bookkeeper_request(
         } else {
           "Unprocessable Content"
         },
-        result.to_json(),
+        ToJson::to_json(result),
       )
       true
     }
@@ -375,7 +376,7 @@ async fn handle_bookkeeper_request(
             conn,
             400,
             "Bad Request",
-            route_rejection(workspace_root, "\{error}").to_json(),
+            ToJson::to_json(route_rejection(workspace_root, "\{error}")),
           )
           return true
         }
@@ -398,7 +399,7 @@ async fn handle_bookkeeper_request(
         } else {
           "Unprocessable Content"
         },
-        result.to_json(),
+        ToJson::to_json(result),
       )
       true
     }
@@ -411,7 +412,7 @@ async fn handle_bookkeeper_request(
             conn,
             400,
             "Bad Request",
-            route_rejection(workspace_root, "\{error}").to_json(),
+            ToJson::to_json(route_rejection(workspace_root, "\{error}")),
           )
           return true
         }
@@ -434,7 +435,7 @@ async fn handle_bookkeeper_request(
         } else {
           "Unprocessable Content"
         },
-        result.to_json(),
+        ToJson::to_json(result),
       )
       true
     }
@@ -448,7 +449,7 @@ async fn handle_bookkeeper_request(
             conn,
             400,
             "Bad Request",
-            route_rejection(workspace_root, "\{error}").to_json(),
+            ToJson::to_json(route_rejection(workspace_root, "\{error}")),
           )
           return true
         }
@@ -480,7 +481,7 @@ async fn handle_bookkeeper_request(
         } else {
           "Unprocessable Content"
         },
-        result.to_json(),
+        ToJson::to_json(result),
       )
       true
     }
@@ -508,7 +509,7 @@ async fn sync_bookkeeper_projection_to_served_ui(
   guard state_json is Object(fields) else {
     fail("served MoonBook UI state must be a JSON object")
   }
-  fields.set("bookkeeper", projection.to_json())
+  fields.set("bookkeeper", ToJson::to_json(projection))
   let suffix = @async.now().to_int().to_string()
   let state = Json::object(fields).stringify(indent=2)
   for

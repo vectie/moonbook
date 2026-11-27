@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 struct BookCollectionMergePlan {
   revision : Int
   request : Int
   choices : Map[String, Bool]
-} derive(Debug, Eq)
+}
 
 ///|
 fn book_collection_merge_choices(

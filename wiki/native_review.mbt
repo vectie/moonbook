@@ -14,7 +14,9 @@ pub async fn native_review_status(
   payload_digest : String,
   result_id : String,
 ) -> Json noraise {
-  @native_wenyu_import.resolve_review(
-    root, work_id, request_digest, payload_digest, result_id,
-  ).to_json()
+  ToJson::to_json(
+    @native_wenyu_import.resolve_review(
+      root, work_id, request_digest, payload_digest, result_id,
+    ),
+  )
 }

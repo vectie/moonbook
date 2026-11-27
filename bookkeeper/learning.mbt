@@ -1,6 +1,7 @@
 ///|
 /// Versioned capability change request. Construction always routes it to an
 /// owner, requires review, links evidence, and forbids self-application.
+#derive(Debug, Eq, ToJson)
 pub struct CapabilityProposal {
   contract_version : String
   proposal_id : String
@@ -18,7 +19,7 @@ pub struct CapabilityProposal {
   policy_promoted : Bool
   review_required : Bool
   self_application_allowed : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Construct a reviewable proposal. This records a request only; it has no API
@@ -140,10 +141,10 @@ pub fn capability_aggregation_digest(
     "owner_route": owner_route,
     "change_digest": change_digest,
     "summary": summary,
-    "evidence_refs": evidence.to_json(),
-    "source_finding_refs": findings.to_json(),
-    "promotion_policy_ref": promotion_policy_ref.to_json(),
-    "supersedes_version": supersedes_version.to_json(),
+    "evidence_refs": ToJson::to_json(evidence),
+    "source_finding_refs": ToJson::to_json(findings),
+    "promotion_policy_ref": ToJson::to_json(promotion_policy_ref),
+    "supersedes_version": ToJson::to_json(supersedes_version),
   }
   "sha256:" +
   @crypto.bytes_to_hex_string(
@@ -238,6 +239,7 @@ pub fn reconstruct_policy_promoted_capability_proposal(
 ///|
 /// Versioned review receipt for a capability proposal. Even an accepted review
 /// is not an application receipt and never silently modifies capability state.
+#derive(Debug, Eq, ToJson)
 pub struct LearningReceipt {
   contract_version : String
   receipt_id : String
@@ -254,7 +256,7 @@ pub struct LearningReceipt {
   evidence_refs : ReadOnlyArray[EvidenceReference]
   review_complete : Bool
   self_modification_applied : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn evidence_reference_complete(reference : EvidenceReference) -> Bool {

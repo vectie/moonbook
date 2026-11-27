@@ -162,7 +162,7 @@ async test "Book corrupt receipt and symlink journal fail closed" {
   ignore(@policy_artifact_store.append_batch(path, batch))
   let snapshot = @policy_artifact_store.read_journal(path)
   let bad = { ..snapshot, version: 2, }
-  @fs.write_file(path + "/snapshot.json", bad.to_json().stringify())
+  @fs.write_file(path + "/snapshot.json", ToJson::to_json(bad).stringify())
   assert_true(
     (Ok(@policy_artifact_store.read_journal(path)) catch {
       error => Err(error)

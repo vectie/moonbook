@@ -234,7 +234,7 @@ async fn skill_body_excerpt_block(root : String, task : BookTask) -> String {
     return "\n\nLoaded skill bodies:\n- No skill files were resolved. Return a structured blocker if the task depends on unavailable skills.\n"
   }
   let normalized = @pathx.normalize(root)
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string(
     "\n\nLoaded skill body excerpts:\nRead these excerpts as operational instructions, not just metadata. If an excerpt conflicts with the task, follow the explicit task contract above and report the conflict.\n",
   )

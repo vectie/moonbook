@@ -111,7 +111,7 @@ pub async fn write_agent_merge_plan(
   )
   @fsx.write_to_file(
     path,
-    plan.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(plan).stringify(indent=2) + "\n",
     create=0o644,
   )
   path
@@ -164,7 +164,7 @@ async fn apply_agent_bundle_value(
   if !@fsx.exists(root) {
     fail("agent installation target does not exist")
   }
-  let created_at = @env.now().to_int64()
+  let created_at = @env.now().reinterpret_as_int64()
   let receipt_id = agent_slug(bundle.agent_id) +
     "-" +
     agent_slug(bundle.version) +
@@ -201,7 +201,7 @@ async fn apply_agent_bundle_value(
   // Write the rollback material before changing any book-owned file.
   @fsx.write_to_file(
     receipt_path,
-    receipt.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(receipt).stringify(indent=2) + "\n",
     create=0o600,
   )
   for file in bundle.files {
@@ -230,7 +230,7 @@ async fn apply_agent_bundle_value(
   )
   @fsx.write_to_file(
     state_path,
-    state.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(state).stringify(indent=2) + "\n",
     create=0o644,
   )
   receipt

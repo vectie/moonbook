@@ -8,11 +8,12 @@ pub fn reader_projection_contract_version() -> String {
 ///|
 /// Human reading modes. Maintenance and provenance are deliberately not a
 /// reader mode; they remain a separate operator surface.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ReaderView {
   Learn
   Apply
   Research
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn ReaderView::key(self : ReaderView) -> String {
@@ -44,13 +45,14 @@ pub fn reader_view_from_key(value : String) -> ReaderView? {
 
 ///|
 /// Review state for both canonical source material and derived projections.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ReaderReviewStatus {
   Draft
   PendingReview
   Accepted
   Rejected
   Superseded
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn ReaderReviewStatus::key(self : ReaderReviewStatus) -> String {
@@ -78,35 +80,39 @@ pub fn reader_review_status_from_key(value : String) -> ReaderReviewStatus? {
 ///|
 /// Exact subject category for a review decision. Keeping the categories typed
 /// prevents a valid receipt for an unrelated artifact from being reused.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ReaderReviewSubjectKind {
   CanonicalBook
   ReaderProjectionArtifact
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Explicit decision vocabulary. Display status is derived from this value so
 /// an accepted status cannot disagree with a rejected disposition.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ReaderReviewDisposition {
   Pending
   Accept
   Reject
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ReaderReviewerKind {
   Human
   Agent
   Automation
   System
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct ReaderReviewSubjectRef {
   kind : ReaderReviewSubjectKind
   subject_id : String
   version : String
   digest : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderReviewSubjectRef::new(
@@ -119,11 +125,12 @@ pub fn ReaderReviewSubjectRef::new(
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct ReaderReviewReceiptRef {
   receipt_id : String
   version : String
   digest : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderReviewReceiptRef::new(
@@ -135,10 +142,11 @@ pub fn ReaderReviewReceiptRef::new(
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct ReaderReviewerIdentity {
   reviewer_id : String
   kind : ReaderReviewerKind
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderReviewerIdentity::new(
@@ -149,11 +157,12 @@ pub fn ReaderReviewerIdentity::new(
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct ReaderAuthorityAttestationRef {
   attestation_id : String
   version : String
   digest : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderAuthorityAttestationRef::new(
@@ -165,11 +174,12 @@ pub fn ReaderAuthorityAttestationRef::new(
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct ReaderReviewEvidenceRef {
   reference_id : String
   version : String
   digest : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderReviewEvidenceRef::new(
@@ -183,6 +193,7 @@ pub fn ReaderReviewEvidenceRef::new(
 ///|
 /// Exact, non-applying review decision. It mirrors Bookkeeper's reference
 /// semantics without importing Bookkeeper or an agent runtime.
+#derive(Debug, Eq, ToJson)
 pub struct ReaderReviewBinding {
   subject : ReaderReviewSubjectRef
   receipt : ReaderReviewReceiptRef
@@ -190,7 +201,7 @@ pub struct ReaderReviewBinding {
   reviewer : ReaderReviewerIdentity
   authority : ReaderAuthorityAttestationRef
   evidence_refs : ReadOnlyArray[ReaderReviewEvidenceRef]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderReviewBinding::new(
@@ -224,13 +235,14 @@ pub fn ReaderReviewBinding::review_status(
 
 ///|
 /// Immutable locator for evidence used by the canonical book revision.
+#derive(Debug, Eq, ToJson)
 pub struct ReaderSourceRef {
   reference_id : String
   title : String
   locator : String
   revision : String
   digest : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderSourceRef::new(
@@ -245,13 +257,14 @@ pub fn ReaderSourceRef::new(
 
 ///|
 /// One readable unit whose claims remain anchored to canonical source refs.
+#derive(Debug, Eq, ToJson)
 pub struct ReaderSection {
   section_id : String
   title : String
   plain_summary : String
   body_markdown : String
   source_ref_ids : ReadOnlyArray[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderSection::new(
@@ -271,11 +284,12 @@ pub fn ReaderSection::new(
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct ReaderGlossaryEntry {
   term : String
   plain_definition : String
   source_ref_ids : ReadOnlyArray[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderGlossaryEntry::new(
@@ -293,13 +307,14 @@ pub fn ReaderGlossaryEntry::new(
 ///|
 /// A concrete scenario is kept distinct from expository sections so quality
 /// checks can detect abstract-only projections.
+#derive(Debug, Eq, ToJson)
 pub struct ReaderWorkedExample {
   title : String
   situation : String
   steps : ReadOnlyArray[String]
   takeaway : String
   source_ref_ids : ReadOnlyArray[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderWorkedExample::new(
@@ -320,6 +335,7 @@ pub fn ReaderWorkedExample::new(
 
 ///|
 /// Practice and retrieval are explicit deliverables, not prose suggestions.
+#derive(Debug, Eq, ToJson)
 pub struct ReaderExercise {
   prompt : String
   expected_artifact : String
@@ -330,7 +346,7 @@ pub struct ReaderExercise {
   revisit_prompt : String
   revisit_after_days : Int32
   source_ref_ids : ReadOnlyArray[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderExercise::new(
@@ -360,12 +376,13 @@ pub fn ReaderExercise::new(
 ///|
 /// Apply-mode semantics remain explicit so a procedural view cannot degrade
 /// into a renamed introductory course.
+#derive(Debug, Eq, ToJson)
 pub struct ReaderApplyFrame {
   procedure_steps : ReadOnlyArray[String]
   decision_points : ReadOnlyArray[String]
   tradeoffs : ReadOnlyArray[String]
   template_artifact : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderApplyFrame::new(
@@ -385,13 +402,14 @@ pub fn ReaderApplyFrame::new(
 ///|
 /// Research-mode semantics expose how claims were produced and challenged,
 /// including uncertainty and review lineage rather than only conclusions.
+#derive(Debug, Eq, ToJson)
 pub struct ReaderResearchFrame {
   research_method : String
   contradictions : ReadOnlyArray[String]
   uncertainties : ReadOnlyArray[String]
   limitations : ReadOnlyArray[String]
   review_lineage : ReadOnlyArray[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderResearchFrame::new(
@@ -411,11 +429,12 @@ pub fn ReaderResearchFrame::new(
 }
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub struct ReaderViewLink {
   view : ReaderView
   href : String
   review_status : ReaderReviewStatus
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderViewLink::new(
@@ -429,11 +448,12 @@ pub fn ReaderViewLink::new(
 ///|
 /// Reader-mode navigation and maintenance navigation are structurally
 /// separated so implementation metadata cannot masquerade as a learning mode.
+#derive(Debug, Eq, ToJson)
 pub struct ReaderNavigation {
   canonical_href : String
   maintenance_href : String
   view_links : ReadOnlyArray[ReaderViewLink]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderNavigation::new(
@@ -452,6 +472,7 @@ pub fn ReaderNavigation::new(
 /// A human-readable projection. It never owns truth: `source_revision`,
 /// `source_digest`, `source_review`, and `source_refs` bind it to the exact
 /// canonical MoonBook material it explains.
+#derive(Debug, Eq, ToJson)
 pub struct ReaderProjection {
   contract_version : String
   projection_id : String
@@ -483,7 +504,7 @@ pub struct ReaderProjection {
   source_review : ReaderReviewBinding
   source_refs : ReadOnlyArray[ReaderSourceRef]
   projection_review : ReaderReviewBinding
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderProjection::new(

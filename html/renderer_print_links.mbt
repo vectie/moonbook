@@ -35,7 +35,7 @@ fn whole_book_rewrite_tag(
         tag[position] != '>' {
     position += 1
   }
-  result.write_string(tag[:position].to_string())
+  result.write_string(tag[:position].to_owned())
   while position < tag.length() {
     let start = position
     while position < tag.length() && whole_book_attribute_space(tag[position]) {
@@ -48,7 +48,7 @@ fn whole_book_rewrite_tag(
           tag[position] != '>' {
       position += 1
     }
-    let name = tag[name_start:position].to_string().to_lower()
+    let name = tag[name_start:position].to_owned().to_lower()
     while position < tag.length() && whole_book_attribute_space(tag[position]) {
       position += 1
     }
@@ -56,7 +56,7 @@ fn whole_book_rewrite_tag(
       if position == start {
         position += 1
       }
-      result.write_string(tag[start:position].to_string())
+      result.write_string(tag[start:position].to_owned())
       continue
     }
     position += 1
@@ -64,7 +64,7 @@ fn whole_book_rewrite_tag(
       position += 1
     }
     if position >= tag.length() {
-      result.write_string(tag[start:].to_string())
+      result.write_string(tag[start:].to_owned())
       break
     }
     let quote = if tag[position] == '"' || tag[position] == '\'' {
@@ -84,7 +84,7 @@ fn whole_book_rewrite_tag(
           }) {
       position += 1
     }
-    let value = tag[value_start:position].to_string()
+    let value = tag[value_start:position].to_owned()
     let rewritten = match name {
       "id" => chapter_id + "--" + value
       "href" | "src" =>
@@ -101,7 +101,7 @@ fn whole_book_rewrite_tag(
       position += 1
     }
     if name == "id" || name == "href" || name == "src" {
-      result.write_string(tag[start:name_start].to_string())
+      result.write_string(tag[start:name_start].to_owned())
       result.write_string(name + "=\"")
       for character in rewritten {
         if character == '"' {
@@ -112,7 +112,7 @@ fn whole_book_rewrite_tag(
       }
       result.write_string("\"")
     } else {
-      result.write_string(tag[start:position].to_string())
+      result.write_string(tag[start:position].to_owned())
     }
   }
   result.to_string()
@@ -130,7 +130,7 @@ fn whole_book_link(
     return if is_link {
       "#" +
       chapter_id +
-      (if value == "#" { "" } else { "--" + value[1:].to_string() })
+      (if value == "#" { "" } else { "--" + value[1:].to_owned() })
     } else {
       value
     }
@@ -140,11 +140,11 @@ fn whole_book_link(
     return value
   }
   let fragment_at = value.find("#").unwrap_or(value.length())
-  let path_and_query = value[:fragment_at].to_string()
+  let path_and_query = value[:fragment_at].to_owned()
   let query_at = path_and_query.find("?").unwrap_or(path_and_query.length())
-  let path = path_and_query[:query_at].to_string()
-  let query = path_and_query[query_at:].to_string()
-  let fragment = value[fragment_at:].to_string()
+  let path = path_and_query[:query_at].to_owned()
+  let query = path_and_query[query_at:].to_owned()
+  let fragment = value[fragment_at:].to_owned()
   let resolved = if path.is_empty() {
     static_search_escape_html(current_page)
   } else {
@@ -161,7 +161,7 @@ fn whole_book_link(
       (if fragment.is_empty() || fragment == "#" {
         ""
       } else {
-        "--" + fragment[1:].to_string()
+        "--" + fragment[1:].to_owned()
       })
   }
   relative_href("__moonbook/print.html", resolved) + query + fragment

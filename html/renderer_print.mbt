@@ -2,7 +2,7 @@
 // A replaceable projection of the same loaded chapters as ordinary page builds.
 fn whole_book_page(context : RenderContext) -> String {
   let chapters = context.book.chapters()
-  let targets : Map[String, String] = {}
+  let targets : Map[String, String] = Map([])
   for index, chapter in chapters {
     let id = "chapter-\{index + 1}"
     targets[chapter_output_path(chapter)] = id

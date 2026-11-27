@@ -2,6 +2,7 @@
 /// Typed quality failures for MoonBook's nine-step human reading loop:
 /// Orient, Explain, Show, Practice, Self-explain, Retrieve, Transfer, Prove,
 /// and Revisit. Navigation and review remain explicit release gates.
+#derive(Debug, Eq, ToJson)
 pub(all) enum ReaderProjectionIssue {
   InvalidContract(String)
   MissingIdentity(String)
@@ -56,7 +57,7 @@ pub(all) enum ReaderProjectionIssue {
   DuplicateReviewEvidence(String)
   SourceNotAccepted(ReaderReviewStatus)
   ProjectionNotAccepted(ReaderReviewStatus)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Measurable structural quality for the nine reader-loop dimensions. The
@@ -65,6 +66,7 @@ pub(all) enum ReaderProjectionIssue {
 /// user observation and review must supply that evidence.
 /// `content_ready` does not imply publication authority; `publishable`
 /// additionally requires an accepted projection review receipt.
+#derive(Debug, Eq, ToJson)
 pub struct ReaderProjectionReadiness {
   orient_ready : Bool
   explain_ready : Bool
@@ -83,7 +85,7 @@ pub struct ReaderProjectionReadiness {
   review_ready : Bool
   publishable : Bool
   issues : ReadOnlyArray[ReaderProjectionIssue]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn ReaderProjection::validate(

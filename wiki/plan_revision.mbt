@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlanDeclarationChange {
   declaration_id : String
   owner_product_id : String
   previous_acceptance_criteria : Array[String]
   proposed_acceptance_criteria : Array[String]
   reason : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlanRevisionRequest {
   request_id : String
   book_id : String
@@ -19,9 +21,10 @@ pub(all) struct PlanRevisionRequest {
   changed_declarations : Array[PlanDeclarationChange]
   unchanged_declarations : Array[String]
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlanRevisionProposal {
   contract_id : String
   proposal_id : String
@@ -35,9 +38,10 @@ pub(all) struct PlanRevisionProposal {
   unchanged_declarations : Array[String]
   source_digest : String
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlanRevisionLineage {
   contract_id : String
   book_id : String
@@ -50,16 +54,17 @@ pub(all) struct PlanRevisionLineage {
   evidence_refs : Array[String]
   source_digest : String
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct PlanRevisionRecord {
   proposal_path : String
   lineage_path : String
   proposal_ref : String
   proposal : PlanRevisionProposal
   lineage : PlanRevisionLineage
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn revision_artifact_ref_is_safe(value : String) -> Bool {
@@ -146,7 +151,9 @@ pub fn compile_plan_revision(
   if !issues.is_empty() {
     fail("invalid plan revision request: \{issues.join("; ")}")
   }
-  let source_digest = executable_sha256(request.to_json().stringify(indent=2))
+  let source_digest = executable_sha256(
+    ToJson::to_json(request).stringify(indent=2),
+  )
   let proposal = PlanRevisionProposal::{
     contract_id: "moonbook.plan-revision-proposal.v1",
     proposal_id: "proposal-\{request.request_id}",
@@ -203,8 +210,8 @@ pub async fn write_plan_revision(
   @fsx.make_directory(revision_dir, recursive=true, exists_ok=true)
   let proposal_path = @pathx.join(revision_dir, "proposal.json")
   let lineage_path = @pathx.join(revision_dir, "lineage.json")
-  let proposal_json = proposal.to_json().stringify(indent=2) + "\n"
-  let lineage_json = lineage.to_json().stringify(indent=2) + "\n"
+  let proposal_json = ToJson::to_json(proposal).stringify(indent=2) + "\n"
+  let lineage_json = ToJson::to_json(lineage).stringify(indent=2) + "\n"
   if @fsx.exists(proposal_path) {
     if @fsx.read_file(proposal_path) != proposal_json {
       fail(

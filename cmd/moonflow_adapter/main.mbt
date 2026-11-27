@@ -196,7 +196,7 @@ async fn run_direct(args : Array[String]) -> Unit {
     option(args, "--home", required=false),
     option_or(args, "--cwd", root),
   )
-  println(receipt.to_json().stringify(indent=2))
+  println(ToJson::to_json(receipt).stringify(indent=2))
 }
 
 ///|
@@ -207,7 +207,7 @@ async fn run_outcome_closure_direct(args : Array[String]) -> Unit {
     read_json(request_path),
   )
   let receipt = @bookkeeper_store.close_product_outcome(root, request)
-  println(receipt.to_json().stringify(indent=2))
+  println(ToJson::to_json(receipt).stringify(indent=2))
 }
 
 ///|
@@ -218,7 +218,7 @@ async fn run_outcome_submission_direct(args : Array[String]) -> Unit {
     read_json(request_path),
   )
   let receipt = @bookkeeper_store.submit_product_outcome(root, submission)
-  println(receipt.to_json().stringify(indent=2))
+  println(ToJson::to_json(receipt).stringify(indent=2))
 }
 
 ///|
@@ -233,8 +233,8 @@ async fn run_requirements_prepare_direct(args : Array[String]) -> Unit {
     read_json(request_path),
   )
   let packet = @wiki.prepare_requirements(request)
-  write_idempotent_json(output_path, packet.to_json())
-  println(packet.to_json().stringify(indent=2))
+  write_idempotent_json(output_path, ToJson::to_json(packet))
+  println(ToJson::to_json(packet).stringify(indent=2))
 }
 
 ///|
@@ -247,7 +247,7 @@ async fn run_requirements_reconcile_direct(args : Array[String]) -> Unit {
     read_json(workspace_path(root, option(args, "--packet"))),
   )
   let reconciliation = @wiki.reconcile_requirements_packet(request, packet)
-  println(reconciliation.to_json().stringify(indent=2))
+  println(ToJson::to_json(reconciliation).stringify(indent=2))
   if !reconciliation.exact_match {
     fail("MoonBook requirements packet reconciliation failed")
   }
@@ -294,7 +294,10 @@ async fn run_draft_delivery_unattended(args : Array[String]) -> Unit {
     option(args, "--home", required=false),
     option_or(args, "--cwd", root),
   )
-  write_idempotent_json(workspace_path(root, output_ref), receipt.to_json())
+  write_idempotent_json(
+    workspace_path(root, output_ref),
+    ToJson::to_json(receipt),
+  )
   let output_digest = artifact_set_digest(root, [output_ref])
   let result : Json = {
     "result_id": "result-" + json_string(fields, "request_id"),
@@ -347,7 +350,10 @@ async fn run_outcome_closure_unattended(args : Array[String]) -> Unit {
     read_json(workspace_path(root, primary_input)),
   )
   let receipt = @bookkeeper_store.close_product_outcome(root, closure_request)
-  write_idempotent_json(workspace_path(root, output_ref), receipt.to_json())
+  write_idempotent_json(
+    workspace_path(root, output_ref),
+    ToJson::to_json(receipt),
+  )
   let output_digest = artifact_set_digest(root, [output_ref])
   let result : Json = {
     "result_id": "result-" + json_string(fields, "request_id"),
@@ -399,7 +405,10 @@ async fn run_outcome_submission_unattended(args : Array[String]) -> Unit {
     read_json(workspace_path(root, primary_input)),
   )
   let receipt = @bookkeeper_store.submit_product_outcome(root, submission)
-  write_idempotent_json(workspace_path(root, output_ref), receipt.to_json())
+  write_idempotent_json(
+    workspace_path(root, output_ref),
+    ToJson::to_json(receipt),
+  )
   let output_digest = artifact_set_digest(root, [output_ref])
   let pending = receipt.pending_human_gate
   let result : Json = {
@@ -458,7 +467,10 @@ async fn run_requirements_prepare_unattended(args : Array[String]) -> Unit {
   if !reconciliation.exact_match {
     fail("MoonBook produced a non-reconciling requirements packet")
   }
-  write_idempotent_json(workspace_path(root, output_ref), packet.to_json())
+  write_idempotent_json(
+    workspace_path(root, output_ref),
+    ToJson::to_json(packet),
+  )
   let output_digest = artifact_set_digest(root, [output_ref])
   let result : Json = {
     "result_id": "result-" + json_string(fields, "request_id"),

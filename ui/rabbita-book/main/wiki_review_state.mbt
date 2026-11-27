@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, FromJson)
 struct WikiReviewItem {
   review_id : String
   kind : String
   title : String
   status : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct WikiReviewDetail {
   review_id : String
   kind : String
@@ -20,29 +22,33 @@ struct WikiReviewDetail {
   original_task_acceptance : String
   can_resolve : Bool
   native_binding : Json?
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 struct WikiReviewChoice {
   review_id : String
   digest : String
   decision : String
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug)
 struct WikiReviewPending {
   request : Int
   choice : WikiReviewChoice
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 struct WikiReviewResolution {
   saved : Bool
   detail : WikiReviewDetail?
   message : String
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 struct WikiReviewState {
   items : Array[WikiReviewItem]
   queue_loading : Bool
@@ -60,9 +66,10 @@ struct WikiReviewState {
   notice : String?
   readback : WikiReviewChoice?
   readback_notice : String?
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 enum WikiReviewMsg {
   Reload
   LiveRefresh
@@ -73,16 +80,17 @@ enum WikiReviewMsg {
   Cancel
   Confirm(WikiReviewChoice)
   Resolved(Int, Result[WikiReviewResolution, String])
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 enum WikiReviewEffect {
   LoadQueue(Int)
   LoadDetail(Int, String)
   Resolve(Int, WikiReviewChoice)
   RefreshSnapshot
   RememberSelection(String)
-} derive(Debug)
+}
 
 ///|
 fn wiki_review_initial_state(restore_id? : String = "") -> WikiReviewState {

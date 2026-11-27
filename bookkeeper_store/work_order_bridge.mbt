@@ -247,8 +247,8 @@ fn bridge_work_order_payload(
   Ok({
     "contract_version": @bookkeeper.three_gap_contract_version(),
     "record_kind": "mooncode_work_order",
-    "projection_request": projection_request.to_json(),
-    "proposal": proposal_record.record.to_json(),
+    "projection_request": ToJson::to_json(projection_request),
+    "proposal": ToJson::to_json(proposal_record.record),
     "proposal_change": {
       "record_id": proposal_record.record.record_id,
       "record_version": proposal_record.record.record_version,
@@ -262,11 +262,11 @@ fn bridge_work_order_payload(
     "promotion_policy": promotion_policy,
     "owner_route": proposal_record.owner_route,
     "summary": proposal_record.summary,
-    "evidence_refs": proposal_record.evidence_refs.to_json(),
-    "proposal_review": proposal_review.receipt.to_json(),
-    "review_attestation": attestation.to_json(),
-    "authority_grant": proposal_review.reviewer.grant.to_json(),
-    "reviewer_kind": proposal_review.reviewer_kind.to_json(),
+    "evidence_refs": ToJson::to_json(proposal_record.evidence_refs),
+    "proposal_review": ToJson::to_json(proposal_review.receipt),
+    "review_attestation": ToJson::to_json(attestation),
+    "authority_grant": ToJson::to_json(proposal_review.reviewer.grant),
+    "reviewer_kind": ToJson::to_json(proposal_review.reviewer_kind),
     "reviewer_id": proposal_review.reviewer.reviewer_id,
     "reviewer_authority_ref": proposal_review.reviewer.authority_ref,
     "draft_only": true,
@@ -331,10 +331,10 @@ pub async fn project_governed_mooncode_work_order(
   )
   let projection_basis : Json = {
     "contract_version": bookkeeper_work_order_bridge_contract_version(),
-    "proposal": proposal_record.record.to_json(),
-    "proposal_review": proposal_review.receipt.to_json(),
-    "authority_grant": request.authority_grant.to_json(),
-    "evidence_refs": proposal_record.evidence_refs.to_json(),
+    "proposal": ToJson::to_json(proposal_record.record),
+    "proposal_review": ToJson::to_json(proposal_review.receipt),
+    "authority_grant": ToJson::to_json(request.authority_grant),
+    "evidence_refs": ToJson::to_json(proposal_record.evidence_refs),
   }
   let projection_request : @bookkeeper.VersionedRecordReference = {
     record_id: "mooncode-projection:" + proposal_record.record.record_id,
@@ -343,13 +343,13 @@ pub async fn project_governed_mooncode_work_order(
   }
   let attestation_basis : Json = {
     "contract_version": bookkeeper_work_order_bridge_contract_version(),
-    "projection_request": projection_request.to_json(),
-    "proposal": proposal_record.record.to_json(),
-    "proposal_review": proposal_review.receipt.to_json(),
-    "authority_grant": request.authority_grant.to_json(),
+    "projection_request": ToJson::to_json(projection_request),
+    "proposal": ToJson::to_json(proposal_record.record),
+    "proposal_review": ToJson::to_json(proposal_review.receipt),
+    "authority_grant": ToJson::to_json(request.authority_grant),
     "reviewer_id": proposal_review.reviewer.reviewer_id,
     "reviewer_authority_ref": proposal_review.reviewer.authority_ref,
-    "evidence_refs": proposal_record.evidence_refs.to_json(),
+    "evidence_refs": ToJson::to_json(proposal_record.evidence_refs),
   }
   let attestation_reference : @bookkeeper.VersionedRecordReference = {
     record_id: "mooncode-attestation:" + proposal_record.record.record_id,
@@ -390,7 +390,8 @@ pub async fn project_governed_mooncode_work_order(
   )
   if !decision.is_ready() {
     return rejected_result(root, [
-      "canonical MoonCode projection denied: " + decision.to_json().stringify(),
+      "canonical MoonCode projection denied: " +
+      ToJson::to_json(decision).stringify(),
     ])
   }
   persist_bookkeeper_record(root, {
@@ -428,7 +429,7 @@ fn bridge_moonclaw_packet(
     "output_contract": {
       "contract_version": @bookkeeper.capability_adoption_contract_version(),
       "result_kind": "mooncode.result",
-      "source_work_order": work_order.record.to_json(),
+      "source_work_order": ToJson::to_json(work_order.record),
       "human_adoption_required": true,
     },
     "source_path": ".moonbook/bookkeeper/snapshot.json",
@@ -448,9 +449,9 @@ fn bridge_moonclaw_packet(
       "agent_runtime": "moonclaw",
       "implementation_surface": "mooncode",
       "durable_owner": "moonbook",
-      "work_order": work_order.to_json(),
-      "work_order_review": review.to_json(),
-      "canonical_evidence_refs": work_order.evidence_refs.to_json(),
+      "work_order": ToJson::to_json(work_order),
+      "work_order_review": ToJson::to_json(review),
+      "canonical_evidence_refs": ToJson::to_json(work_order.evidence_refs),
       "human_confirm_required": true,
       "auto_confirm": false,
       "auto_execute": false,
@@ -471,9 +472,9 @@ fn mooncode_work_order_envelope_basis(
     "source_product": "moonbook",
     "destination_product": "moonflow",
     "message_kind": "mooncode.work_order",
-    "subject": work_order.record.to_json(),
-    "links": [review.receipt.to_json()],
-    "evidence_refs": work_order.evidence_refs.to_json(),
+    "subject": ToJson::to_json(work_order.record),
+    "links": [ToJson::to_json(review.receipt)],
+    "evidence_refs": ToJson::to_json(work_order.evidence_refs),
     "authority_ref": review.reviewer.authority_ref,
     "payload": packet,
     "external_activation_allowed": false,

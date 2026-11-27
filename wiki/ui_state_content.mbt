@@ -964,7 +964,7 @@ fn clamp_text(text : String, max_len : Int32) -> String {
   } else if max_len <= 3 {
     "...".to_string()
   } else {
-    let builder = StringBuilder::new()
+    let builder = StringBuilder()
     let mut count = 0
     for ch in text {
       if count >= max_len - 3 {

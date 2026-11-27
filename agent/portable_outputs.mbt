@@ -1,12 +1,14 @@
 ///|
 /// An explicitly selected source file and its layout within one inert artifact.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PortableOutputSelectionFile {
   source_path : String
   path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// No URL is fetched. Reference-only items carry no member bytes.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PortableOutputSelection {
   artifact_id : String
   label : String
@@ -17,16 +19,18 @@ pub(all) struct PortableOutputSelection {
   declared_digest : String?
   preview_path : String?
   app_entrypoint : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct PortableOutputFile {
   path : String
   size_bytes : Int32
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct PortableOutput {
   artifact_id : String
   label : String
@@ -37,13 +41,14 @@ pub struct PortableOutput {
   declared_digest : String?
   preview_path : String?
   app_entrypoint : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct PortableOutputsManifest {
   contract : String
   outputs : Array[PortableOutput]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn portable_outputs_manifest_path() -> String {
@@ -114,12 +119,12 @@ async fn agent_collect_outputs(
           excluded.map(item => item.reason).join("; "),
         )
       }
-      let member = { ..file, path, role: "artifact", }
-      files.push(member)
+      let member_item = { ..file, path, role: "artifact", }
+      files.push(member_item)
       members.push({
         path,
-        size_bytes: member.size_bytes,
-        digest: member.digest,
+        size_bytes: member_item.size_bytes,
+        digest: member_item.digest,
       })
     }
     members.sort_by((a, b) => a.path.compare(b.path))
@@ -140,7 +145,9 @@ async fn agent_collect_outputs(
     contract: "moonbook.portable_outputs.v1",
     outputs,
   }
-  let content = @utf8.encode(manifest.to_json().stringify(indent=2) + "\n")
+  let content = @utf8.encode(
+    ToJson::to_json(manifest).stringify(indent=2) + "\n",
+  )
   guard content.length() <= AgentBundleMaxFileBytes else {
     fail("output manifest exceeds portable-agent size policy")
   }
@@ -201,8 +208,8 @@ fn portable_manifest_from_files(
       guard output.files.is_empty() &&
         output.preview_path is None &&
         output.app_entrypoint is None &&
-        output.reference is Some(ref) &&
-        ref.trim() != "" else {
+        output.reference is Some(ref_value) &&
+        ref_value.trim() != "" else {
         fail("reference-only output must have only a reference")
       }
       if output.declared_digest is Some(digest) &&
@@ -217,24 +224,24 @@ fn portable_manifest_from_files(
       fail("included output must contain actual members only")
     }
     let mut previous_path = ""
-    for member in output.files {
-      guard member.path.has_prefix(prefix) &&
-        agent_relative_path_safe(member.path) &&
-        !seen.contains(member.path) &&
-        previous_path.compare(member.path) < 0 else {
+    for member_item in output.files {
+      guard member_item.path.has_prefix(prefix) &&
+        agent_relative_path_safe(member_item.path) &&
+        !seen.contains(member_item.path) &&
+        previous_path.compare(member_item.path) < 0 else {
         fail("invalid or duplicate output member")
       }
-      seen[member.path] = ()
-      previous_path = member.path
-      guard files.iter().find_first(file => file.path == member.path)
+      seen[member_item.path] = ()
+      previous_path = member_item.path
+      guard files.iter().find_first(file => file.path == member_item.path)
         is Some(file) else {
-        fail("manifest output member is missing: " + member.path)
+        fail("manifest output member is missing: " + member_item.path)
       }
       guard file.role == "artifact" &&
         file.size_bytes <= AgentBundleMaxFileBytes &&
-        file.size_bytes == member.size_bytes &&
-        file.digest == member.digest else {
-        fail("output manifest does not match member: " + member.path)
+        file.size_bytes == member_item.size_bytes &&
+        file.digest == member_item.digest else {
+        fail("output manifest does not match member: " + member_item.path)
       }
     }
     for link in [output.preview_path, output.app_entrypoint] {

@@ -1,6 +1,7 @@
 ///|
 /// A fresh lexical scan, bounded to ten pages of three excerpts. Counts refer
 /// to readable queryable pages in this scan, not a transactional snapshot.
+#derive(Debug, ToJson)
 pub struct QueryPaging {
   page : Int32
   page_size : Int32
@@ -9,13 +10,14 @@ pub struct QueryPaging {
   has_next : Bool
   truncated : Bool
   fresh_scan : Bool
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct QueryWindow {
   result : QueryResult
   paging : QueryPaging
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Read-only paged search beside the unchanged top-three legacy query.

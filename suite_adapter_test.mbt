@@ -9,7 +9,7 @@ test "MoonWiki legacy product alias is deprecated and non-callable" {
   assert_true(capability["functionality"] == Json::string("moonwiki"))
   assert_true(capability["callable"] == Json::boolean(false))
   assert_true(capability["deprecated"] == Json::boolean(true))
-  assert_true(capability["operations"] == ([] : Array[Json]).to_json())
+  assert_true(capability["operations"] == ToJson::to_json(([] : Array[Json])))
   guard capability.get("product_id") is None else {
     fail("deprecated MoonWiki alias must not advertise a live product_id")
   }
@@ -50,10 +50,11 @@ test "MoonCode draft delivery capability is generic and cannot execute" {
     capability["adapter_id"] == Json::string("moonbook-mooncode-draft-delivery"),
   )
   assert_true(
-    capability["operations"] == ["deliver-reviewed-mooncode-draft"].to_json(),
+    capability["operations"] ==
+    ToJson::to_json(["deliver-reviewed-mooncode-draft"]),
   )
   assert_true(
-    capability["authority_classes"] == ["workspace-mutation"].to_json(),
+    capability["authority_classes"] == ToJson::to_json(["workspace-mutation"]),
   )
   assert_true(capability["claim_ceiling"] == Json::string("digital-artifact"))
   assert_true(capability["supports_reconcile"] == Json::boolean(true))
@@ -125,10 +126,10 @@ test "MoonBook health attestation is evidence-bound and expiring" {
   assert_true(health["status"] == Json::string("healthy"))
   assert_true(
     health["operation_refs"] ==
-    [
+    ToJson::to_json([
       "moonbook/bookkeeper.outcome.close@0.1.0", "moonbook/bookkeeper.outcome.submit@0.1.0",
       "moonbook/wiki.requirements.prepare@0.1.0",
-    ].to_json(),
+    ]),
   )
   try
     @moonbook.moonbook_moonflow_adapter_health_json(

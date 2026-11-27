@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson)
 pub struct QueryResult {
   question : String
   answer : String
@@ -6,18 +7,19 @@ pub struct QueryResult {
   saved_page : String?
   related_pages : Array[String]
   excerpts : Array[QueryExcerpt]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Exact ranked text selected by the lexical query, with a Book-relative citation.
 /// Metadata is copied from the page and does not establish factual verification.
+#derive(Debug, ToJson)
 pub struct QueryExcerpt {
   citation : String
   title : String
   excerpt : String
   score : Int32
   metadata_status : String
-} derive(Debug, ToJson)
+}
 
 ///|
 priv struct QueryMatch {
@@ -335,7 +337,7 @@ fn top_matches(matches : Array[QueryMatch], limit : Int32) -> Array[QueryMatch] 
 
 ///|
 fn answer_text(question : String, matches : Array[QueryMatch]) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("# Query: \{question}\n\n")
   builder.write_string("## Answer\n\n")
   builder.write_string(
@@ -500,7 +502,7 @@ fn saved_query_text(
   answer : String,
   citations : Array[String],
 ) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let now = "\{@async.now().to_int()}"
   builder.write_string(
     moonbook_metadata_block(
@@ -598,7 +600,7 @@ async fn update_query_insights(
     "wiki/" + relative_query_page,
   )
   let citation_text = citations.map(citation => "`\{citation}`").join(", ")
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("### \{question}\n\n")
   builder.write_string("- Query page: [Query: \{question}](\{query_link})\n")
   if !citations.is_empty() {
@@ -658,7 +660,7 @@ async fn queue_query_review(
     "# Pending Review\n\n## Items\n\n_None yet._\n"
   }
   let review_id = "query-review-\{slugify_title(question)}"
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("### Query review | \{question}\n\n")
   builder.write_string("- Review ID: `\{review_id}`\n")
   builder.write_string("- Query page: [Query: \{question}](\{query_link})\n")
@@ -713,7 +715,7 @@ fn query_insight_summary(answer : String) -> String {
 
 ///|
 fn format_related_query_lines(related_pages : Array[String]) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   for page in related_pages {
     if page == related_pages[0] {
       continue

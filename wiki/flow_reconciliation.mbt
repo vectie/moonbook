@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct FlowOutcomeObservation {
   observation_id : String
   run_id : String
@@ -25,9 +26,10 @@ pub(all) struct FlowOutcomeObservation {
   acceptance_review_artifact : String
   acceptance_reviewer_id : String
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct FlowRunReconciliation {
   contract_id : String
   run_id : String
@@ -38,7 +40,7 @@ pub(all) struct FlowRunReconciliation {
   recovery_proposal_ref : String
   metacognition : Json
   recorded_at : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn flow_int(fields : Map[String, Json], key : String) -> Int32 raise {
@@ -93,14 +95,16 @@ async fn write_automatic_recovery_revision(
       "declaration_id": bk_string(item, "declaration_id"),
       "product_id": bk_string(item, "product_id"),
       "requested_authority": bk_string(item, "requested_authority"),
-      "acceptance_criteria": bk_strings(item, "acceptance_criteria").to_json(),
+      "acceptance_criteria": ToJson::to_json(
+        bk_strings(item, "acceptance_criteria"),
+      ),
       "operation": bk_string(item, "operation"),
-      "input_contracts": bk_strings(item, "input_contracts").to_json(),
-      "output_contracts": bk_strings(item, "output_contracts").to_json(),
+      "input_contracts": ToJson::to_json(bk_strings(item, "input_contracts")),
+      "output_contracts": ToJson::to_json(bk_strings(item, "output_contracts")),
       "required_claim": bk_string(item, "required_claim"),
-      "input_artifacts": input_artifacts.to_json(),
+      "input_artifacts": ToJson::to_json(input_artifacts),
       "timeout_ms": flow_int(item, "timeout_ms"),
-      "depends_on": bk_strings(item, "depends_on").to_json(),
+      "depends_on": ToJson::to_json(bk_strings(item, "depends_on")),
     })
   }
   let revision_dir = @pathx.join(root, "flow/revisions/\{revision}")
@@ -424,12 +428,12 @@ pub async fn reconcile_flow_projection_file(
     .to_string()
   @fsx.write_to_file(
     episode_path,
-    observation.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(observation).stringify(indent=2) + "\n",
     create=0o644,
   )
   @fsx.write_to_file(
     reflection_path,
-    reflection.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(reflection).stringify(indent=2) + "\n",
     create=0o644,
   )
   ignore(
@@ -450,13 +454,13 @@ pub async fn reconcile_flow_projection_file(
       "contract_id": "moonsuite.executable-document.v1",
       "book_id": reflection.book_id,
       "revision": reflection.reflection_id,
-      "declarations": reflection.proposed_actions.to_json(),
+      "declarations": ToJson::to_json(reflection.proposed_actions),
       "execution_bindings": executable_bindings_for_actions(
         reflection.proposed_actions,
         "memory/reflections/\{reflection.reflection_id}.json",
       ),
       "source_digest": executable_sha256(
-        reflection.to_json().stringify(indent=2),
+        ToJson::to_json(reflection).stringify(indent=2),
       ),
       "source_reflection": reflection.reflection_id,
       "recorded_at": reflection.recorded_at,

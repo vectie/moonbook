@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonTeachingExample {
   name : String
   input : String
@@ -7,22 +8,24 @@ priv struct LessonTeachingExample {
   forbidden : Array[String]
   source_case_id : String
   source_kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonTeachingItem {
   snapshot : LessonNotebookSnapshot
   examples : Array[LessonTeachingExample]
   example_notice : String
   exercise : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonTeachingBrief {
   schema : String
   objective : String
   items : Array[LessonTeachingItem]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv struct LessonTeachingBriefWorkspace {

@@ -3,12 +3,12 @@ async fn main {
   let args = @env.args()[1:]
   let result = match args {
     ["capability"] => @policy_artifact_store.capability()
-    ["read", root] => @policy_artifact_store.read_journal(root).to_json()
+    ["read", root] => ToJson::to_json(@policy_artifact_store.read_journal(root))
     ["append-local-fixture", root, input] => {
       let batch : @policy_artifact_store.ArtifactBatch = @json.from_json(
         @json.parse(@fs.read_file(input).text()),
       )
-      @policy_artifact_store.append_batch(root, batch).to_json()
+      ToJson::to_json(@policy_artifact_store.append_batch(root, batch))
     }
     _ =>
       fail(

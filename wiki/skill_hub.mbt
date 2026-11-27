@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, ToJson)
 pub struct SkillHubServeOptions {
   root : String
   hostname : String
   port : Int32
   open_browser : Bool
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn make_skill_hub_serve_options(
@@ -17,6 +18,7 @@ pub fn make_skill_hub_serve_options(
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct SkillHubRecord {
   id : String
   name : String
@@ -29,17 +31,19 @@ struct SkillHubRecord {
   content : String
   snapshot_count : Int32
   mtime : Int64
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct SkillHubRootStatus {
   path : String
   category : String
   exists : Bool
   hit_count : Int32
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct SkillHubState {
   title : String
   root : String
@@ -50,9 +54,10 @@ struct SkillHubState {
   roots : Array[SkillHubRootStatus]
   skills : Array[SkillHubRecord]
   generated_at : Int32
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct SkillHubDebug {
   root : String
   home : String
@@ -64,29 +69,32 @@ struct SkillHubDebug {
   errors : Array[String]
   duration_ms : Int32
   generated_at : Int32
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct SkillSnapshotRecord {
   id : String
   path : String
   created_at : Int32
   summary : String
   content_path : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct SkillHubSaveRequest {
   path : String
   content : String
   summary : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct SkillHubRollbackRequest {
   path : String
   snapshot_id : String
-} derive(FromJson)
+}
 
 ///|
 pub async fn serve_skill_hub(options : SkillHubServeOptions) -> Unit {
@@ -139,16 +147,22 @@ async fn handle_skill_hub_request(
     (Get, "/app.js") => send_javascript(conn, skill_hub_script())
     (Get, "/styles.css") => send_css(conn, skill_hub_styles())
     (Get, "/api/state") =>
-      send_json(conn, read_skill_hub_state(root).to_json().stringify(indent=2))
+      send_json(
+        conn,
+        ToJson::to_json(read_skill_hub_state(root)).stringify(indent=2),
+      )
     (Get, "/api/debug") =>
-      send_json(conn, read_skill_hub_debug(root).to_json().stringify(indent=2))
+      send_json(
+        conn,
+        ToJson::to_json(read_skill_hub_debug(root)).stringify(indent=2),
+      )
     (Get, "/api/snapshots") => {
       let path = decode_query_value(
         query_value(request.path, "path").unwrap_or(""),
       )
       send_json(
         conn,
-        list_skill_snapshots(root, path).to_json().stringify(indent=2),
+        ToJson::to_json(list_skill_snapshots(root, path)).stringify(indent=2),
       )
     }
     (Get, "/api/events") => send_skill_hub_events(conn, root)
@@ -219,12 +233,12 @@ async fn refresh_skill_hub_state(root : String) -> Unit {
   }
   @fsx.write_to_file(
     skill_hub_state_path(root),
-    state.to_json().stringify(indent=2),
+    ToJson::to_json(state).stringify(indent=2),
     create=0o644,
   )
   @fsx.write_to_file(
     skill_hub_debug_path(root),
-    debug.to_json().stringify(indent=2),
+    ToJson::to_json(debug).stringify(indent=2),
     create=0o644,
   )
   @fsx.write_to_file(
@@ -357,7 +371,7 @@ fn skill_hub_scan_roots(root : String) -> Array[SkillHubScanRoot] {
 fn skill_hub_extra_paths() -> Array[String] {
   let values = []
   for key in ["MOONBOOK_SKILL_HUB_EXTRA_PATHS", "SKILL_HUB_EXTRA_PATHS"] {
-    match @sys.get_env_var(key) {
+    match @env.get_env_var(key) {
       Some(text) =>
         for piece in text.replace(old=",", new=":").split(":") {
           let path = piece.to_owned().trim().to_owned()
@@ -373,7 +387,7 @@ fn skill_hub_extra_paths() -> Array[String] {
 
 ///|
 fn skill_hub_home_dir() -> String {
-  @sys.get_env_var("HOME").unwrap_or(@env.current_dir().unwrap_or("."))
+  @env.get_env_var("HOME").unwrap_or(@env.current_dir().unwrap_or("."))
 }
 
 ///|
@@ -609,7 +623,7 @@ async fn create_skill_snapshot(
   }
   @fsx.write_to_file(
     manifest_path,
-    record.to_json().stringify(indent=2),
+    ToJson::to_json(record).stringify(indent=2),
     create=0o644,
   )
   record

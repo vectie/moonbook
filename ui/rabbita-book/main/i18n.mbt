@@ -1,8 +1,9 @@
 ///|
+#derive(Eq)
 enum InterfaceLocale {
   English
   SimplifiedChinese
-} derive(Eq)
+}
 
 ///|
 enum InterfaceMessage {

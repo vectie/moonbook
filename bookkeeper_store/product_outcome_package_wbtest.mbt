@@ -27,10 +27,10 @@ fn package_test_fixture() -> Json {
     capability_summary: None,
   }
   let payload : Json = {
-    "submission": submission.to_json(),
+    "submission": ToJson::to_json(submission),
     "artifacts": [
       {
-        "reference": evidence.to_json(),
+        "reference": ToJson::to_json(evidence),
         "text": bytes,
         "media_type": "application/json",
       },
@@ -64,7 +64,7 @@ async test "general product intake retains sources and exact retries across both
   let root = @fs.tmpdir(prefix="moonbook-package-")
   let source_pack = package_test_fixture()
   let submission = decode_product_outcome_package(source_pack)
-  let request : Json = { "submission": submission.submission.to_json() }
+  let request : Json = { "submission": ToJson::to_json(submission.submission) }
   let first = package_test_operation(root, "product-import", source_pack)
   assert_eq(lesson_handoff_field(first, "package"), source_pack)
   assert_eq(
@@ -137,14 +137,18 @@ async test "decline revision and escalation retain source and never imply accept
     let source_pack = package_test_fixture()
     ignore(package_test_operation(root, "product-import", source_pack))
     let submission = decode_product_outcome_package(source_pack)
-    let request : Json = { "submission": submission.submission.to_json() }
+    let request : Json = {
+      "submission": ToJson::to_json(submission.submission),
+    }
     let original = replay_bookkeeper_store(root).records[0]
     let review = closure_test_decide(
       root, original, "package-decision", disposition,
     )
     let readback = package_test_operation(root, "product-continue", request)
     assert_eq(lesson_handoff_field(readback, "package"), source_pack)
-    assert_eq(lesson_handoff_field(readback, "reviews"), [review.to_json()])
+    assert_eq(lesson_handoff_field(readback, "reviews"), [
+      ToJson::to_json(review),
+    ])
     assert_eq(
       lesson_handoff_field(lesson_handoff_field(readback, "progress"), "state"),
       if disposition == @bookkeeper.Reject {
@@ -208,7 +212,9 @@ async test "changed package bytes missing evidence and conflicting immutable ide
   assert_eq(
     lesson_handoff_field(
       package_test_operation(root, "product-read", {
-        "submission": decode_product_outcome_package(source_pack).submission.to_json(),
+        "submission": ToJson::to_json(
+          decode_product_outcome_package(source_pack).submission,
+        ),
       }),
       "package",
     ),
@@ -230,7 +236,7 @@ async test "product outcome actual CLI crossing fixture decisions" {
   )
   let submission = decode_product_outcome_package(source_pack)
   assert_eq(submission.source_product, "moonmoon")
-  let request : Json = { "submission": submission.submission.to_json() }
+  let request : Json = { "submission": ToJson::to_json(submission.submission) }
   let before = package_test_operation(root, "product-read", request)
   assert_eq(lesson_handoff_field(before, "package"), source_pack)
   let snapshot = replay_bookkeeper_store(root)
@@ -321,7 +327,9 @@ async test "assessment decline revision and escalation preserve exact original s
     let root = @fs.tmpdir(prefix="moonbook-package-assessment-")
     let source_pack = package_test_fixture()
     let submission = decode_product_outcome_package(source_pack)
-    let request : Json = { "submission": submission.submission.to_json() }
+    let request : Json = {
+      "submission": ToJson::to_json(submission.submission),
+    }
     ignore(package_test_operation(root, "product-import", source_pack))
     ignore(
       closure_test_decide(
@@ -348,7 +356,7 @@ async test "assessment decline revision and escalation preserve exact original s
       fail("reviews")
     }
     assert_eq(reviews.length(), 2)
-    assert_true(reviews.contains(final_review.to_json()))
+    assert_true(reviews.contains(ToJson::to_json(final_review)))
     assert_eq(
       lesson_handoff_field(lesson_handoff_field(readback, "progress"), "state"),
       if disposition == @bookkeeper.Reject {

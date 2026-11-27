@@ -13,9 +13,11 @@ async test "native readback observes existing manual approve and reject without 
     })
     let work_id = "native-human-review-\{action}"
     let request_digest = @wiki.executable_sha256("frozen-request")[7:].to_owned()
-    let payload_digest = @wiki.executable_sha256(result.to_json().stringify())[7:].to_owned()
+    let payload_digest = @wiki.executable_sha256(
+      ToJson::to_json(result).stringify(),
+    )[7:].to_owned()
     let payload : Json = {
-      "book_result": result.to_json(),
+      "book_result": ToJson::to_json(result),
       "native_import": {
         "contract": "moontown.wenyu.import.v1",
         "work_id": work_id,
@@ -36,7 +38,7 @@ async test "native readback observes existing manual approve and reject without 
     guard observed is Object(pending) else {
       fail("expected typed review object")
     }
-    assert_eq(pending["status"], "pending".to_json())
+    assert_eq(pending["status"], ToJson::to_json("pending"))
     if action == "approved" {
       ignore(@wiki.approve_review(root, review_id))
     } else {
@@ -65,17 +67,20 @@ async test "native readback observes existing manual approve and reject without 
     guard readback is Object(fields) else {
       fail("expected typed review object")
     }
-    assert_eq(fields["status"], action.to_json())
-    assert_eq(fields["review_id"], review_id.to_json())
-    assert_eq(fields["evidence_id"], receipt.evidence_id.to_json())
-    assert_eq(fields["original_task_acceptance"], "unevaluated".to_json())
+    assert_eq(fields["status"], ToJson::to_json(action))
+    assert_eq(fields["review_id"], ToJson::to_json(review_id))
+    assert_eq(fields["evidence_id"], ToJson::to_json(receipt.evidence_id))
+    assert_eq(
+      fields["original_task_acceptance"],
+      ToJson::to_json("unevaluated"),
+    )
     guard fields["resolution_timestamp"] is String(timestamp) else {
       fail("expected saved resolution timestamp")
     }
     assert_true(!timestamp.is_empty())
     assert_eq(
-      @wiki.persist_result_payload(root, payload).to_json(),
-      receipt.to_json(),
+      ToJson::to_json(@wiki.persist_result_payload(root, payload)),
+      ToJson::to_json(receipt),
     )
     assert_true(!receipt.executable_event.accepted)
     assert_eq(

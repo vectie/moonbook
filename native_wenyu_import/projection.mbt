@@ -147,7 +147,7 @@ async fn prepare_native_wenyu_intent(
   native_wenyu_write_intent(root, writes, "wiki/log.md", "# Log\n", current => {
     current + "\n\n" + log
   })
-  let event_text = event.to_json().stringify(indent=2)
+  let event_text = ToJson::to_json(event).stringify(indent=2)
   native_wenyu_write_intent(root, writes, event_path, "", _ => event_text)
   native_wenyu_write_intent(root, writes, "events/latest.json", "", _ => {
     return event_text

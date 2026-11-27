@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ExecutableDocument {
   contract_id : String
   book_id : String
@@ -7,9 +8,10 @@ pub(all) struct ExecutableDocument {
   execution_bindings : Array[ExecutableExecutionBinding]
   source_digest : String
   recorded_at : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExecutableExecutionBinding {
   declaration_id : String
   operation : String
@@ -18,14 +20,15 @@ pub(all) struct ExecutableExecutionBinding {
   required_claim : String
   input_artifacts : Array[String]
   timeout_ms : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ExecutableCompileRecord {
   declaration_path : String
   graph_path : String
   graph : Json
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn executable_bindings_for_actions(
@@ -274,10 +277,10 @@ pub fn compile_executable_document(document : ExecutableDocument) -> Json raise 
         "acceptance_criteria": acceptance,
         "requested_authority": declaration.requested_authority,
         "operation": binding.operation,
-        "input_contracts": binding.input_contracts.to_json(),
-        "output_contracts": binding.output_contracts.to_json(),
+        "input_contracts": ToJson::to_json(binding.input_contracts),
+        "output_contracts": ToJson::to_json(binding.output_contracts),
         "required_claim": binding.required_claim,
-        "input_artifacts": binding.input_artifacts.to_json(),
+        "input_artifacts": ToJson::to_json(binding.input_artifacts),
         "timeout_ms": binding.timeout_ms,
         "attempt_count": 0,
         "blocker": "",
@@ -313,7 +316,7 @@ pub async fn compile_executable_document_file(
     .to_string()
   @fsx.write_to_file(
     declaration_path,
-    document.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(document).stringify(indent=2) + "\n",
     create=0o644,
   )
   @fsx.write_to_file(graph_path, graph.stringify(indent=2) + "\n", create=0o644)

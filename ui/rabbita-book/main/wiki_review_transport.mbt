@@ -1,27 +1,30 @@
 ///|
+#derive(FromJson)
 struct WikiReviewQueueWire {
   schema : String
   ok : Bool
   items : Array[WikiReviewItem]
   original_task_acceptance : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct WikiReviewDetailWire {
   schema : String
   ok : Bool
   detail : WikiReviewDetail?
   error : String?
   promoted_pages : Array[String]?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct WikiReviewBrowserResponse {
   ok : Bool
   status : Int
   body : String
   error : String?
-} derive(FromJson)
+}
 
 ///|
 fn wiki_review_decode_queue(

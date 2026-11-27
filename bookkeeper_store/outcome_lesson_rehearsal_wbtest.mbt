@@ -36,7 +36,7 @@ async test "rehearsed correction follows named review next-task selection revisi
   let (status, response) = outcome_lesson_request(
     root,
     "/api/bookkeeper/lessons/prepare-rehearsal",
-    rehearsal.to_json(),
+    ToJson::to_json(rehearsal),
   )
   assert_eq(status, 200, msg=response.stringify())
   let saved = prepare_outcome_lesson_rehearsal(root, rehearsal)
@@ -56,7 +56,7 @@ async test "rehearsed correction follows named review next-task selection revisi
   let exported = lesson_handoff_field(selected, "lesson")
   assert_eq(
     lesson_handoff_field(exported, "reference"),
-    record.record.to_json(),
+    ToJson::to_json(record.record),
   )
   assert_eq(lesson_handoff_text(exported, "guidance"), draft.guidance)
   assert_false(selected.stringify().contains("baseline_output"))
@@ -91,7 +91,7 @@ async test "rehearsed correction follows named review next-task selection revisi
   let restored = select_task_guidance(root, request)
   assert_eq(
     lesson_handoff_field(lesson_handoff_field(restored, "lesson"), "reference"),
-    record.record.to_json(),
+    ToJson::to_json(record.record),
   )
   assert_eq(lesson_handoff_text(restored, "currentness"), "current")
   let final_state = replay_bookkeeper_store(root)

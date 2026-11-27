@@ -1,25 +1,28 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct Summary {
   title : String?
   prefix_chapters : Array[SummaryItem]
   numbered_chapters : Array[SummaryItem]
   suffix_chapters : Array[SummaryItem]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub struct Link {
   name : String
   location : String?
   number : @core.SectionNumber?
   nested_items : Array[SummaryItem]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub enum SummaryItem {
   Link(Link)
   Separator
   PartTitle(String)
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn parse_summary(summary : String) -> Summary raise {

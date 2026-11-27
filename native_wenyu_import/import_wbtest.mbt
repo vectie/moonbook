@@ -26,7 +26,7 @@ fn native_wenyu_test_payload(
   result~ : BookResult = native_wenyu_test_result(),
   request_digest~ : String = native_wenyu_digest("frozen-request"),
 ) -> Json {
-  let book_result = result.to_json()
+  let book_result = ToJson::to_json(result)
   {
     "book_result": book_result,
     "native_import": {
@@ -84,9 +84,9 @@ async test "native Wenyu import resumes after every write and after Book commit 
     let intent = native_wenyu_test_intent(root, "native-work-1")
     assert_eq(intent.writes.length(), 10)
     let resumed = persist_result_payload(root, payload)
-    assert_eq(resumed.to_json(), intent.outcome.to_json())
+    assert_eq(ToJson::to_json(resumed), ToJson::to_json(intent.outcome))
     let replayed = persist_result_payload(root, payload)
-    assert_eq(replayed.to_json(), resumed.to_json())
+    assert_eq(ToJson::to_json(replayed), ToJson::to_json(resumed))
     for write in intent.writes {
       assert_eq(native_wenyu_read(root, write.path), Some(write.after))
     }
@@ -147,8 +147,8 @@ async test "native Wenyu import rejects same work with changed payload or reques
   assert_eq(@fsx.read_file(root + "/wiki/log.md"), before_log)
   assert_eq(@fsx.read_file(root + "/wiki/reviews/pending.md"), before_review)
   assert_eq(
-    persist_result_payload(root, native_wenyu_test_payload()).to_json(),
-    first.to_json(),
+    ToJson::to_json(persist_result_payload(root, native_wenyu_test_payload())),
+    ToJson::to_json(first),
   )
 }
 
@@ -167,7 +167,7 @@ async test "native Wenyu committed replay preserves reviewed pages and newer lat
     "\nHuman review note.\n"
   @fsx.write_to_file(root + "/wiki/reviews/pending.md", review)
   let replayed = persist_result_payload(root, native_wenyu_test_payload())
-  assert_eq(replayed.to_json(), first.to_json())
+  assert_eq(ToJson::to_json(replayed), ToJson::to_json(first))
   assert_eq(@fsx.read_file(root + "/events/latest.json"), latest)
   assert_eq(@fsx.read_file(root + "/wiki/reviews/pending.md"), review)
   assert_eq(@fsx.list_directory(root + "/events").length(), 3)
@@ -219,7 +219,7 @@ async test "native Wenyu incomplete import blocks later work and preserves human
 async test "native Wenyu import rejects malformed opt in without downgrading to legacy" {
   let root = @fs.realpath(@fs.tmpdir(prefix="moonbook-native-wenyu-invalid-"))
   let invalid_digest : Json = {
-    "book_result": native_wenyu_test_result().to_json(),
+    "book_result": ToJson::to_json(native_wenyu_test_result()),
     "native_import": {
       "contract": "moontown.wenyu.import.v1",
       "work_id": "native-work-1",
@@ -228,13 +228,13 @@ async test "native Wenyu import rejects malformed opt in without downgrading to 
     },
   }
   let unknown_field : Json = {
-    "book_result": native_wenyu_test_result().to_json(),
+    "book_result": ToJson::to_json(native_wenyu_test_result()),
     "native_import": {
       "contract": "moontown.wenyu.import.v1",
       "work_id": "native-work-1",
       "request_digest": native_wenyu_digest("request"),
       "payload_digest": native_wenyu_digest(
-        native_wenyu_test_result().to_json().stringify(),
+        ToJson::to_json(native_wenyu_test_result()).stringify(),
       ),
       "unexpected": true,
     },
@@ -244,7 +244,7 @@ async test "native Wenyu import rejects malformed opt in without downgrading to 
       invalid_digest,
       unknown_field,
       {
-        "book_result": native_wenyu_test_result().to_json(),
+        "book_result": ToJson::to_json(native_wenyu_test_result()),
         "native_import": false,
       },
       native_wenyu_test_payload(request_digest="bad-digest"),

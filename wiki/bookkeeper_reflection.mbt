@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperObservation {
   observation_id : String
   book_id : String
@@ -19,9 +20,10 @@ pub(all) struct BookkeeperObservation {
   verification_criteria : Array[String]
   failure_modes : Array[String]
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperGap {
   gap_id : String
   kind : String
@@ -32,9 +34,10 @@ pub(all) struct BookkeeperGap {
   significance : String
   resolution_criteria : Array[String]
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperBeliefUpdate {
   update_id : String
   belief_id : String
@@ -43,9 +46,10 @@ pub(all) struct BookkeeperBeliefUpdate {
   evidence_refs : Array[String]
   confidence : Double
   affected_refs : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperAction {
   declaration_id : String
   kind : String
@@ -55,9 +59,10 @@ pub(all) struct BookkeeperAction {
   requires : Array[String]
   acceptance_criteria : Array[String]
   requested_authority : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperProcedure {
   procedure_id : String
   title : String
@@ -69,9 +74,10 @@ pub(all) struct BookkeeperProcedure {
   invalidation_triggers : Array[String]
   evidence_refs : Array[String]
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperReflection {
   contract_id : String
   reflection_id : String
@@ -86,17 +92,19 @@ pub(all) struct BookkeeperReflection {
   uncertainty : Array[String]
   requested_authority : String
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct BookkeeperReflectionRecord {
   reflection_path : String
   episode_path : String
   proposals_path : String
   reflection : BookkeeperReflection
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SpatialReferenceStudy {
   study_id : String
   book_id : String
@@ -115,13 +123,14 @@ pub(all) struct SpatialReferenceStudy {
   verification_criteria : Array[String]
   failure_modes : Array[String]
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct SpatialReferenceRecord {
   study_path : String
   reflection_record : BookkeeperReflectionRecord
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn bk_object(value : Json) -> Map[String, Json] raise {
@@ -568,12 +577,12 @@ async fn persist_bookkeeper_observation(
     .to_string()
   @fsx.write_to_file(
     reflection_path,
-    reflection.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(reflection).stringify(indent=2) + "\n",
     create=0o644,
   )
   @fsx.write_to_file(
     episode_path,
-    observation.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(observation).stringify(indent=2) + "\n",
     create=0o644,
   )
   for update in reflection.belief_updates {
@@ -582,7 +591,7 @@ async fn persist_bookkeeper_observation(
       .to_string()
     @fsx.write_to_file(
       belief_path,
-      update.to_json().stringify(indent=2) + "\n",
+      ToJson::to_json(update).stringify(indent=2) + "\n",
       create=0o644,
     )
   }
@@ -594,7 +603,7 @@ async fn persist_bookkeeper_observation(
       .to_string()
     @fsx.write_to_file(
       procedure_path,
-      procedure.to_json().stringify(indent=2) + "\n",
+      ToJson::to_json(procedure).stringify(indent=2) + "\n",
       create=0o644,
     )
   }
@@ -609,12 +618,14 @@ async fn persist_bookkeeper_observation(
     "contract_id": "moonsuite.executable-document.v1",
     "book_id": reflection.book_id,
     "revision": reflection.reflection_id,
-    "declarations": reflection.proposed_actions.to_json(),
+    "declarations": ToJson::to_json(reflection.proposed_actions),
     "execution_bindings": executable_bindings_for_actions(
       reflection.proposed_actions,
       "memory/reflections/\{reflection.reflection_id}.json",
     ),
-    "source_digest": executable_sha256(reflection.to_json().stringify(indent=2)),
+    "source_digest": executable_sha256(
+      ToJson::to_json(reflection).stringify(indent=2),
+    ),
     "source_reflection": reflection.reflection_id,
     "recorded_at": reflection.recorded_at,
   }
@@ -645,7 +656,7 @@ pub async fn record_spatial_reference_file(
     normalized_root,
     "research/spatial/\{study.study_id}.json",
   )
-  let canonical_study = study.to_json().stringify(indent=2) + "\n"
+  let canonical_study = ToJson::to_json(study).stringify(indent=2) + "\n"
   if @fsx.exists(study_path) {
     if @fsx.read_file(study_path) != canonical_study {
       fail("spatial study identity already exists with different content")
@@ -795,14 +806,14 @@ pub async fn promote_bookkeeper_procedures(
       .to_string()
     @fsx.write_to_file(
       path,
-      procedure.to_json().stringify(indent=2) + "\n",
+      ToJson::to_json(procedure).stringify(indent=2) + "\n",
       create=0o644,
     )
     paths.push(path)
   }
   @fsx.write_to_file(
     procedure_index_path,
-    procedure_index.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(procedure_index).stringify(indent=2) + "\n",
     create=0o644,
   )
   paths

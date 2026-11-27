@@ -59,12 +59,12 @@ async test "public no-change submission omits capability keys and still requires
     capability_change_digest: None,
     capability_summary: None,
   }
-  guard submission.to_json() is Object(fields) else {
+  guard ToJson::to_json(submission) is Object(fields) else {
     fail("submission object")
   }
   assert_false(fields.contains("capability_id"))
   let restored : @bookkeeper_store.ProductOutcomeSubmission = @json.from_json(
-    submission.to_json(),
+    ToJson::to_json(submission),
   )
   assert_eq(restored, submission)
   let root = @fs.tmpdir(prefix="moonbook-public-no-change-")
@@ -85,7 +85,7 @@ async test "public no-change submission omits capability keys and still requires
     None => fail("The supplied descriptor must remain present")
   }
   assert_true(
-    legacy.to_json()
+    ToJson::to_json(legacy)
     is { "capability_id": String(_), "capability_summary": String(_), .. },
   )
   let closure : @bookkeeper_store.ProductOutcomeClosureRequest = {
@@ -109,7 +109,7 @@ async test "public no-change submission omits capability keys and still requires
     capability_summary: legacy.capability_summary,
   }
   let restored_closure : @bookkeeper_store.ProductOutcomeClosureRequest = @json.from_json(
-    closure.to_json(),
+    ToJson::to_json(closure),
   )
   assert_eq(restored_closure, closure)
 }

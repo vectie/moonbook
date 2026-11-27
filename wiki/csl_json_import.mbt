@@ -1,17 +1,19 @@
 ///|
+#derive(Debug, ToJson)
 pub struct CslJsonImportedReference {
   record_number : Int32
   title : String
   reference_id : String
   citation : String
   page_path : String
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct CslJsonImportResult {
   raw_path : String
   references : Array[CslJsonImportedReference]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Retain a local CSL-JSON library and create one searchable source page per

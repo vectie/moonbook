@@ -3,6 +3,7 @@ package "vectie/moonbook/html"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "vectie/moonbook/core",
 }
 
@@ -16,12 +17,13 @@ pub async fn render_html(RenderContext) -> Unit
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.ToJson)
 pub struct RenderContext {
   root : String
   build_dir : String
   config : @core.Config
   book : @core.Book
-} derive(ToJson, @debug.Debug)
+}
 
 // Type aliases
 

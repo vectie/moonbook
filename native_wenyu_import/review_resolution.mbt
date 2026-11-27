@@ -1,11 +1,12 @@
 ///|
 /// An observed Book review disposition, never task or product acceptance.
+#derive(Debug, Eq)
 pub(all) enum NativeWenyuReviewStatus {
   Pending
   Approved
   Rejected
   Unresolved
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl ToJson for NativeWenyuReviewStatus with fn to_json(self) {
@@ -15,7 +16,7 @@ pub impl ToJson for NativeWenyuReviewStatus with fn to_json(self) {
     Rejected => "rejected"
     Unresolved => "unresolved"
   }
-  value.to_json()
+  ToJson::to_json(value)
 }
 
 ///|
@@ -23,6 +24,7 @@ pub impl ToJson for NativeWenyuReviewStatus with fn to_json(self) {
 /// establish that the complete binding and committed import were verified.
 /// A resolution is observed from local Book records, not authenticated reviewer
 /// identity, engineering completion, or original-task/product acceptance.
+#derive(Debug, ToJson)
 pub struct NativeWenyuReviewResolution {
   contract : String
   status : NativeWenyuReviewStatus
@@ -36,7 +38,7 @@ pub struct NativeWenyuReviewResolution {
   resolution_timestamp : String?
   original_task_acceptance : String
   reason : String
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Read the exact native Wenyu review without initializing, importing, locking,

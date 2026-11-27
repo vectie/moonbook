@@ -63,19 +63,25 @@ async test "selected binary outputs exact import preserves bytes and source whil
   assert_false(
     legacy.files.any(file => file.path.has_prefix("portable/outputs")),
   )
-  let package = @agent.pack_agent(root, outputs=[selected, reference])
-  let source = @agent.describe_portable_source(package)
+  let pkg_value = @agent.pack_agent(root, outputs=[selected, reference])
+  let source = @agent.describe_portable_source(pkg_value)
   assert_eq(source.included_output_count, 1)
   assert_eq(source.reference_only_count, 1)
   assert_true(
     source.outputs_manifest_path is Some("portable/outputs.manifest.v1.json"),
   )
-  assert_true(@agent.verify_agent_bundle(package).ok)
+  assert_true(@agent.verify_agent_bundle(pkg_value).ok)
   let binding = portable_test_binding(source)
   let binding_path = root + "/expected.json"
-  @fsx.write_to_file(binding_path, binding.to_json().stringify(), create=0o644)
+  @fsx.write_to_file(
+    binding_path,
+    ToJson::to_json(binding).stringify(),
+    create=0o644,
+  )
   let target = root + "-different-local-name"
-  let receipt = @agent.import_agent_bundle_exact(package, target, binding_path)
+  let receipt = @agent.import_agent_bundle_exact(
+    pkg_value, target, binding_path,
+  )
   assert_eq(receipt.source, source)
   assert_true(receipt.member_bytes_verified)
   assert_eq(receipt.status, "complete")
@@ -84,20 +90,22 @@ async test "selected binary outputs exact import preserves bytes and source whil
     @fsx.read_bytes(target + "/portable/outputs/binary/result.bin"),
     bytes,
   )
-  assert_true(@agent.verify_portable_import_members(package, target).is_empty())
+  assert_true(
+    @agent.verify_portable_import_members(pkg_value, target).is_empty(),
+  )
   assert_false(@fsx.exists(target + "/portable/outputs/large-reference"))
-  try @agent.import_agent_bundle_exact(package, target, binding_path) catch {
+  try @agent.import_agent_bundle_exact(pkg_value, target, binding_path) catch {
     _ => ()
   } noraise {
     _ => fail("existing target must conflict")
   }
   @fsx.write_bytes(target + "/portable/outputs/binary/result.bin", b"changed")
-  assert_eq(@agent.verify_portable_import_members(package, target), [
+  assert_eq(@agent.verify_portable_import_members(pkg_value, target), [
     "portable/outputs/binary/result.bin",
   ])
   assert_eq(
     @fsx.read_file(target + "/state/portable-source-binding.json"),
-    receipt.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(receipt).stringify(indent=2) + "\n",
   )
   @fs.rmdir(root, recursive=true)
   @fs.rmdir(target, recursive=true)
@@ -106,8 +114,8 @@ async test "selected binary outputs exact import preserves bytes and source whil
 ///|
 async test "source mismatch and tampering fail before exact target creation" {
   let root = agent_test_book("portable-mismatch")
-  let package = @agent.pack_agent(root)
-  let source = @agent.describe_portable_source(package)
+  let pkg_value = @agent.pack_agent(root)
+  let source = @agent.describe_portable_source(pkg_value)
   let cases : Array[@agent.PortableSource] = [
     { ..source, agent_id: "different-agent", },
     { ..source, agent_version: "different-version", },
@@ -124,11 +132,13 @@ async test "source mismatch and tampering fail before exact target creation" {
     let binding_path = root + "/mismatch.json"
     @fsx.write_to_file(
       binding_path,
-      portable_test_binding(expected).to_json().stringify(),
+      ToJson::to_json(portable_test_binding(expected)).stringify(),
       create=0o644,
     )
     let target = root + "-rejected-" + i.to_string()
-    try @agent.import_agent_bundle_exact(package, target, binding_path) catch {
+    try
+      @agent.import_agent_bundle_exact(pkg_value, target, binding_path)
+    catch {
       _ => ()
     } noraise {
       _ => fail("mismatch must fail preflight")
@@ -138,7 +148,7 @@ async test "source mismatch and tampering fail before exact target creation" {
   let rebound = root + "/different-format.moonbook-agent"
   @fsx.write_to_file(
     rebound,
-    @json.parse(@fsx.read_file(package)).stringify(),
+    @json.parse(@fsx.read_file(pkg_value)).stringify(),
     create=0o644,
   )
   assert_true(@agent.verify_agent_bundle(rebound).ok)
@@ -151,13 +161,13 @@ async test "source mismatch and tampering fail before exact target creation" {
   } noraise {
     _ => fail("raw serialization is part of exact identity")
   }
-  let original = @json.parse(@fsx.read_file(package))
+  let original = @json.parse(@fsx.read_file(pkg_value))
   guard original is Object(fields) &&
     fields.get("files") is Some(Array(files)) &&
     files[0] is Object(first) else {
     fail("fixture bundle malformed")
   }
-  first["content"] = "dGFtcGVyZWQ=".to_json()
+  first["content"] = ToJson::to_json("dGFtcGVyZWQ=")
   @fsx.write_to_file(rebound, original.stringify())
   try @agent.describe_portable_source(rebound) catch {
     _ => ()
@@ -242,12 +252,12 @@ async test "selected output size policy accepts exactly sixteen MiB and rejects 
 ///|
 async test "exact local identity follows existing Book basename semantics without refreshing imported pages" {
   let root = agent_test_book("portable-identities")
-  let package = @agent.pack_agent(root)
-  let source = @agent.describe_portable_source(package)
+  let pkg_value = @agent.pack_agent(root)
+  let source = @agent.describe_portable_source(pkg_value)
   let expected_path = root + "/binding.json"
   @fsx.write_to_file(
     expected_path,
-    portable_test_binding(source).to_json().stringify(),
+    ToJson::to_json(portable_test_binding(source)).stringify(),
     create=0o644,
   )
   for
@@ -258,14 +268,17 @@ async test "exact local identity follows existing Book basename semantics withou
       (root + "-targets/ignored/../normalized", "normalized"),
     ] {
     let receipt = @agent.import_agent_bundle_exact(
-      package, input, expected_path,
+      pkg_value, input, expected_path,
     )
     assert_eq(receipt.local_book_id, @wiki.book_identity(input))
     assert_eq(receipt.local_book_id, leaf)
     assert_eq(receipt.source, source)
     assert_true(receipt.local_book_id != source.agent_id)
     assert_true(
-      @agent.verify_portable_import_members(package, receipt.local_target_root).is_empty(),
+      @agent.verify_portable_import_members(
+        pkg_value,
+        receipt.local_target_root,
+      ).is_empty(),
     )
     @fs.rmdir(receipt.local_target_root, recursive=true)
   }

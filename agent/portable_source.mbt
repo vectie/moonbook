@@ -1,6 +1,7 @@
 ///|
 /// Identity of the exact file supplied by its publisher, separate from a local
 /// workspace identity. package_sha256 covers the original serialization.
+#derive(Debug, Eq)
 pub(all) struct PortableSource {
   contract : String
   bundle_contract : String
@@ -18,7 +19,7 @@ pub(all) struct PortableSource {
   included_output_count : Int32
   reference_only_count : Int32
   transport : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl ToJson for PortableSource with fn to_json(self) {
@@ -35,10 +36,10 @@ pub impl ToJson for PortableSource with fn to_json(self) {
     "file_count": self.file_count,
     "total_decoded_bytes": self.total_decoded_bytes,
     "outputs_manifest_path": self.outputs_manifest_path
-    .map(value => value.to_json())
+    .map(value => ToJson::to_json(value))
     .unwrap_or(Json::null()),
     "outputs_manifest_digest": self.outputs_manifest_digest
-    .map(value => value.to_json())
+    .map(value => ToJson::to_json(value))
     .unwrap_or(Json::null()),
     "included_output_count": self.included_output_count,
     "reference_only_count": self.reference_only_count,
@@ -111,6 +112,7 @@ pub impl @json.FromJson for PortableSource with fn from_json(json, path) {
 ///|
 /// A publisher-declared expectation received through Town. Its digest is an
 /// integrity binding, not a signature or proof Town has verified package bytes.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PortableTownBinding {
   contract : String
   listing_id : String
@@ -121,7 +123,7 @@ pub(all) struct PortableTownBinding {
   reuse_mode : String
   verification_scope : String
   binding_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn portable_binding_digest(binding : PortableTownBinding) -> String {

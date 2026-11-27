@@ -26,7 +26,7 @@ async fn optional_import_production_export(
   }
   let continue_request : Json = {
     "handoff": handoff_json,
-    "submission": submission.submission.to_json(),
+    "submission": ToJson::to_json(submission.submission),
   }
   let (status, imported) = outcome_lesson_request(
     root, "/api/bookkeeper/lessons/outcome-import", import_request,
@@ -142,7 +142,7 @@ async fn optional_import_production_export(
     "continued": continued,
     "reviewed": reviewed,
     "journal_root": root,
-    "snapshot": snapshot.to_json(),
+    "snapshot": ToJson::to_json(snapshot),
   }
 }
 

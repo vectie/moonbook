@@ -32,14 +32,14 @@ async test "native Wenyu public API persists an exact wire payload and replays i
   guard first is Object(fields) else {
     fail("expected existing outcome object")
   }
-  assert_eq(fields["review_queued"], true.to_json())
-  assert_eq(fields["notify_town"], true.to_json())
+  assert_eq(fields["review_queued"], ToJson::to_json(true))
+  assert_eq(fields["notify_town"], ToJson::to_json(true))
   guard fields["executable_event"] is Object(event) else {
     fail("expected event object")
   }
-  assert_eq(event["accepted"], false.to_json())
-  assert_eq(event["event_type"], "review_required".to_json())
-  assert_eq(event["protocol"], "moonbook.executable_event.v1".to_json())
+  assert_eq(event["accepted"], ToJson::to_json(false))
+  assert_eq(event["event_type"], ToJson::to_json("review_required"))
+  assert_eq(event["protocol"], ToJson::to_json("moonbook.executable_event.v1"))
   assert_eq(event.get("lifecycle_proof"), None)
   assert_eq(event.get("run_id"), None)
 }

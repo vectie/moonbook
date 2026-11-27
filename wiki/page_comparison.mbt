@@ -1,18 +1,20 @@
 ///|
 /// Exact maintained-page text observed during this read, bound by content hash.
+#derive(ToJson)
 pub struct ComparedWikiPage {
   citation : String
   digest : String
   metadata_status : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub struct WikiPageComparison {
   schema : String
   before : ComparedWikiPage
   after : ComparedWikiPage
   diff : @page_compare.PageTextDiff
-} derive(ToJson)
+}
 
 ///|
 /// Compare two maintained wiki citations without modifying either page or any
@@ -54,15 +56,16 @@ pub fn WikiPageComparison::to_text(self : WikiPageComparison) -> String {
     "MoonBook maintained-page comparison",
     "Read-only observed text. Page metadata is not factual review. No claim, review state or permission is changed.",
     "Before: " +
-    self.before.citation.to_json().stringify() +
+    ToJson::to_json(self.before.citation).stringify() +
     " " +
     self.before.digest,
     "After: " +
-    self.after.citation.to_json().stringify() +
+    ToJson::to_json(self.after.citation).stringify() +
     " " +
     self.after.digest,
-    "Metadata before: " + self.before.metadata_status.to_json().stringify(),
-    "Metadata after: " + self.after.metadata_status.to_json().stringify(),
+    "Metadata before: " +
+    ToJson::to_json(self.before.metadata_status).stringify(),
+    "Metadata after: " + ToJson::to_json(self.after.metadata_status).stringify(),
     "Added: \{self.diff.added}; removed: \{self.diff.removed}; unchanged: \{self.diff.unchanged}.",
     "Each row: kind before-line:after-line JSON-quoted exact text; '-' means no line on that side.",
     "",
@@ -82,7 +85,7 @@ pub fn WikiPageComparison::to_text(self : WikiPageComparison) -> String {
       ":" +
       line.after_line.map(n => n.to_string()).unwrap_or("-") +
       " " +
-      line.text.to_json().stringify(),
+      ToJson::to_json(line.text).stringify(),
     )
   }
   lines.join("\n") + "\n"

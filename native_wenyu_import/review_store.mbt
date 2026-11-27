@@ -21,7 +21,7 @@ fn native_wenyu_check_review_intent(
     fail("native review import intent root or contract mismatch")
   }
   let (identity, result, canonical_payload) = decode_native_wenyu_import({
-    "native_import": intent.identity.to_json(),
+    "native_import": ToJson::to_json(intent.identity),
     "book_result": @json.parse(intent.payload_text),
   })
   guard identity.work_id == binding.work_id &&
@@ -51,9 +51,9 @@ fn native_wenyu_check_review_intent(
   // Compare wire objects directly as well as decoding them: unknown or omitted
   // receipt fields cannot disappear through FromJson defaults.
   let receipt_json = @json.parse(receipt_text)
-  guard receipt_json == expected.to_json() &&
-    intent_fields["outcome"] == expected.to_json() &&
-    intent.outcome.to_json() == expected.to_json() else {
+  guard receipt_json == ToJson::to_json(expected) &&
+    intent_fields["outcome"] == ToJson::to_json(expected) &&
+    ToJson::to_json(intent.outcome) == ToJson::to_json(expected) else {
     fail("native review import receipt or outcome does not match its binding")
   }
   let pending_writes = intent.writes.filter(write => {

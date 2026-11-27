@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson)
 pub struct WikiWorkspace {
   root : String
   raw_dir : String
@@ -7,7 +8,7 @@ pub struct WikiWorkspace {
   config_path : String
   summary_path : String
   build_dir : String
-} derive(Debug, ToJson)
+}
 
 ///|
 pub async fn init_workspace(

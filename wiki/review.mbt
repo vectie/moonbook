@@ -1,17 +1,19 @@
 ///|
+#derive(Debug, ToJson)
 pub struct ReviewItem {
   review_id : String
   kind : String
   title : String
   status : String
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct ReviewActionResult {
   review_id : String
   action : String
   promoted_pages : Array[String]
-} derive(Debug, ToJson)
+}
 
 ///|
 pub async fn list_pending_reviews(root : String) -> Array[ReviewItem] {
@@ -239,7 +241,7 @@ async fn maybe_apply_query_review(
   let insight = find_review_field(block.block, "- Candidate insight: ").unwrap_or(
     "No summary recorded.",
   )
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("### Approved query insight | \{block.title}\n\n")
   builder.write_string("- Review ID: `\{block.review_id}`\n")
   builder.write_string("- Query page: \{query_page}\n")

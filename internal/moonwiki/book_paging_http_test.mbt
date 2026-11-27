@@ -29,7 +29,10 @@ async test "paged search zero one three four many ties bounded fresh rank and un
       let first = @wiki.query_wiki_page(root, question, 0)
       let second = @wiki.query_wiki_page(root, question, 1)
       let legacy = @wiki.query_wiki(root, question)
-      assert_eq(first.result.excerpts.to_json(), legacy.excerpts.to_json())
+      assert_eq(
+        ToJson::to_json(first.result.excerpts),
+        ToJson::to_json(legacy.excerpts),
+      )
       assert_eq(first.paging.matched_count, count)
       assert_eq(first.paging.has_next, count > 3)
       assert_eq(first.paging.truncated, count > 30)
@@ -73,12 +76,12 @@ async test "paged search zero one three four many ties bounded fresh rank and un
   )
   for
     bad in [
-      (-1).to_json(),
-      (10).to_json(),
-      1.5.to_json(),
-      "1".to_json(),
+      ToJson::to_json(-1),
+      ToJson::to_json(10),
+      ToJson::to_json(1.5),
+      ToJson::to_json("1"),
       Json::null(),
-      1.0e100.to_json(),
+      ToJson::to_json(1.0e100),
     ] {
     assert_eq(request("", { "question": question, "page": bad }).0, 400)
   }

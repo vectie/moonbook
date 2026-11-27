@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, ToJson)
 pub struct ExtensionInstallResult {
   root : String
   extension : String
   manifest_path : String
   installed_files : Array[String]
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn supported_extensions() -> Array[String] {

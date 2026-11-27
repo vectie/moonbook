@@ -154,7 +154,7 @@ async test "MoonBook attests only an exact inert MoonCode draft receipt" {
   }
   write_json(
     scoped_path(workspace, "inputs/delivery.json"),
-    delivery_request.to_json(),
+    ToJson::to_json(delivery_request),
   )
   write_json(scoped_path(workspace, "runtime/request.json"), {
     "request_id": "request-delivery",
@@ -184,7 +184,7 @@ async test "MoonBook attests only an exact inert MoonCode draft receipt" {
     },
     request: delivery_request,
     request_digest: @bookkeeper_store.bookkeeper_payload_digest(
-      delivery_request.to_json(),
+      ToJson::to_json(delivery_request),
     ),
     adapter_id: "moonbook-mooncode-draft-delivery",
     adapter_version: "v1",
@@ -205,12 +205,12 @@ async test "MoonBook attests only an exact inert MoonCode draft receipt" {
   }
   let core : Json = {
     "contract_version": receipt.contract_version,
-    "request": receipt.request.to_json(),
+    "request": ToJson::to_json(receipt.request),
     "request_digest": receipt.request_digest,
     "adapter_id": receipt.adapter_id,
     "adapter_version": receipt.adapter_version,
-    "envelope": receipt.envelope.to_json(),
-    "work_order": receipt.work_order.to_json(),
+    "envelope": ToJson::to_json(receipt.envelope),
+    "work_order": ToJson::to_json(receipt.work_order),
     "packet_digest": receipt.packet_digest,
     "moonclaw_proposal_id": receipt.moonclaw_proposal_id,
     "moonclaw_status": receipt.moonclaw_status,
@@ -227,13 +227,16 @@ async test "MoonBook attests only an exact inert MoonCode draft receipt" {
       record_digest: @bookkeeper_store.bookkeeper_payload_digest(core),
     },
   }
-  write_json(scoped_path(workspace, "drafts/delivery.json"), receipt.to_json())
+  write_json(
+    scoped_path(workspace, "drafts/delivery.json"),
+    ToJson::to_json(receipt),
+  )
   attest(
     workspace, "runtime/request.json", "runtime/result.json", "runtime/attestation.json",
     "moonbook-native-attestor-v1", "drafts/delivery.json", "outputs/delivery.json",
   )
   let final_output = read_json(scoped_path(workspace, "outputs/delivery.json"))
-  assert_true(final_output == receipt.to_json())
+  assert_true(final_output == ToJson::to_json(receipt))
   assert_true(
     read_json(scoped_path(workspace, "runtime/attestation.json"))
     .stringify()

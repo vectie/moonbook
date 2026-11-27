@@ -39,7 +39,7 @@ fn optional_capability_closure_wire() -> Json {
     capability_change_digest: submission.capability_change_digest,
     capability_summary: submission.capability_summary,
   }
-  request.to_json()
+  ToJson::to_json(request)
 }
 
 ///|
@@ -123,8 +123,8 @@ fn optional_descriptor_cases(
         },
       )
       guard fields[key] is Object(gap) else { fail("gap object") }
-      gap["present"] = present.to_json()
-      gap["severity"] = severity.to_json()
+      gap["present"] = ToJson::to_json(present)
+      gap["severity"] = ToJson::to_json(severity)
       add(key + "-" + label, Json::object(fields), valid)
     }
     let missing = optional_wire_copy(Json::object(omitted))
@@ -144,7 +144,7 @@ fn optional_descriptor_cases(
 async test "submission and closure reject partial null and non-no-gap omission matrices" {
   let cases = optional_descriptor_cases(
       "submission",
-      optional_capability_legacy_submission().to_json(),
+      ToJson::to_json(optional_capability_legacy_submission()),
     ) +
     optional_descriptor_cases("closure", optional_capability_closure_wire())
   for item in cases {
@@ -158,7 +158,7 @@ async test "submission and closure reject partial null and non-no-gap omission m
       match decoded {
         Err(_) => false
         Ok(value) => {
-          assert_eq(value.to_json(), wire)
+          assert_eq(ToJson::to_json(value), wire)
           true
         }
       }
@@ -171,7 +171,7 @@ async test "submission and closure reject partial null and non-no-gap omission m
       match decoded {
         Err(_) => false
         Ok(value) => {
-          assert_eq(value.to_json(), wire)
+          assert_eq(ToJson::to_json(value), wire)
           true
         }
       }
@@ -185,7 +185,7 @@ async test "submission and closure reject partial null and non-no-gap omission m
   if @env.get_env_var("MOONBOOK_OPTIONAL_SCHEMA_CASES") is Some(path) {
     @fs.write_file(
       path,
-      cases.to_json().stringify(indent=2),
+      ToJson::to_json(cases).stringify(indent=2),
       create_mode=CreateOrTruncate,
     )
   }
@@ -225,7 +225,7 @@ async test "native partial Option groups fail before records are written" {
       _ => fail("partial native descriptor accepted")
     }
     assert_true(replay_bookkeeper_store(root).records.is_empty())
-    guard invalid.to_json() is Object(fields) else { fail("object") }
+    guard ToJson::to_json(invalid) is Object(fields) else { fail("object") }
     assert_true(optional_capability_keys().any(key => fields.contains(key)))
   }
 }

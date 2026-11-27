@@ -6,23 +6,26 @@ pub fn three_gap_contract_version() -> String {
 
 ///|
 /// Stable identity, version, and digest for an immutable protocol record.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct VersionedRecordReference {
   record_id : String
   record_version : String
   record_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Evidence reference with the version required by the Three-Gap protocol.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct VersionedEvidenceReference {
   reference_id : String
   reference_version : String
   digest : String
   provenance_ref : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Exact accepted-bundle identity used by every outcome evidence record.
+#derive(Debug, Eq, ToJson)
 pub(all) struct DeliverableReference {
   bundle_id : String
   bundle_version : String
@@ -30,10 +33,11 @@ pub(all) struct DeliverableReference {
   candidate_id : String
   candidate_version : String
   candidate_digest : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Typed, machine-readable failures for canonical learning operations.
+#derive(Debug, Eq, ToJson)
 pub(all) enum LearningProtocolIssue {
   MissingLearningReference(String)
   InvalidProtocolContract(String)
@@ -51,22 +55,24 @@ pub(all) enum LearningProtocolIssue {
   ReviewAttestationMissing
   ReviewAttestationMismatch(String)
   NonHumanReviewAttestation(ReviewerKind)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Required outcome evidence categories. A record may report an empty or zero
 /// result, but an exact record for every category is required.
+#derive(Debug, Eq, ToJson)
 pub(all) enum OutcomeEvidenceKind {
   FeedbackEvidence
   DefectEvidence
   CostEvidence
   OperatorTimeEvidence
   MetricEvidence
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// One versioned outcome evidence record. Construction copies evidence; binding
 /// performs the fail-closed exact-link validation.
+#derive(Debug, Eq, ToJson)
 pub struct OutcomeEvidenceRecord {
   contract_version : String
   record : VersionedRecordReference
@@ -75,7 +81,7 @@ pub struct OutcomeEvidenceRecord {
   observation : VersionedRecordReference
   summary : String
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Construct an immutable outcome evidence record without binding or storing it.
@@ -102,22 +108,24 @@ pub fn OutcomeEvidenceRecord::new(
 /// Opaque valid binding of one finalized bundle, its exact outcome observation,
 /// and the five required evidence categories. It is a value only: no persistence
 /// or mutation operation is exposed.
+#derive(Debug, Eq, ToJson)
 pub struct OutcomeEvidenceBinding {
   contract_version : String
   binding : VersionedRecordReference
   deliverable : DeliverableReference
   observation : VersionedRecordReference
   records : ReadOnlyArray[OutcomeEvidenceRecord]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Fail-closed result of binding outcome evidence. A binding exists only when
 /// every issue check passes.
+#derive(Debug, Eq, ToJson)
 pub struct OutcomeEvidenceBindingDecision {
   contract_version : String
   issues : ReadOnlyArray[LearningProtocolIssue]
   binding : OutcomeEvidenceBinding?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 pub fn OutcomeEvidenceBindingDecision::is_bound(

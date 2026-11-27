@@ -54,6 +54,7 @@ pub async fn write_agent_merge_plan(String, String) -> String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentArtifactLocation {
   sandbox_id : String?
   workspace_path : String
@@ -61,8 +62,9 @@ pub struct AgentArtifactLocation {
   preview_path : String?
   location : AgentSourceLocation?
   content_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentBundle {
   contract : String
   agent_id : String
@@ -77,8 +79,9 @@ pub struct AgentBundle {
   files : Array[AgentBundleFile]
   exclusions : Array[AgentBundleExclusion]
   bundle_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentBundleDiff {
   left_agent_id : String
   right_agent_id : String
@@ -88,58 +91,64 @@ pub struct AgentBundleDiff {
   removed : Array[String]
   changed : Array[String]
   unchanged : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentBundleExclusion {
   path : String
   reason : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentBundleFile {
   path : String
   role : String
   encoding : String
   digest : String
-  size_bytes : Int
+  size_bytes : Int32
   review_status : String
   sensitivity : String
   content : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentBundleFileSummary {
   path : String
   role : String
   digest : String
-  size_bytes : Int
+  size_bytes : Int32
   review_status : String
   sensitivity : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentBundleInspection {
   contract : String
   agent_id : String
   version : String
   book_revision : String
   bundle_digest : String
-  file_count : Int
-  total_bytes : Int
+  file_count : Int32
+  total_bytes : Int32
   files : Array[AgentBundleFileSummary]
   exclusions : Array[AgentBundleExclusion]
   compatibility : AgentCompatibility
   export_policy : AgentExportPolicy
   memory_policy : AgentMemoryPolicy
   memory_metrics : AgentMemoryMetrics
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentBundleVerification {
   ok : Bool
   agent_id : String
   version : String
   bundle_digest : String
-  checked_file_count : Int
+  checked_file_count : Int32
   issues : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentCompatibility {
   moonclaw_contract : String
   moonfort_contract : String
@@ -147,8 +156,9 @@ pub struct AgentCompatibility {
   moongate_contract : String
   required_capabilities : Array[String]
   dependency_locks : Array[AgentDependencyLock]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentDependencyLock {
   component : String
   contract : String
@@ -157,16 +167,18 @@ pub struct AgentDependencyLock {
   capabilities : Array[String]
   migration : String
   lock_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentExportPolicy {
   accepted_knowledge_only : Bool
   include_working_memory : Bool
   include_runtime_state : Bool
   include_credentials : Bool
   relative_paths_only : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentInstallationReceipt {
   contract : String
   receipt_id : String
@@ -180,8 +192,9 @@ pub struct AgentInstallationReceipt {
   previous_files : Array[AgentPriorFile]
   previous_installation : String
   rollback_available : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentInstallationState {
   contract : String
   agent_id : String
@@ -189,27 +202,30 @@ pub struct AgentInstallationState {
   bundle_digest : String
   installed_at : Int64
   receipt_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentMemoryMetrics {
-  admitted : Int
-  rejected : Int
-  deduplicated : Int
-  expired : Int
-  promoted : Int
-  exported : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  admitted : Int32
+  rejected : Int32
+  deduplicated : Int32
+  expired : Int32
+  promoted : Int32
+  exported : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentMemoryPolicy {
   contract : String
-  active_entry_limit : Int
-  preference_entry_limit : Int
-  working_entry_limit : Int
-  active_character_limit : Int
-  preference_character_limit : Int
-  working_character_limit : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  active_entry_limit : Int32
+  preference_entry_limit : Int32
+  working_entry_limit : Int32
+  active_character_limit : Int32
+  preference_character_limit : Int32
+  working_character_limit : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentMemoryRecord {
   semantic_id : String
   kind : String
@@ -222,11 +238,12 @@ pub struct AgentMemoryRecord {
   evidence_refs : Array[String]
   confidence : Double
   review_required : Bool
-  expires_at : Int?
+  expires_at : Int32?
   invalidation_conditions : Array[String]
   supersedes : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentMergePlan {
   contract : String
   agent_id : String
@@ -238,16 +255,18 @@ pub struct AgentMergePlan {
   unchanged : Array[String]
   protected_conflicts : Array[String]
   applies_changes : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentPriorFile {
   path : String
   existed : Bool
   encoding : String
   digest : String
   content : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentRollbackResult {
   contract : String
   receipt_id : String
@@ -255,21 +274,23 @@ pub struct AgentRollbackResult {
   restored : Array[String]
   removed : Array[String]
   installation_restored : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct AgentSourceLocation {
   workspace_path : String
   kind : String
-  page : Int?
-  slide : Int?
+  page : Int32?
+  slide : Int32?
   sheet : String?
   cell_range : String?
   section : String?
   anchor : String?
   label : String
   content_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct PortableImportReceipt {
   contract : String
   source : PortableSource
@@ -283,8 +304,9 @@ pub struct PortableImportReceipt {
   imported_at : Int64
   member_bytes_verified : Bool
   status : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct PortableOutput {
   artifact_id : String
   label : String
@@ -295,14 +317,16 @@ pub struct PortableOutput {
   declared_digest : String?
   preview_path : String?
   app_entrypoint : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct PortableOutputFile {
   path : String
-  size_bytes : Int
+  size_bytes : Int32
   digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PortableOutputSelection {
   artifact_id : String
   label : String
@@ -313,18 +337,21 @@ pub(all) struct PortableOutputSelection {
   declared_digest : String?
   preview_path : String?
   app_entrypoint : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PortableOutputSelectionFile {
   source_path : String
   path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub struct PortableOutputsManifest {
   contract : String
   outputs : Array[PortableOutput]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct PortableSource {
   contract : String
   bundle_contract : String
@@ -333,30 +360,31 @@ pub(all) struct PortableSource {
   book_revision : String
   bundle_digest : String
   package_filename : String
-  package_size_bytes : Int
+  package_size_bytes : Int32
   package_sha256 : String
-  file_count : Int
-  total_decoded_bytes : Int
+  file_count : Int32
+  total_decoded_bytes : Int32
   outputs_manifest_path : String?
   outputs_manifest_digest : String?
-  included_output_count : Int
-  reference_only_count : Int
+  included_output_count : Int32
+  reference_only_count : Int32
   transport : String
-} derive(Eq, @debug.Debug)
-pub impl ToJson for PortableSource
+}
 pub impl @json.FromJson for PortableSource
+pub impl @json.ToJson for PortableSource
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PortableTownBinding {
   contract : String
   listing_id : String
   publisher_principal_id : String
   tenant_id : String
-  binding_revision : Int
+  binding_revision : Int32
   source : PortableSource
   reuse_mode : String
   verification_scope : String
   binding_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

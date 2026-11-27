@@ -1,10 +1,10 @@
 ///|
 fn metacognition_reflection(
   reflection_id : String,
-  gaps : Array[BookkeeperGap],
-  procedures : Array[BookkeeperProcedure],
+  gaps : Array[@wiki.BookkeeperGap],
+  procedures : Array[@wiki.BookkeeperProcedure],
   recorded_at : String,
-) -> BookkeeperReflection {
+) -> @wiki.BookkeeperReflection {
   {
     contract_id: "moonbook.bookkeeper-reflection.v1",
     reflection_id,
@@ -38,7 +38,7 @@ fn metacognition_reflection(
 }
 
 ///|
-fn candidate_procedure(procedure_id : String) -> BookkeeperProcedure {
+fn candidate_procedure(procedure_id : String) -> @wiki.BookkeeperProcedure {
   {
     procedure_id,
     title: "Validate a bounded digital artifact",
@@ -58,7 +58,7 @@ async test "gap graph deduplicates stable gaps and records their resolution" {
   let root = "/tmp/moonbook-metacognition-gap-wbtest-" +
     @async.now().to_int().to_string()
   @fsx.make_directory(root, recursive=true, exists_ok=true)
-  let gap = BookkeeperGap::{
+  let gap = @wiki.BookkeeperGap::{
     gap_id: "information-observation-1",
     kind: "information-gap",
     question: "Which evidence is missing?",
@@ -75,7 +75,7 @@ async test "gap graph deduplicates stable gaps and records their resolution" {
     [],
     "2026-07-12T14:00:00+08:00",
   )
-  let snapshot = persist_metacognition(root, "terrain-model", first)
+  let snapshot = @wiki.persist_metacognition(root, "terrain-model", first)
   assert_eq(snapshot.open_information_gaps, 1)
   let repeated = metacognition_reflection(
     "reflection-gap-2",
@@ -83,8 +83,8 @@ async test "gap graph deduplicates stable gaps and records their resolution" {
     [],
     "2026-07-12T14:01:00+08:00",
   )
-  ignore(persist_metacognition(root, "terrain-model", repeated))
-  let graph : PersistentGapGraph = @json.from_json(
+  ignore(@wiki.persist_metacognition(root, "terrain-model", repeated))
+  let graph : @wiki.PersistentGapGraph = @json.from_json(
     @json.parse(@fsx.read_file(snapshot.gap_graph_path)),
   )
   assert_eq(graph.nodes.length(), 1)
@@ -95,9 +95,11 @@ async test "gap graph deduplicates stable gaps and records their resolution" {
     [],
     "2026-07-12T14:02:00+08:00",
   )
-  let final_snapshot = persist_metacognition(root, "terrain-model", resolved)
+  let final_snapshot = @wiki.persist_metacognition(
+    root, "terrain-model", resolved,
+  )
   assert_eq(final_snapshot.open_information_gaps, 0)
-  let final_graph : PersistentGapGraph = @json.from_json(
+  let final_graph : @wiki.PersistentGapGraph = @json.from_json(
     @json.parse(@fsx.read_file(snapshot.gap_graph_path)),
   )
   assert_eq(final_graph.nodes[0].status, "resolved")
@@ -109,7 +111,7 @@ async test "procedure remains candidate after one success and promotes after two
   let root = "/tmp/moonbook-metacognition-procedure-wbtest-" +
     @async.now().to_int().to_string()
   @fsx.make_directory(root, recursive=true, exists_ok=true)
-  let first = persist_metacognition(
+  let first = @wiki.persist_metacognition(
     root,
     "artifact-validation",
     metacognition_reflection(
@@ -120,7 +122,7 @@ async test "procedure remains candidate after one success and promotes after two
     ),
   )
   assert_eq(first.accepted_procedures, 0)
-  let second = persist_metacognition(
+  let second = @wiki.persist_metacognition(
     root,
     "artifact-validation",
     metacognition_reflection(
@@ -144,7 +146,7 @@ async test "procedure remains candidate after one success and promotes after two
     ),
   )
   assert_eq(second.accepted_procedures, 1)
-  let index : ProcedureLearningIndex = @json.from_json(
+  let index : @wiki.ProcedureLearningIndex = @json.from_json(
     @json.parse(@fsx.read_file(second.procedure_index_path)),
   )
   assert_eq(index.procedures.length(), 1)
@@ -182,8 +184,8 @@ async test "belief index separates contradiction evidence and records invalidati
       },
     ],
   }
-  let snapshot = persist_metacognition(root, "power-margin", reflection)
-  let index : PersistentBeliefIndex = @json.from_json(
+  let snapshot = @wiki.persist_metacognition(root, "power-margin", reflection)
+  let index : @wiki.PersistentBeliefIndex = @json.from_json(
     @json.parse(@fsx.read_file(snapshot.belief_index_path)),
   )
   assert_eq(index.beliefs.length(), 1)
@@ -200,7 +202,7 @@ async test "belief index separates contradiction evidence and records invalidati
 ///|
 test "accepted procedures transfer structurally and changed criteria prevent reuse" {
   let procedure = candidate_procedure("procedure-source-domain")
-  let index : ProcedureLearningIndex = {
+  let index : @wiki.ProcedureLearningIndex = {
     contract_id: "moonbook.procedure-candidate.v1",
     book_id: "source-domain",
     procedures: [
@@ -215,7 +217,7 @@ test "accepted procedures transfer structurally and changed criteria prevent reu
     ],
     updated_at: "2026-07-12T14:30:00+08:00",
   }
-  let transferred = retrieve_applicable_procedures(
+  let transferred = @wiki.retrieve_applicable_procedures(
     index,
     [
       "A software package has positive and negative acceptance criteria.", "Run native checks and retain exact case receipts.",
@@ -223,7 +225,7 @@ test "accepted procedures transfer structurally and changed criteria prevent reu
     [],
   ).stringify()
   assert_true(transferred.contains("\"status\":\"applicable-candidate\""))
-  let invalidated = retrieve_applicable_procedures(
+  let invalidated = @wiki.retrieve_applicable_procedures(
     index,
     ["A different robot model has positive and negative acceptance criteria."],
     ["The acceptance criteria change for this run."],

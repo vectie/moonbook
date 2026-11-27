@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, ToJson, FromJson, Eq)
 struct BookCollectionArchive {
   schema : String
   title : String
   purpose : String
   items : Array[BookCollectionItem]
   history : Array[BookCollectionItem]
-} derive(Debug, ToJson, FromJson, Eq)
+}
 
 ///|
 fn book_collection_archive(state : BookCollectionState) -> String {

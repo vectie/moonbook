@@ -1,7 +1,6 @@
 import {
   "vectie/moonbook",
   "moonbitlang/core/env",
-  "moonbitlang/core/json",
 }
 
 supported_targets = "native"

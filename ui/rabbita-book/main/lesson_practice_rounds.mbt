@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonPracticeRound {
   learner : String
   teaching : LessonTeachingBrief
   observations : Array[LessonPracticeObservation]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn lesson_practice_rounds(

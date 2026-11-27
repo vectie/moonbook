@@ -1,10 +1,11 @@
 ///|
 /// Planning search needs no invented target task. Text narrows discovery only;
 /// it never proves applicability or authorizes attachment to a task.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OutcomeLessonBrowseQuery {
   contract_version : String
   text : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn lesson_browser_matches(
@@ -80,23 +81,23 @@ fn outcome_lesson_browser(
     }
     if reason is Some(reason) {
       exclusions.push({
-        "lesson": record.to_json(),
+        "lesson": ToJson::to_json(record),
         "lesson_id": draft.lesson_id,
         "reason": reason,
       })
       continue
     }
     lessons.push({
-      "lesson": record.to_json(),
-      "review": review.unwrap().to_json(),
+      "lesson": ToJson::to_json(record),
+      "review": ToJson::to_json(review.unwrap()),
       "selection_review": lesson_nullable_reference(head),
     })
   }
   {
     "contract_version": "moonbook.outcome-lesson-browser.v1",
-    "query": query.to_json(),
-    "lessons": lessons.to_json(),
-    "exclusions": exclusions.to_json(),
+    "query": ToJson::to_json(query),
+    "lessons": ToJson::to_json(lessons),
+    "exclusions": ToJson::to_json(exclusions),
     "activation_authorized": false,
     "external_side_effects_applied": false,
   }

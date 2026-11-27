@@ -84,12 +84,17 @@ async test "reviewed lesson survives replay and retrieves original conditions an
     } else {
     fail("missing exact lesson chain")
   }
-  assert_eq(lesson, candidate.to_json())
-  assert_eq(actual_review, review.to_json())
-  assert_eq(outcome, find_record(original, draft.outcome).unwrap().to_json())
+  assert_eq(lesson, ToJson::to_json(candidate))
+  assert_eq(actual_review, ToJson::to_json(review))
+  assert_eq(
+    outcome,
+    ToJson::to_json(find_record(original, draft.outcome).unwrap()),
+  )
   assert_eq(
     source_review,
-    closure_find_review(original, draft.assessment_review).unwrap().to_json(),
+    ToJson::to_json(
+      closure_find_review(original, draft.assessment_review).unwrap(),
+    ),
   )
   assert_eq(retrieve_outcome_lessons(root, query), result)
   assert_eq(replay_bookkeeper_store(root), before)
@@ -247,7 +252,7 @@ async test "existing host lesson routes persist review and return UI-shaped scop
   let (status, response) = outcome_lesson_request(
     root,
     "/api/bookkeeper/lessons/prepare",
-    draft.to_json(),
+    ToJson::to_json(draft),
   )
   assert_eq(status, 200)
   guard response
@@ -267,7 +272,7 @@ async test "existing host lesson routes persist review and return UI-shaped scop
   let (retry_status, retry) = outcome_lesson_request(
     root,
     "/api/bookkeeper/lessons/prepare",
-    draft.to_json(),
+    ToJson::to_json(draft),
   )
   assert_eq(retry_status, 200)
   assert_true(retry is { "result": { "idempotent": true, .. }, .. })
@@ -277,7 +282,7 @@ async test "existing host lesson routes persist review and return UI-shaped scop
   let (read_status, readback) = outcome_lesson_request(
     root,
     "/api/bookkeeper/lessons/retrieve",
-    lesson_test_query(draft.applicability).to_json(),
+    ToJson::to_json(lesson_test_query(draft.applicability)),
   )
   assert_eq(read_status, 200)
   assert_true(

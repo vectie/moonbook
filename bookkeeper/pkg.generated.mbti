@@ -28,9 +28,9 @@ pub fn decide_capability_adoption(CapabilityProposal, LearningReceipt, MoonCodeW
 
 pub fn empty_bookkeeper_ui_state(String) -> BookkeeperUiState
 
-pub fn encode_accepted_handover_outcome_v1(AcceptedHandoverOutcomeV1) -> Json
+pub fn encode_accepted_handover_outcome_v1(AcceptedHandoverOutcomeV1) -> @json.Json
 
-pub fn finalize_deliverable(DeliverableCandidate, requested~ : BookkeeperDisposition, decision_id~ : String, decided_at~ : Int, outcome? : OutcomeObservation) -> BookkeeperDecision
+pub fn finalize_deliverable(DeliverableCandidate, requested~ : BookkeeperDisposition, decision_id~ : String, decided_at~ : Int32, outcome? : OutcomeObservation) -> BookkeeperDecision
 
 pub fn project_acceptance_requirements(pack_id~ : String, pack_version~ : String, ArrayView[PackAcceptanceRequirement]) -> ReadOnlyArray[AcceptanceRequirement]
 
@@ -67,6 +67,7 @@ pub fn validate_outcome_linkage(DeliverableBundle, OutcomeObservation) -> ReadOn
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct AcceptanceRequirement {
   pack_id : String
   pack_version : String
@@ -74,8 +75,9 @@ pub struct AcceptanceRequirement {
   kind : AcceptanceRequirementKind
   description : String
   required : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum AcceptanceRequirementKind {
   Evidence
   Provenance
@@ -92,14 +94,16 @@ pub(all) enum AcceptanceRequirementKind {
   DeliveryAuthorization
   PublicationAuthorization
   Custom(String)
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub struct AcceptedHandoverOutcomeDecisionV1 {
   issues : ReadOnlyArray[CollaborativeOutcomeIssueV1]
   accepted : AcceptedHandoverOutcomeV1?
-} derive(Eq, @debug.Debug)
+}
 pub fn AcceptedHandoverOutcomeDecisionV1::is_accepted(Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub struct AcceptedHandoverOutcomeV1 {
   contract_id : String
   record_id : String
@@ -122,10 +126,11 @@ pub struct AcceptedHandoverOutcomeV1 {
   three_gap_assessment_version : String
   accepted_at : String
   content_digest : @capability.DigestRefV1
-} derive(Eq, @debug.Debug)
+}
 pub fn AcceptedHandoverOutcomeV1::content_digest(Self) -> @capability.DigestRefV1
 pub fn AcceptedHandoverOutcomeV1::handover_envelope_digest(Self) -> @capability.DigestRefV1
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ArtifactBinding {
   artifact_id : String
   candidate_id : String
@@ -134,14 +139,16 @@ pub(all) struct ArtifactBinding {
   observed_version : String
   declared_digest : String
   observed_digest : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum AuthorizationState {
   NotRequested
   Authorized(String)
   Unauthorized(String)
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct BindingReceipt {
   receipt_id : String
   candidate_id : String
@@ -149,12 +156,13 @@ pub(all) struct BindingReceipt {
   candidate_digest : String
   complete : Bool
   evidence_refs : ReadOnlyArray[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct BookkeeperDecision {
   contract_version : String
   decision_id : String
-  decided_at : Int
+  decided_at : Int32
   requested : BookkeeperDisposition
   disposition : BookkeeperDisposition
   candidate_id : String
@@ -164,17 +172,19 @@ pub struct BookkeeperDecision {
   reviewer_authority_ref : String
   issues : ReadOnlyArray[BookkeeperIssue]
   bundle : DeliverableBundle?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn BookkeeperDecision::accepted_bundle(Self) -> DeliverableBundle?
 pub fn BookkeeperDecision::is_deliverable(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum BookkeeperDisposition {
   Accept
   Reject
   Revise
   Escalate
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum BookkeeperIssue {
   MissingReference(String)
   MissingRequirement(String)
@@ -188,8 +198,9 @@ pub(all) enum BookkeeperIssue {
   ReviewerAuthorityMissing
   OutcomeLinkMismatch(String)
   InvalidContract(String)
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperUiItem {
   stage : String
   title : String
@@ -199,12 +210,13 @@ pub(all) struct BookkeeperUiItem {
   tone : String
   summary : String
   owner_route : String
-  evidence_count : Int
-  issue_count : Int
+  evidence_count : Int32
+  issue_count : Int32
   requires_human_review : Bool
   next_action : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperUiState {
   contract_version : String
   projection_version : String
@@ -219,10 +231,11 @@ pub(all) struct BookkeeperUiState {
   mooncode_work_order : Array[BookkeeperUiItem]
   evaluation : Array[BookkeeperUiItem]
   adoption : Array[BookkeeperUiItem]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-pub fn BookkeeperUiState::item_count(Self) -> Int
-pub fn BookkeeperUiState::pending_human_review_count(Self) -> Int
+}
+pub fn BookkeeperUiState::item_count(Self) -> Int32
+pub fn BookkeeperUiState::pending_human_review_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CanonicalGapFinding {
   contract_version : String
   finding : VersionedRecordReference
@@ -230,13 +243,14 @@ pub struct CanonicalGapFinding {
   subject : VersionedRecordReference
   gap_class : ThreeGapClass
   transition : GapTransition
-  severity : Int
+  severity : Int32
   owner_route : String
   summary : String
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Eq, ToJson, @debug.Debug)
-pub fn CanonicalGapFinding::new(finding~ : VersionedRecordReference, learning_key~ : VersionedRecordReference, subject~ : VersionedRecordReference, gap_class~ : ThreeGapClass, severity~ : Int, owner_route~ : String, summary~ : String, evidence_refs~ : ArrayView[VersionedEvidenceReference]) -> Self
+}
+pub fn CanonicalGapFinding::new(finding~ : VersionedRecordReference, learning_key~ : VersionedRecordReference, subject~ : VersionedRecordReference, gap_class~ : ThreeGapClass, severity~ : Int32, owner_route~ : String, summary~ : String, evidence_refs~ : ArrayView[VersionedEvidenceReference]) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CanonicalLearningReceipt {
   contract_version : String
   receipt : VersionedRecordReference
@@ -254,9 +268,10 @@ pub struct CanonicalLearningReceipt {
   policy_change_applied : Bool
   skill_change_applied : Bool
   capability_change_applied : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CanonicalLearningReceipt::has_side_effects(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct CapabilityActivationRequest {
   contract_version : String
   request : VersionedRecordReference
@@ -264,7 +279,7 @@ pub(all) struct CapabilityActivationRequest {
   scope_id : String
   rollout_mode : String
   challenger_participant_ids : ReadOnlyArray[String]
-  max_observations : Int
+  max_observations : Int32
   experiment : VersionedRecordReference
   old_capability : VersionedRecordReference
   new_capability : VersionedRecordReference
@@ -276,8 +291,9 @@ pub(all) struct CapabilityActivationRequest {
   adoption_authorized : Bool
   source_side_effects_applied : Bool
   activation_side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CapabilityAdoptionAttestation {
   contract_version : String
   attestation : VersionedRecordReference
@@ -298,9 +314,10 @@ pub struct CapabilityAdoptionAttestation {
   old_capability : VersionedRecordReference
   new_capability : VersionedRecordReference
   rollback : VersionedRecordReference
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CapabilityAdoptionAttestation::new(attestation~ : VersionedRecordReference, MoonCodeWorkResultCandidate, CapabilityEvaluation, CapabilityProposal, LearningReceipt, MoonCodeWorkOrderProjection, reviewer_kind~ : ReviewerKind, reviewer~ : ReviewerAuthority, evidence_refs~ : ArrayView[VersionedEvidenceReference], requested~ : BookkeeperDisposition, old_capability~ : VersionedRecordReference, new_capability~ : VersionedRecordReference, rollback~ : VersionedRecordReference) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CapabilityAdoptionDecision {
   contract_version : String
   decision : VersionedRecordReference
@@ -311,10 +328,11 @@ pub struct CapabilityAdoptionDecision {
   issues : ReadOnlyArray[CapabilityAdoptionIssue]
   version_receipt : CapabilityVersionReceipt?
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CapabilityAdoptionDecision::authorized_version_receipt(Self) -> CapabilityVersionReceipt?
 pub fn CapabilityAdoptionDecision::is_authorized(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum CapabilityAdoptionIssue {
   MissingAdoptionReference(String)
   InvalidAdoptionContract(String)
@@ -336,8 +354,9 @@ pub(all) enum CapabilityAdoptionIssue {
   AdoptionAttestationMismatch(String)
   NonHumanAdoptionAttestation(ReviewerKind)
   UnauthorizedAdoptionReviewer
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CapabilityAggregationDecision {
   contract_version : String
   policy : VersionedRecordReference
@@ -345,9 +364,10 @@ pub struct CapabilityAggregationDecision {
   source_finding_refs : ReadOnlyArray[VersionedRecordReference]
   non_promotion_reasons : ReadOnlyArray[LearningProtocolIssue]
   proposal : CapabilityProposal?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CapabilityAggregationDecision::is_promoted(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CapabilityEvaluation {
   contract_version : String
   evaluation : VersionedRecordReference
@@ -360,36 +380,41 @@ pub struct CapabilityEvaluation {
   issues : ReadOnlyArray[CapabilityAdoptionIssue]
   passing : Bool
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CapabilityEvaluation::is_passing(Self) -> Bool
 pub fn CapabilityEvaluation::new(MoonCodeWorkResultCandidate, evaluation~ : VersionedRecordReference, test_results~ : ArrayView[CapabilityTestResult], evidence_refs~ : ArrayView[VersionedEvidenceReference], metric_records~ : ArrayView[CapabilityMetricRecord], declared_result~ : CapabilityEvaluationResult, rollback~ : VersionedRecordReference) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum CapabilityEvaluationResult {
   Passed
   Failed
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum CapabilityMetricKind {
   MetricObservation
   MetricReceipt
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct CapabilityMetricRecord {
   metric : VersionedRecordReference
   kind : CapabilityMetricKind
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CapabilityPromotionPolicy {
   contract_version : String
   policy : VersionedRecordReference
-  minimum_reviewed_findings : Int
-  minimum_severity : Int
+  minimum_reviewed_findings : Int32
+  minimum_severity : Int32
   required_gap_classes : ReadOnlyArray[ThreeGapClass]
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Eq, ToJson, @debug.Debug)
-pub fn CapabilityPromotionPolicy::new(policy~ : VersionedRecordReference, minimum_reviewed_findings~ : Int, minimum_severity~ : Int, required_gap_classes~ : ArrayView[ThreeGapClass], evidence_refs~ : ArrayView[VersionedEvidenceReference]) -> Self
+}
+pub fn CapabilityPromotionPolicy::new(policy~ : VersionedRecordReference, minimum_reviewed_findings~ : Int32, minimum_severity~ : Int32, required_gap_classes~ : ArrayView[ThreeGapClass], evidence_refs~ : ArrayView[VersionedEvidenceReference]) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CapabilityProposal {
   contract_version : String
   proposal_id : String
@@ -407,18 +432,20 @@ pub struct CapabilityProposal {
   policy_promoted : Bool
   review_required : Bool
   self_application_allowed : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn CapabilityProposal::is_policy_promoted(Self) -> Bool
 pub fn CapabilityProposal::is_reviewable(Self) -> Bool
 pub fn CapabilityProposal::new(proposal_id~ : String, proposal_version~ : String, capability_id~ : String, capability_version~ : String, owner_route~ : String, change_digest~ : String, summary~ : String, evidence_refs~ : ArrayView[EvidenceReference], supersedes_version? : String) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct CapabilityTestResult {
   test_record : VersionedRecordReference
   complete : Bool
   passed : Bool
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct CapabilityVersionReceipt {
   contract_version : String
   receipt : VersionedRecordReference
@@ -447,16 +474,18 @@ pub struct CapabilityVersionReceipt {
   rollback : VersionedRecordReference
   adoption_authorized : Bool
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug)
-pub fn CapabilityVersionReceipt::activation_request(Self, request~ : VersionedRecordReference, scope_id~ : String, rollout_mode~ : String, challenger_participant_ids~ : Array[String], max_observations~ : Int, experiment~ : VersionedRecordReference, activation_review~ : VersionedRecordReference, activation_reviewer~ : ReviewerAuthority, requested_at~ : Int64) -> CapabilityActivationRequest?
+}
+pub fn CapabilityVersionReceipt::activation_request(Self, request~ : VersionedRecordReference, scope_id~ : String, rollout_mode~ : String, challenger_participant_ids~ : Array[String], max_observations~ : Int32, experiment~ : VersionedRecordReference, activation_review~ : VersionedRecordReference, activation_reviewer~ : ReviewerAuthority, requested_at~ : Int64) -> CapabilityActivationRequest?
 pub fn CapabilityVersionReceipt::has_side_effects(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ChangedArtifactReference {
   artifact_id : String
   artifact_version : String
   artifact_digest : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ChecklistResult {
   checklist_id : String
   candidate_id : String
@@ -464,8 +493,9 @@ pub(all) struct ChecklistResult {
   candidate_digest : String
   passed : Bool
   evidence_refs : ReadOnlyArray[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum CollaborativeOutcomeIssueV1 {
   HandoverCompletionMissing
   HandoverBindingMismatch(String)
@@ -477,15 +507,16 @@ pub(all) enum CollaborativeOutcomeIssueV1 {
   ThreeGapBindingMismatch(String)
   ThreeGapEvidenceMismatch(String)
   InvalidCollaborativeOutcomeTimestamp
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct DeliverableBundle {
   contract_version : String
   bundle_id : String
   bundle_version : String
   bundle_digest : String
   decision_id : String
-  decided_at : Int
+  decided_at : Int32
   candidate_id : String
   candidate_version : String
   candidate_digest : String
@@ -508,9 +539,10 @@ pub struct DeliverableBundle {
   rollback_ref : String
   delivery_authorization : AuthorizationState
   publication_authorization : AuthorizationState
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn DeliverableBundle::matches_outcome(Self, OutcomeObservation) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct DeliverableCandidate {
   contract_version : String
   candidate_id : String
@@ -538,9 +570,10 @@ pub struct DeliverableCandidate {
   rollback_ref : String
   delivery_authorization : AuthorizationState
   publication_authorization : AuthorizationState
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn DeliverableCandidate::new(candidate_id~ : String, candidate_version~ : String, candidate_digest~ : String, proposed_bundle_id~ : String, proposed_bundle_version~ : String, proposed_bundle_digest? : String, pack_id~ : String, pack_version~ : String, artifacts~ : ArrayView[ArtifactBinding], acceptance_requirements~ : ArrayView[AcceptanceRequirement], requirement_results~ : ArrayView[RequirementResult], evidence_refs~ : ArrayView[EvidenceReference], provenance_refs~ : ArrayView[String], workflow_receipts~ : ArrayView[BindingReceipt], gate_receipts~ : ArrayView[BindingReceipt], cost_receipts~ : ArrayView[BindingReceipt], authority_receipts~ : ArrayView[BindingReceipt], checklist_results~ : ArrayView[ChecklistResult], reviewer~ : ReviewerAuthority, release_receipt~ : BindingReceipt, acceptance_receipt~ : BindingReceipt, retention_ref~ : String, rollback_ref~ : String, delivery_authorization~ : AuthorizationState, publication_authorization~ : AuthorizationState) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct DeliverableReference {
   bundle_id : String
   bundle_version : String
@@ -548,14 +581,16 @@ pub(all) struct DeliverableReference {
   candidate_id : String
   candidate_version : String
   candidate_digest : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct EvidenceReference {
   reference_id : String
   digest : String
   provenance_ref : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct FindingReviewAuthorityAttestation {
   contract_version : String
   attestation : VersionedRecordReference
@@ -567,49 +602,54 @@ pub struct FindingReviewAuthorityAttestation {
   reviewer : ReviewerAuthority
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
   requested : BookkeeperDisposition
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn FindingReviewAuthorityAttestation::new(attestation~ : VersionedRecordReference, CanonicalGapFinding, receipt~ : VersionedRecordReference, reviewer_kind~ : ReviewerKind, reviewer~ : ReviewerAuthority, evidence_refs~ : ArrayView[VersionedEvidenceReference], requested~ : BookkeeperDisposition) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GapFinding {
   present : Bool
-  severity : Int
+  severity : Int32
   summary : String
   evidence_refs : ReadOnlyArray[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct GapFindingReviewDecision {
   contract_version : String
   issues : ReadOnlyArray[LearningProtocolIssue]
   receipt : CanonicalLearningReceipt
   reviewed_finding : ReviewedGapFinding?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn GapFindingReviewDecision::is_reviewed(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum GapTransition {
   UnknownToKnown
   KnownToMatters
   MattersToAct
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum LearningProtocolIssue {
   MissingLearningReference(String)
   InvalidProtocolContract(String)
   ExactLinkMismatch(String)
   ConflictingRecordIdentity(String)
   MissingOutcomeEvidenceKind(OutcomeEvidenceKind)
-  InvalidSeverity(Int)
+  InvalidSeverity(Int32)
   UnauthorizedLearningReview
   LearningReceiptMismatch(String)
   InvalidPromotionPolicy(String)
-  InsufficientReviewedFindings(Int, Int)
-  InsufficientSeverity(Int, Int)
+  InsufficientReviewedFindings(Int32, Int32)
+  InsufficientSeverity(Int32, Int32)
   MissingRequiredGapClass(ThreeGapClass)
   WorkOrderProjectionDenied(String)
   ReviewAttestationMissing
   ReviewAttestationMismatch(String)
   NonHumanReviewAttestation(ReviewerKind)
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct LearningReceipt {
   contract_version : String
   receipt_id : String
@@ -626,9 +666,10 @@ pub struct LearningReceipt {
   evidence_refs : ReadOnlyArray[EvidenceReference]
   review_complete : Bool
   self_modification_applied : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn LearningReceipt::permits_self_modification(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct MoonCodeWorkOrderProjection {
   contract_version : String
   projection_request : VersionedRecordReference
@@ -645,8 +686,9 @@ pub struct MoonCodeWorkOrderProjection {
   review_receipt : VersionedRecordReference
   review_attestation : VersionedRecordReference
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct MoonCodeWorkResultCandidate {
   contract_version : String
   result : VersionedRecordReference
@@ -662,39 +704,44 @@ pub struct MoonCodeWorkResultCandidate {
   changed_artifacts : ReadOnlyArray[ChangedArtifactReference]
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct MoonCodeWorkResultDecision {
   contract_version : String
   issues : ReadOnlyArray[CapabilityAdoptionIssue]
   candidate : MoonCodeWorkResultCandidate?
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn MoonCodeWorkResultDecision::is_candidate(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct OutcomeEvidenceBinding {
   contract_version : String
   binding : VersionedRecordReference
   deliverable : DeliverableReference
   observation : VersionedRecordReference
   records : ReadOnlyArray[OutcomeEvidenceRecord]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct OutcomeEvidenceBindingDecision {
   contract_version : String
   issues : ReadOnlyArray[LearningProtocolIssue]
   binding : OutcomeEvidenceBinding?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn OutcomeEvidenceBindingDecision::is_bound(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum OutcomeEvidenceKind {
   FeedbackEvidence
   DefectEvidence
   CostEvidence
   OperatorTimeEvidence
   MetricEvidence
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct OutcomeEvidenceRecord {
   contract_version : String
   record : VersionedRecordReference
@@ -703,9 +750,10 @@ pub struct OutcomeEvidenceRecord {
   observation : VersionedRecordReference
   summary : String
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn OutcomeEvidenceRecord::new(record~ : VersionedRecordReference, kind~ : OutcomeEvidenceKind, deliverable~ : DeliverableReference, observation~ : VersionedRecordReference, summary~ : String, evidence_refs~ : ArrayView[VersionedEvidenceReference]) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct OutcomeObservation {
   contract_version : String
   observation_id : String
@@ -717,25 +765,28 @@ pub struct OutcomeObservation {
   candidate_id : String
   candidate_version : String
   candidate_digest : String
-  observed_at : Int
+  observed_at : Int32
   summary : String
   evidence_refs : ReadOnlyArray[EvidenceReference]
-} derive(Eq, ToJson, @debug.Debug)
-pub fn OutcomeObservation::new(observation_id~ : String, observation_version~ : String, observation_digest? : String, bundle_id~ : String, bundle_version~ : String, bundle_digest? : String, candidate_id~ : String, candidate_version~ : String, candidate_digest~ : String, observed_at~ : Int, summary~ : String, evidence_refs~ : ArrayView[EvidenceReference]) -> Self
+}
+pub fn OutcomeObservation::new(observation_id~ : String, observation_version~ : String, observation_digest? : String, bundle_id~ : String, bundle_version~ : String, bundle_digest? : String, candidate_id~ : String, candidate_version~ : String, candidate_digest~ : String, observed_at~ : Int32, summary~ : String, evidence_refs~ : ArrayView[EvidenceReference]) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct PackAcceptanceRequirement {
   requirement_id : String
   kind : AcceptanceRequirementKind
   description : String
   required : Bool
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RequirementResult {
   requirement_id : String
   satisfied : Bool
   evidence_refs : ReadOnlyArray[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct ReviewAuthorityAttestation {
   contract_version : String
   attestation : VersionedRecordReference
@@ -746,28 +797,32 @@ pub struct ReviewAuthorityAttestation {
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
   projection_request : VersionedRecordReference
   work_order : VersionedRecordReference
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ReviewAuthorityAttestation::new(attestation~ : VersionedRecordReference, CapabilityProposal, LearningReceipt, reviewer_kind~ : ReviewerKind, reviewer~ : ReviewerAuthority, evidence_refs~ : ArrayView[VersionedEvidenceReference], projection_request~ : WorkOrderProjectionRequest) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct ReviewedGapFinding {
   finding : CanonicalGapFinding
   receipt : CanonicalLearningReceipt
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ReviewerAuthority {
   reviewer_id : String
   authority_ref : String
   authorized : Bool
   evidence_refs : ReadOnlyArray[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum ReviewerKind {
   Human
   Automation
   Agent
   System
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct ThreeGapAssessment {
   contract_version : String
   assessment_id : String
@@ -778,42 +833,47 @@ pub struct ThreeGapAssessment {
   information_gap : GapFinding
   recognition_gap : GapFinding
   decisiveness_gap : GapFinding
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ThreeGapAssessment::new(assessment_id~ : String, assessment_version~ : String, subject_id~ : String, subject_version~ : String, owner_route~ : String, information_gap~ : GapFinding, recognition_gap~ : GapFinding, decisiveness_gap~ : GapFinding) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum ThreeGapClass {
   InformationGap
   RecognitionGap
   DecisivenessGap
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn ThreeGapClass::transition(Self) -> GapTransition
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct VersionedEvidenceReference {
   reference_id : String
   reference_version : String
   digest : String
   provenance_ref : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct VersionedRecordReference {
   record_id : String
   record_version : String
   record_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct WorkOrderProjectionDecision {
   contract_version : String
   issues : ReadOnlyArray[LearningProtocolIssue]
   work_order : MoonCodeWorkOrderProjection?
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn WorkOrderProjectionDecision::is_ready(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct WorkOrderProjectionRequest {
   contract_version : String
   request : VersionedRecordReference
   work_order : VersionedRecordReference
   evidence_refs : ReadOnlyArray[VersionedEvidenceReference]
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub fn WorkOrderProjectionRequest::new(request~ : VersionedRecordReference, work_order~ : VersionedRecordReference, evidence_refs~ : ArrayView[VersionedEvidenceReference]) -> Self
 
 // Type aliases

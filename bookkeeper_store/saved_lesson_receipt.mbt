@@ -55,20 +55,20 @@ fn saved_task_lesson_receipts(
       "contract_version": "moonbook.saved-lesson-receipt.v1",
       "source_product": "moonbook",
       "destination_product": "moonproj",
-      "task": handoff.task.to_json(),
-      "report": handoff.report.to_json(),
-      "submission": submission.to_json(),
-      "outcome": outcome.to_json(),
-      "assessment": assessment.to_json(),
-      "assessment_review": assessment_review.to_json(),
-      "lesson": record.record.to_json(),
+      "task": ToJson::to_json(handoff.task),
+      "report": ToJson::to_json(handoff.report),
+      "submission": ToJson::to_json(submission),
+      "outcome": ToJson::to_json(outcome),
+      "assessment": ToJson::to_json(assessment),
+      "assessment_review": ToJson::to_json(assessment_review),
+      "lesson": ToJson::to_json(record.record),
       "lesson_id": draft.lesson_id,
       "title": draft.title,
       "state": state,
       "review": match review {
         Some(review) =>
           {
-            "receipt": review.receipt.to_json(),
+            "receipt": ToJson::to_json(review.receipt),
             "disposition": if review.disposition == @bookkeeper.Accept {
               "Accept"
             } else {

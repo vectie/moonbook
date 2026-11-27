@@ -14,16 +14,18 @@ pub fn requirements_packet_contract_version() -> String {
 ///|
 /// One evidence-bound input statement. `kind` must be exactly `fact`,
 /// `calculation`, `inference`, or `unresolved_question`.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RequirementSourceStatement {
   statement_id : String
   kind : String
   text : String
   evidence_refs : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Product-owned request for deterministic MoonWiki requirements preparation.
 /// This is data preparation only: it does not invoke an agent or accept truth.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RequirementsPrepareRequest {
   contract_version : String
   request : @bookkeeper.VersionedRecordReference
@@ -33,15 +35,16 @@ pub(all) struct RequirementsPrepareRequest {
   recorded_at : Int32
   evidence_refs : Array[@bookkeeper.VersionedEvidenceReference]
   statements : Array[RequirementSourceStatement]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A statement in one explicit epistemic section of the output packet.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RequirementPacketStatement {
   statement_id : String
   text : String
   evidence_refs : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A deterministic requirements artifact awaiting named-human review.
@@ -49,6 +52,7 @@ pub(all) struct RequirementPacketStatement {
 /// `functionality` names MoonWiki as functionality inside MoonBook.
 /// `agent_runtime` records the only permitted suite agent runtime if a later
 /// reviewed workflow requests cognition. This operation does not invoke it.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RequirementsPacket {
   contract_version : String
   packet : @bookkeeper.VersionedRecordReference
@@ -72,11 +76,12 @@ pub(all) struct RequirementsPacket {
   unresolved_questions : Array[RequirementPacketStatement]
   evidence_refs : Array[@bookkeeper.VersionedEvidenceReference]
   external_side_effects_applied : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Reconciliation result for an already persisted packet. Reconciliation never
 /// upgrades the packet's pending review state or accepts it as book truth.
+#derive(Debug, Eq, ToJson)
 pub(all) struct RequirementsPacketReconciliation {
   contract_version : String
   request : @bookkeeper.VersionedRecordReference
@@ -86,15 +91,16 @@ pub(all) struct RequirementsPacketReconciliation {
   review_status : String
   accepted_truth : Bool
   issues : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq)
 struct CanonicalRequirementStatement {
   statement_id : String
   kind : String
   text : String
   evidence_refs : Array[String]
-} derive(Debug, Eq)
+}
 
 ///|
 fn requirements_record_complete(
@@ -274,7 +280,7 @@ fn requirements_packet_digest_material(
 ) -> Json {
   {
     "contract_version": requirements_packet_contract_version(),
-    "request": request.request.to_json(),
+    "request": ToJson::to_json(request.request),
     "product_id": "moonbook",
     "functionality": "moonwiki",
     "capability": "moonbook/wiki.requirements.prepare@0.1.0",
@@ -288,11 +294,11 @@ fn requirements_packet_digest_material(
     "accepted_truth": false,
     "accepted_into_book": false,
     "requires_human_review": true,
-    "facts": facts.to_json(),
-    "calculations": calculations.to_json(),
-    "inferences": inferences.to_json(),
-    "unresolved_questions": unresolved_questions.to_json(),
-    "evidence_refs": evidence_refs.to_json(),
+    "facts": ToJson::to_json(facts),
+    "calculations": ToJson::to_json(calculations),
+    "inferences": ToJson::to_json(inferences),
+    "unresolved_questions": ToJson::to_json(unresolved_questions),
+    "evidence_refs": ToJson::to_json(evidence_refs),
     "external_side_effects_applied": false,
   }
 }

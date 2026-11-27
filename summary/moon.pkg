@@ -1,4 +1,3 @@
 import {
   "vectie/moonbook/core",
-  "moonbitlang/core/json",
 }

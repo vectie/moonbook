@@ -388,7 +388,7 @@ fn parse_email(bytes : Bytes) -> EmailProjection raise {
       attribution.push(label + ": " + value)
     }
   }
-  guard email_plain_part(headers, body, 0, Ref::new(0)) is Some(text) else {
+  guard email_plain_part(headers, body, 0, Ref(0)) is Some(text) else {
     fail("EML has no supported inline text/plain body; export UTF-8 plain text")
   }
   if text.trim().is_empty() {

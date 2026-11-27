@@ -130,22 +130,22 @@ async test "task handoff resolves exact existing reviewed chain without writes" 
   let (status, response) = outcome_lesson_request(
     root,
     "/api/bookkeeper/lessons/task-handoff",
-    @json.parse(handoff.to_json().stringify()),
+    @json.parse(ToJson::to_json(handoff).stringify()),
   )
   assert_eq(status, 200)
   let result = lesson_handoff_field(response, "result")
-  assert_eq(lesson_handoff_field(result, "handoff"), handoff.to_json())
+  assert_eq(lesson_handoff_field(result, "handoff"), ToJson::to_json(handoff))
   assert_eq(lesson_handoff_text(result, "state"), "reviewed_source_available")
   guard lesson_handoff_field(result, "sources") is [source] else {
     fail("one reviewed source")
   }
   assert_eq(
     lesson_handoff_field(source, "outcome"),
-    closure.outcome_binding.to_json(),
+    ToJson::to_json(closure.outcome_binding),
   )
   assert_eq(
     lesson_handoff_field(source, "assessment"),
-    closure.three_gap_assessment.to_json(),
+    ToJson::to_json(closure.three_gap_assessment),
   )
   assert_eq(replay_bookkeeper_store(root), before)
   ignore(lesson_handoff_test_reviewed(root, handoff, id="second-fixture"))
@@ -190,7 +190,7 @@ async test "task handoff never creates missing acceptance and rejects altered ex
     let (status, _) = outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/task-handoff",
-      wrong.to_json(),
+      ToJson::to_json(wrong),
     )
     assert_eq(status, 422)
   }

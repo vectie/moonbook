@@ -123,7 +123,10 @@ async test "RIS library import creates individually searchable references and pr
           item.citation == reference.citation &&
           item.excerpt.to_lower().contains(term.to_lower())
         }),
-        msg="Expected excerpt for " + term + ": " + result.to_json().stringify(),
+        msg="Expected excerpt for " +
+          term +
+          ": " +
+          ToJson::to_json(result).stringify(),
       )
     }
   }
@@ -153,12 +156,12 @@ async test "RIS library import creates individually searchable references and pr
     )
     @fsx.write_to_file(
       path + "/import-result.json",
-      imported.to_json().stringify(indent=2),
+      ToJson::to_json(imported).stringify(indent=2),
       create=0o644,
     )
     @fsx.write_to_file(
       path + "/query-guided-setup.json",
-      query_wiki(root, "guided setup").to_json().stringify(indent=2),
+      ToJson::to_json(query_wiki(root, "guided setup")).stringify(indent=2),
       create=0o644,
     )
   }

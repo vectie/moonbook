@@ -5,8 +5,4 @@ import {
   "vectie/moonbook/internal/pathx",
 }
 
-import {
-  "moonbitlang/core/test",
-} for "test"
-
 supported_targets = "native"

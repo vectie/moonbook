@@ -1,11 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct BookCollectionItem {
   title : String
   page : BookSearchPage
   note : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 struct BookCollectionState {
   find_text : String
   find_scope : String
@@ -18,9 +20,10 @@ struct BookCollectionState {
   history : Array[BookCollectionItem]
   revision : Int
   notice : String?
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 enum BookCollectionMsg {
   FindText(String)
   FindScope(String)
@@ -42,7 +45,7 @@ enum BookCollectionMsg {
   DownloadBrief
   DownloadHtml
   ExportedBrief(Int, Result[String, String])
-} derive(Debug)
+}
 
 ///|
 fn book_collection_initial() -> BookCollectionState {

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct BookkeeperMoonClawResultCandidate {
   record_id : String
   record_version : String
@@ -11,9 +12,10 @@ struct BookkeeperMoonClawResultCandidate {
   issue_refs : Array[String]
   next_action : String
   payload : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct BookkeeperMoonClawResult {
   contract_version : String
   packet_id : String
@@ -25,7 +27,7 @@ struct BookkeeperMoonClawResult {
   producer : String
   model : String
   candidate : BookkeeperMoonClawResultCandidate
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 struct VerifiedBookkeeperMoonClawPacket {
@@ -251,10 +253,12 @@ fn decode_bookkeeper_moonclaw_result(
     "Bookkeeper MoonClaw candidate",
   )
   let decoded : BookkeeperMoonClawResult = @json.from_json(value)
-  ignore(result_record_reference(decoded.subject.to_json(), "result subject"))
+  ignore(
+    result_record_reference(ToJson::to_json(decoded.subject), "result subject"),
+  )
   ignore(
     result_evidence_references(
-      decoded.evidence_refs.to_json(),
+      ToJson::to_json(decoded.evidence_refs),
       "result evidence_refs",
     ),
   )
@@ -324,7 +328,9 @@ fn verify_bookkeeper_moonclaw_packet(
     metadata, "source_snapshot_digest", "packet metadata",
   )
   if source_snapshot_digest !=
-    @bookkeeper_store.bookkeeper_payload_digest(source_snapshot.to_json()) {
+    @bookkeeper_store.bookkeeper_payload_digest(
+      ToJson::to_json(source_snapshot),
+    ) {
     fail("packet source snapshot digest does not match embedded snapshot")
   }
   let subject_json = result_required_json(
@@ -713,11 +719,12 @@ fn result_validate_capability_payload(
   guard decision.proposal is Some(proposal) else {
     fail(
       "capability proposal does not satisfy MoonBook promotion policy: " +
-      decision.non_promotion_reasons.to_json().stringify(),
+      ToJson::to_json(decision.non_promotion_reasons).stringify(),
     )
   }
   if !proposal.is_policy_promoted() ||
-    proposal.source_finding_refs.to_json() != source_refs.to_json() {
+    ToJson::to_json(proposal.source_finding_refs) !=
+    ToJson::to_json(source_refs) {
     fail("capability proposal sources are not the canonical policy aggregation")
   }
   proposal
@@ -735,15 +742,17 @@ fn result_canonical_capability_payload(
     "candidate_schema": "capability_proposal.v1",
     "proposal_id": proposal.proposal_id,
     "proposal_version": proposal.proposal_version,
-    "subject": result.subject.to_json(),
+    "subject": ToJson::to_json(result.subject),
     "capability_id": proposal.capability_id,
     "capability_version": proposal.capability_version,
     "change_digest": proposal.change_digest,
     "summary": proposal.summary,
     "owner_route": proposal.owner_route,
-    "evidence_refs": evidence_refs.to_json(),
-    "source_finding_refs": proposal.source_finding_refs.to_json(),
-    "promotion_policy_ref": proposal.promotion_policy_ref.unwrap().to_json(),
+    "evidence_refs": ToJson::to_json(evidence_refs),
+    "source_finding_refs": ToJson::to_json(proposal.source_finding_refs),
+    "promotion_policy_ref": ToJson::to_json(
+      proposal.promotion_policy_ref.unwrap(),
+    ),
     "aggregation_digest": proposal.aggregation_digest.unwrap(),
     "policy_promoted": true,
     "review_required": true,

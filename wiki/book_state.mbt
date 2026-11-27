@@ -33,7 +33,11 @@ pub async fn write_book_state_snapshot(root : String) -> String {
   let path = moonbook_wiki_path(dir)
     .join(moonbook_wiki_path("state.json"))
     .to_string()
-  @fsx.write_to_file(path, snapshot.to_json().stringify(indent=2), create=0o644)
+  @fsx.write_to_file(
+    path,
+    ToJson::to_json(snapshot).stringify(indent=2),
+    create=0o644,
+  )
   path
 }
 
@@ -57,7 +61,7 @@ async fn render_generated_book_state(
   let path = moonbook_wiki_path(generated_dir)
     .join(moonbook_wiki_path("book-state.json"))
     .to_string()
-  publish(path, snapshot.to_json().stringify(indent=2))
+  publish(path, ToJson::to_json(snapshot).stringify(indent=2))
   path
 }
 
@@ -101,15 +105,14 @@ async test "book state snapshot includes knowledge bundle and latest event path"
     snapshot.knowledge.generated_at,
     snapshot.knowledge.generated_at.trunc(),
   )
-  let old_json = snapshot
-    .to_json()
+  let old_json = ToJson::to_json(snapshot)
     .stringify()
     .replace_all(
-      old=snapshot.generated_at.to_json().stringify(),
+      old=ToJson::to_json(snapshot.generated_at).stringify(),
       new="-236941825",
     )
     .replace_all(
-      old=snapshot.knowledge.generated_at.to_json().stringify(),
+      old=ToJson::to_json(snapshot.knowledge.generated_at).stringify(),
       new="-236941825",
     )
   let legacy : BookStateSnapshot = @json.from_json(@json.parse(old_json))

@@ -281,7 +281,7 @@ pub async fn sync_skill(root : String, name : String) -> SkillSyncResult {
   )
   @fsx.write_to_file(
     manifest_path,
-    {
+    ToJson::to_json({
       name: selected.name,
       selected_path: selected.path,
       baseline_path: baseline.path,
@@ -294,9 +294,7 @@ pub async fn sync_skill(root : String, name : String) -> SkillSyncResult {
       baseline_only_line_count: compare.baseline_only_line_count,
       first_change_line: compare.first_change_line,
       generated_at: @async.now().to_int(),
-    }
-    .to_json()
-    .stringify(indent=2),
+    }).stringify(indent=2),
     create=0o644,
   )
   {

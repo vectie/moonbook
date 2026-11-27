@@ -116,22 +116,22 @@ async test "portable journey exports accepted Desk learning plus explicitly sele
   })
   @fsx.write_to_file(
     dir + "/outputs-selection.json",
-    selections.to_json().stringify(indent=2),
+    ToJson::to_json(selections).stringify(indent=2),
     create=0o644,
   )
-  let package = @agent.pack_agent(
+  let pkg_value = @agent.pack_agent(
     root,
     version="portable-v1",
     output=dir + "/sender-v1.moonbook-agent",
     outputs=selections,
   )
-  let source = @agent.describe_portable_source(package)
+  let source = @agent.describe_portable_source(pkg_value)
   @fsx.write_to_file(
     dir + "/source.json",
-    source.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(source).stringify(indent=2) + "\n",
     create=0o644,
   )
-  let bundle = @agent.read_agent_bundle(package)
+  let bundle = @agent.read_agent_bundle(pkg_value)
   assert_eq(source.included_output_count, 10)
   assert_eq(source.reference_only_count, 1)
   assert_eq(
@@ -153,7 +153,7 @@ async test "portable journey exports accepted Desk learning plus explicitly sele
   }
   @fsx.write_to_file(
     dir + "/expected-outputs.json",
-    expected.to_json().stringify(indent=2),
+    ToJson::to_json(expected).stringify(indent=2),
     create=0o644,
   )
   // The original carried package remains untouched after publisher evolution.
@@ -176,9 +176,9 @@ async test "portable journey exports accepted Desk learning plus explicitly sele
   |> ignore
   @fsx.write_to_file(
     dir + "/source-v2.json",
-    @agent.describe_portable_source(dir + "/sender-v2.moonbook-agent")
-    .to_json()
-    .stringify(indent=2) +
+    ToJson::to_json(
+      @agent.describe_portable_source(dir + "/sender-v2.moonbook-agent"),
+    ).stringify(indent=2) +
     "\n",
     create=0o644,
   )
@@ -192,10 +192,10 @@ async test "portable journey imports the original file using recipient Town expe
   let dir = @env.get_env_var("MOONBOOK_PORTABLE_FIXTURE_DIR").unwrap()
   let inbox = dir + "/recipient-inbox"
   @fsx.make_directory(inbox, recursive=true, exists_ok=true)
-  let package = inbox + "/carried-v1.moonbook-agent"
+  let pkg_value = inbox + "/carried-v1.moonbook-agent"
   // Explicit local file transfer. Town has carried the descriptor, not bytes.
   @fsx.write_bytes(
-    package,
+    pkg_value,
     @fsx.read_bytes(dir + "/sender-v1.moonbook-agent"),
     create=0o644,
   )
@@ -217,17 +217,21 @@ async test "portable journey imports the original file using recipient Town expe
   }
   assert_false(@fsx.exists(rejected))
   let target = dir + "/recipient-suite/books/different-local-name"
-  let receipt = @agent.import_agent_bundle_exact(package, target, binding_path)
+  let receipt = @agent.import_agent_bundle_exact(
+    pkg_value, target, binding_path,
+  )
   assert_eq(receipt.source, binding.source)
   assert_true(receipt.local_book_id != receipt.source.agent_id)
-  assert_true(@agent.verify_portable_import_members(package, target).is_empty())
+  assert_true(
+    @agent.verify_portable_import_members(pkg_value, target).is_empty(),
+  )
   assert_true(@fsx.exists(target + "/book.toml"))
   assert_false(@fsx.exists(target + "/book.json"))
   assert_true(
     @fsx.read_file(target + "/portable/outputs/output-7/answer.md") !=
     @fsx.read_file(dir + "/sender-book/outputs/answer.md"),
   )
-  let bundle = @agent.read_agent_bundle(package)
+  let bundle = @agent.read_agent_bundle(pkg_value)
   let proofs : Array[Json] = []
   for file in bundle.files {
     let bytes = @fsx.read_bytes(target + "/" + file.path)

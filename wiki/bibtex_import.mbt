@@ -1,17 +1,19 @@
 ///|
+#derive(Debug, ToJson)
 pub struct BibtexImportedReference {
   record_number : Int32
   title : String
   citation_key : String
   citation : String
   page_path : String
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct BibtexImportResult {
   raw_path : String
   references : Array[BibtexImportedReference]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Retain a local BibTeX export and make one complete searchable source page per

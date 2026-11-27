@@ -1,5 +1,6 @@
 ///|
 /// One content-addressed, workspace-relative file inside a portable agent.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentBundleFile {
   path : String
   role : String
@@ -9,11 +10,12 @@ pub struct AgentBundleFile {
   review_status : String
   sensitivity : String
   content : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Portable locator for evidence inside a source. Empty fields are omitted by
 /// consumers according to `kind`; paths remain workspace relative.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentSourceLocation {
   workspace_path : String
   kind : String
@@ -25,11 +27,12 @@ pub struct AgentSourceLocation {
   anchor : String?
   label : String
   content_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Typed reference to a generated artifact. Executable bytes stay in MoonFort;
 /// accepted portable artifacts may later be promoted into the book.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentArtifactLocation {
   sandbox_id : String?
   workspace_path : String
@@ -37,10 +40,11 @@ pub struct AgentArtifactLocation {
   preview_path : String?
   location : AgentSourceLocation?
   content_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Governed memory that may participate in an exported agent definition.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentMemoryRecord {
   semantic_id : String
   kind : String
@@ -56,10 +60,11 @@ pub struct AgentMemoryRecord {
   expires_at : Int32?
   invalidation_conditions : Array[String]
   supersedes : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Named limits and counters replace anonymous memory truncation constants.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentMemoryPolicy {
   contract : String
   active_entry_limit : Int32
@@ -68,11 +73,12 @@ pub struct AgentMemoryPolicy {
   active_character_limit : Int32
   preference_character_limit : Int32
   working_character_limit : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Portable counters for observing memory admission without exporting private
 /// runtime transcripts.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentMemoryMetrics {
   admitted : Int32
   rejected : Int32
@@ -80,12 +86,13 @@ pub struct AgentMemoryMetrics {
   expired : Int32
   promoted : Int32
   exported : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// One exact runtime or extension dependency captured in the portable bundle.
 /// The lock digest covers the declaration so compatibility cannot be edited
 /// without invalidating the enclosing bundle digest.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentDependencyLock {
   component : String
   contract : String
@@ -94,17 +101,19 @@ pub struct AgentDependencyLock {
   capabilities : Array[String]
   migration : String
   lock_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// One file intentionally omitted from an export.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentBundleExclusion {
   path : String
   reason : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Runtime requirements are declarations, never bundled runtime state.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentCompatibility {
   moonclaw_contract : String
   moonfort_contract : String
@@ -112,21 +121,23 @@ pub struct AgentCompatibility {
   moongate_contract : String
   required_capabilities : Array[String]
   dependency_locks : Array[AgentDependencyLock]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Explicit privacy and lifecycle policy applied by `agent pack`.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentExportPolicy {
   accepted_knowledge_only : Bool
   include_working_memory : Bool
   include_runtime_state : Bool
   include_credentials : Bool
   relative_paths_only : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A portable, inspectable, versioned agent definition. MoonClaw animates this
 /// value; no queue, process, credential, or sandbox state is embedded.
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentBundle {
   contract : String
   agent_id : String
@@ -141,9 +152,10 @@ pub struct AgentBundle {
   files : Array[AgentBundleFile]
   exclusions : Array[AgentBundleExclusion]
   bundle_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentBundleFileSummary {
   path : String
   role : String
@@ -151,9 +163,10 @@ pub struct AgentBundleFileSummary {
   size_bytes : Int32
   review_status : String
   sensitivity : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentBundleInspection {
   contract : String
   agent_id : String
@@ -168,9 +181,10 @@ pub struct AgentBundleInspection {
   export_policy : AgentExportPolicy
   memory_policy : AgentMemoryPolicy
   memory_metrics : AgentMemoryMetrics
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentBundleVerification {
   ok : Bool
   agent_id : String
@@ -178,9 +192,10 @@ pub struct AgentBundleVerification {
   bundle_digest : String
   checked_file_count : Int32
   issues : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentBundleDiff {
   left_agent_id : String
   right_agent_id : String
@@ -190,9 +205,10 @@ pub struct AgentBundleDiff {
   removed : Array[String]
   changed : Array[String]
   unchanged : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentMergePlan {
   contract : String
   agent_id : String
@@ -204,18 +220,20 @@ pub struct AgentMergePlan {
   unchanged : Array[String]
   protected_conflicts : Array[String]
   applies_changes : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentPriorFile {
   path : String
   existed : Bool
   encoding : String
   digest : String
   content : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentInstallationReceipt {
   contract : String
   receipt_id : String
@@ -229,9 +247,10 @@ pub struct AgentInstallationReceipt {
   previous_files : Array[AgentPriorFile]
   previous_installation : String
   rollback_available : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentInstallationState {
   contract : String
   agent_id : String
@@ -239,9 +258,10 @@ pub struct AgentInstallationState {
   bundle_digest : String
   installed_at : Int64
   receipt_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub struct AgentRollbackResult {
   contract : String
   receipt_id : String
@@ -249,7 +269,7 @@ pub struct AgentRollbackResult {
   restored : Array[String]
   removed : Array[String]
   installation_restored : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn agent_bundle_contract() -> String {

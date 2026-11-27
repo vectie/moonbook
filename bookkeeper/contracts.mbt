@@ -6,15 +6,17 @@ pub fn bookkeeper_contract_version() -> String {
 
 ///|
 /// Typed decision vocabulary used by Bookkeeper reviews.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum BookkeeperDisposition {
   Accept
   Reject
   Revise
   Escalate
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Domain-neutral categories that a pack can declare as acceptance requirements.
+#derive(Debug, Eq, ToJson)
 pub(all) enum AcceptanceRequirementKind {
   Evidence
   Provenance
@@ -31,19 +33,21 @@ pub(all) enum AcceptanceRequirementKind {
   DeliveryAuthorization
   PublicationAuthorization
   Custom(String)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// One acceptance rule declared by a pack before it is projected onto a candidate.
+#derive(Debug, Eq, ToJson)
 pub(all) struct PackAcceptanceRequirement {
   requirement_id : String
   kind : AcceptanceRequirementKind
   description : String
   required : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// A pack rule projected with its exact pack identity and version.
+#derive(Debug, Eq, ToJson)
 pub struct AcceptanceRequirement {
   pack_id : String
   pack_version : String
@@ -51,7 +55,7 @@ pub struct AcceptanceRequirement {
   kind : AcceptanceRequirementKind
   description : String
   required : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Project pack-declared rules without interpreting domain-specific categories.
@@ -77,15 +81,17 @@ pub fn project_acceptance_requirements(
 
 ///|
 /// Evidence with an immutable digest and an explicit provenance reference.
+#derive(Debug, Eq, ToJson)
 pub(all) struct EvidenceReference {
   reference_id : String
   digest : String
   provenance_ref : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// A versioned artifact binding. Acceptance requires declared and observed digests
 /// to match and the candidate identity/version to be exact.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ArtifactBinding {
   artifact_id : String
   candidate_id : String
@@ -94,10 +100,11 @@ pub(all) struct ArtifactBinding {
   observed_version : String
   declared_digest : String
   observed_digest : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// A replayable receipt tied to the candidate identity, version, and digest.
+#derive(Debug, Eq, ToJson)
 pub(all) struct BindingReceipt {
   receipt_id : String
   candidate_id : String
@@ -105,18 +112,20 @@ pub(all) struct BindingReceipt {
   candidate_digest : String
   complete : Bool
   evidence_refs : ReadOnlyArray[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// The observed result of one projected acceptance requirement.
+#derive(Debug, Eq, ToJson)
 pub(all) struct RequirementResult {
   requirement_id : String
   satisfied : Bool
   evidence_refs : ReadOnlyArray[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// A checklist result bound to the exact candidate under review.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ChecklistResult {
   checklist_id : String
   candidate_id : String
@@ -124,28 +133,31 @@ pub(all) struct ChecklistResult {
   candidate_digest : String
   passed : Bool
   evidence_refs : ReadOnlyArray[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Reviewer identity plus the authority receipt used for this decision.
+#derive(Debug, Eq, ToJson)
 pub(all) struct ReviewerAuthority {
   reviewer_id : String
   authority_ref : String
   authorized : Bool
   evidence_refs : ReadOnlyArray[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Explicit authorization state for delivery or publication. `NotRequested`
 /// is distinct from denial; an unauthorized requested action fails acceptance.
+#derive(Debug, Eq, ToJson)
 pub(all) enum AuthorizationState {
   NotRequested
   Authorized(String)
   Unauthorized(String)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Validation findings are typed so callers do not need to parse prose.
+#derive(Debug, Eq, ToJson)
 pub(all) enum BookkeeperIssue {
   MissingReference(String)
   MissingRequirement(String)
@@ -159,11 +171,12 @@ pub(all) enum BookkeeperIssue {
   ReviewerAuthorityMissing
   OutcomeLinkMismatch(String)
   InvalidContract(String)
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Generic candidate presented to Bookkeeper. Collection inputs are copied into
 /// read-only arrays so later caller mutation cannot alter the reviewed input.
+#derive(Debug, Eq, ToJson)
 pub struct DeliverableCandidate {
   contract_version : String
   candidate_id : String
@@ -191,7 +204,7 @@ pub struct DeliverableCandidate {
   rollback_ref : String
   delivery_authorization : AuthorizationState
   publication_authorization : AuthorizationState
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Build an immutable candidate record for finalization.
@@ -260,6 +273,7 @@ pub fn DeliverableCandidate::new(
 ///|
 /// Immutable accepted bundle. No public constructor exists: Bookkeeper creates
 /// this value only after every fail-closed acceptance check passes.
+#derive(Debug, Eq, ToJson)
 pub struct DeliverableBundle {
   contract_version : String
   bundle_id : String
@@ -289,11 +303,12 @@ pub struct DeliverableBundle {
   rollback_ref : String
   delivery_authorization : AuthorizationState
   publication_authorization : AuthorizationState
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Final review record. Only `Accept` can carry a bundle; reject, revise, and
 /// escalate decisions are always non-deliverable.
+#derive(Debug, Eq, ToJson)
 pub struct BookkeeperDecision {
   contract_version : String
   decision_id : String
@@ -307,7 +322,7 @@ pub struct BookkeeperDecision {
   reviewer_authority_ref : String
   issues : ReadOnlyArray[BookkeeperIssue]
   bundle : DeliverableBundle?
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// True only for a validated accept decision carrying its immutable bundle.
@@ -330,6 +345,7 @@ pub fn BookkeeperDecision::accepted_bundle(
 ///|
 /// Versioned outcome evidence linked to one exact accepted bundle and candidate
 /// version. It cannot be used as evidence for another bundle or replay version.
+#derive(Debug, Eq, ToJson)
 pub struct OutcomeObservation {
   contract_version : String
   observation_id : String
@@ -344,7 +360,7 @@ pub struct OutcomeObservation {
   observed_at : Int32
   summary : String
   evidence_refs : ReadOnlyArray[EvidenceReference]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Construct an outcome observation with exact bundle and candidate linkage.
@@ -386,16 +402,18 @@ pub fn OutcomeObservation::new(
 
 ///|
 /// One explicit gap dimension with its supporting evidence.
+#derive(Debug, Eq, ToJson)
 pub(all) struct GapFinding {
   present : Bool
   severity : Int32
   summary : String
   evidence_refs : ReadOnlyArray[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Explicit three-gap assessment: information, recognition, and decisiveness
 /// are separate fields and cannot be collapsed into one generic score.
+#derive(Debug, Eq, ToJson)
 pub struct ThreeGapAssessment {
   contract_version : String
   assessment_id : String
@@ -406,7 +424,7 @@ pub struct ThreeGapAssessment {
   information_gap : GapFinding
   recognition_gap : GapFinding
   decisiveness_gap : GapFinding
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Construct a versioned, owner-routed three-gap assessment.

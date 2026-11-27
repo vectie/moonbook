@@ -1,10 +1,11 @@
 ///|
+#derive(Eq, Debug)
 priv enum SnapshotStatus {
   Loading
   Current
   Stale
   Unavailable
-} derive(Eq, Debug)
+}
 
 ///|
 fn snapshot_status(model : Model) -> SnapshotStatus {

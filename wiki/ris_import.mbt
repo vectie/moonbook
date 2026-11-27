@@ -1,16 +1,18 @@
 ///|
+#derive(Debug, ToJson)
 pub struct RisImportedReference {
   record_number : Int32
   title : String
   citation : String
   page_path : String
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct RisImportResult {
   raw_path : String
   references : Array[RisImportedReference]
-} derive(Debug, ToJson)
+}
 
 ///|
 /// Retain a local RIS export and make one complete searchable source page per

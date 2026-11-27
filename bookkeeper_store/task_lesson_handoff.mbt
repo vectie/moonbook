@@ -1,6 +1,7 @@
 ///|
 /// Read-only captured company projections. These references identify bytes,
 /// not authority. The existing journal alone supplies outcome/review decisions.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OutcomeLessonTaskHandoff {
   contract_version : String
   source_product : String
@@ -11,7 +12,7 @@ pub(all) struct OutcomeLessonTaskHandoff {
   customer_acceptance : String
   cash : String
   authorizing : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn lesson_handoff_field(value : Json, key : String) -> Json {
@@ -90,13 +91,13 @@ fn validate_lesson_handoff(
         "The task handoff requires its exact named command and audit references",
       )
     }
-    guard lesson_handoff_field(item, "revision") is Number(version) &&
+    guard lesson_handoff_field(item, "revision") is Number(version, ..) &&
       version >= 1 &&
       version.trunc() == version else {
       fail("The command revision is invalid")
     }
   }
-  guard lesson_handoff_field(task, "revision") is Number(version) &&
+  guard lesson_handoff_field(task, "revision") is Number(version, ..) &&
     version >= 1 &&
     version.trunc() == version else {
     fail("The task revision is invalid")
@@ -188,13 +189,13 @@ pub async fn resolve_outcome_lesson_handoff(
       }
       ignore(outcome_lesson_source(snapshot, draft))
       sources.push({
-        "outcome": outcome.record.to_json(),
-        "assessment": assessment.record.to_json(),
-        "assessment_review": review.receipt.to_json(),
+        "outcome": ToJson::to_json(outcome.record),
+        "assessment": ToJson::to_json(assessment.record),
+        "assessment_review": ToJson::to_json(review.receipt),
         "title": assessment.title,
         "outcome_summary": outcome.summary,
         "assessment_summary": assessment.summary,
-        "reviewer": review.reviewer.to_json(),
+        "reviewer": ToJson::to_json(review.reviewer),
         "reviewed_at": review.decided_at,
       })
       for
@@ -212,20 +213,22 @@ pub async fn resolve_outcome_lesson_handoff(
     }
     if !matched {
       pending.push({
-        "outcome": outcome.record.to_json(),
+        "outcome": ToJson::to_json(outcome.record),
         "reason": "Named-human accepted assessment required",
       })
     }
   }
   {
     "contract_version": "moonbook.task-lesson-readback.v1",
-    "handoff": handoff.to_json(),
+    "handoff": ToJson::to_json(handoff),
     "task_context": task,
     "report_context": report,
-    "sources": sources.to_json(),
-    "pending": pending.to_json(),
-    "outcome_submissions": task_outcome_progress_list(snapshot, handoff).to_json(),
-    "saved_lessons": saved_lessons.to_json(),
+    "sources": ToJson::to_json(sources),
+    "pending": ToJson::to_json(pending),
+    "outcome_submissions": ToJson::to_json(
+      task_outcome_progress_list(snapshot, handoff),
+    ),
+    "saved_lessons": ToJson::to_json(saved_lessons),
     "state": if sources.length() == 1 {
       "reviewed_source_available"
     } else if sources.length() > 1 {

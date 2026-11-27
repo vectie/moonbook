@@ -53,8 +53,8 @@ async test "accepted learned procedures survive portable agent import" {
     "{\"status\": \"promoted\"}\n",
     create=0o644,
   )
-  let bundle_path = pack_agent(root)
-  let bundle = read_agent_bundle(bundle_path)
+  let bundle_path = @agent.pack_agent(root)
+  let bundle = @agent.read_agent_bundle(bundle_path)
   assert_true(
     bundle.files.any(file => {
       file.path == "memory/procedures/accepted.json" &&
@@ -67,7 +67,7 @@ async test "accepted learned procedures survive portable agent import" {
   assert_false(
     bundle.files.any(file => file.path == "memory/procedures/candidate.json"),
   )
-  import_agent_bundle(bundle_path, target) |> ignore
+  @agent.import_agent_bundle(bundle_path, target) |> ignore
   assert_eq(
     @fsx.read_file(@pathx.join(target, "memory/procedures/accepted.json")),
     accepted,
@@ -92,10 +92,10 @@ async test "agent bundle is portable accepted and content addressed" {
     "{\"api_key\": \"sk-proj-not-exported\"}\n",
     create=0o600,
   )
-  let path = pack_agent(root, version="2.1.0")
-  let verification = verify_agent_bundle(path)
+  let path = @agent.pack_agent(root, version="2.1.0")
+  let verification = @agent.verify_agent_bundle(path)
   assert_true(verification.ok)
-  let bundle = read_agent_bundle(path)
+  let bundle = @agent.read_agent_bundle(path)
   assert_true(bundle.created_at > 1577836800000L)
   assert_eq(bundle.contract, "moonbook.agent_bundle.v1")
   assert_eq(bundle.version, "2.1.0")
@@ -118,26 +118,25 @@ async test "agent bundle is portable accepted and content addressed" {
       lock.lock_digest.has_prefix("sha256:")
     }),
   )
-  assert_false(bundle.to_json().stringify().contains(root))
+  assert_false(ToJson::to_json(bundle).stringify().contains(root))
   @fs.rmdir(root, recursive=true)
 }
 
 ///|
 async test "agent bundle verification detects payload tampering" {
   let root = agent_test_book("tamper")
-  let path = pack_agent(root)
-  let bundle = read_agent_bundle(path)
+  let path = @agent.pack_agent(root)
+  let bundle = @agent.read_agent_bundle(path)
   let files = bundle.files.copy()
   guard files.length() > 0 else { fail("expected export files") }
   let replacement = @base64.encode(b"tampered", padding=true)
-  let tampered = bundle
-    .to_json()
+  let tampered = ToJson::to_json(bundle)
     .stringify(indent=2)
     .replace(old=files[0].content, new=replacement)
     .to_string()
   let tampered_path = @pathx.join(root, "tampered.moonbook-agent")
   @fsx.write_to_file(tampered_path, tampered)
-  let verification = verify_agent_bundle(tampered_path)
+  let verification = @agent.verify_agent_bundle(tampered_path)
   assert_false(verification.ok)
   assert_true(verification.issues.any(issue => issue.contains("mismatch")))
   @fs.rmdir(root, recursive=true)
@@ -146,19 +145,18 @@ async test "agent bundle verification detects payload tampering" {
 ///|
 async test "agent bundle verification detects compatibility lock tampering" {
   let root = agent_test_book("lock-tamper")
-  let path = pack_agent(root)
-  let bundle = read_agent_bundle(path)
+  let path = @agent.pack_agent(root)
+  let bundle = @agent.read_agent_bundle(path)
   guard bundle.compatibility.dependency_locks.length() > 0 else {
     fail("expected dependency locks")
   }
-  let tampered = bundle
-    .to_json()
+  let tampered = ToJson::to_json(bundle)
     .stringify(indent=2)
     .replace(old=">=2 <3", new=">=999")
     .to_string()
   let tampered_path = @pathx.join(root, "lock-tampered.moonbook-agent")
   @fsx.write_to_file(tampered_path, tampered + "\n")
-  let verification = verify_agent_bundle(tampered_path)
+  let verification = @agent.verify_agent_bundle(tampered_path)
   assert_false(verification.ok)
   assert_true(
     verification.issues.any(issue => issue.contains("dependency lock")),
@@ -169,9 +167,9 @@ async test "agent bundle verification detects compatibility lock tampering" {
 ///|
 async test "agent import upgrade and rollback preserve prior book files" {
   let source = agent_test_book("source")
-  let bundle_path = pack_agent(source, version="3.0.0")
+  let bundle_path = @agent.pack_agent(source, version="3.0.0")
   let target = "/tmp/moonbook-agent-target-" + @async.now().to_int().to_string()
-  let imported = import_agent_bundle(bundle_path, target)
+  let imported = @agent.import_agent_bundle(bundle_path, target)
   assert_eq(imported.action, "import")
   assert_true(@fsx.exists(@pathx.join(target, "IDENTITY.md")))
   @fsx.write_to_file(
@@ -179,17 +177,17 @@ async test "agent import upgrade and rollback preserve prior book files" {
     "# Identity\n\nLocal edited identity.\n",
     create=0o644,
   )
-  let plan = plan_agent_merge(bundle_path, target)
+  let plan = @agent.plan_agent_merge(bundle_path, target)
   assert_true(plan.protected_conflicts.contains("IDENTITY.md"))
   assert_false(plan.applies_changes)
-  let upgraded = upgrade_agent_bundle(bundle_path, target)
+  let upgraded = @agent.upgrade_agent_bundle(bundle_path, target)
   assert_true(
     @fsx.read_file(@pathx.join(target, "IDENTITY.md")).contains(
       "Portable research",
     ),
   )
   let receipt_path = ".moonbook/agent/receipts/\{upgraded.receipt_id}.json"
-  let rolled_back = rollback_agent_bundle(target, receipt_path)
+  let rolled_back = @agent.rollback_agent_bundle(target, receipt_path)
   assert_true(rolled_back.restored.contains("IDENTITY.md"))
   assert_true(
     @fsx.read_file(@pathx.join(target, "IDENTITY.md")).contains("Local edited"),
@@ -222,9 +220,9 @@ async test "agent diff reports added removed changed and unchanged paths" {
     @pathx.join(right_root, "skills/right/SKILL.md"),
     "# Right\n",
   )
-  let left = pack_agent(left_root, version="1.0.0")
-  let right = pack_agent(right_root, version="2.0.0")
-  let diff = diff_agent_bundles(left, right)
+  let left = @agent.pack_agent(left_root, version="1.0.0")
+  let right = @agent.pack_agent(right_root, version="2.0.0")
+  let diff = @agent.diff_agent_bundles(left, right)
   assert_true(diff.changed.contains("IDENTITY.md"))
   assert_true(diff.removed.contains("skills/left/SKILL.md"))
   assert_true(diff.added.contains("skills/right/SKILL.md"))
@@ -239,17 +237,17 @@ async test "agent upgrade rejects symlink destinations before changing outside f
   let target = agent_test_book("symlink-target")
   let external = @pathx.join(source, "outside.txt")
   @fsx.write_to_file(external, "outside must remain unchanged")
-  let bundle = pack_agent(source)
+  let bundle = @agent.pack_agent(source)
   let identity = @pathx.join(target, "IDENTITY.md")
   @fs.remove(identity)
   @fs.symlink(target=external, identity)
-  try upgrade_agent_bundle(bundle, target) catch {
+  try @agent.upgrade_agent_bundle(bundle, target) catch {
     _ => ()
   } noraise {
     _ => fail("symlink upgrade was accepted")
   }
   assert_eq(@fsx.read_file(external), "outside must remain unchanged")
-  try plan_agent_merge(bundle, target) catch {
+  try @agent.plan_agent_merge(bundle, target) catch {
     _ => ()
   } noraise {
     _ => fail("symlink merge inspection was accepted")

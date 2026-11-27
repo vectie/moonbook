@@ -1,19 +1,21 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonPracticeObservation {
   before : String
   after : String
   feedback : String
   next_practice : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonPracticeSession {
   schema : String
   learner : String
   teaching : LessonTeachingBrief
   observations : Array[LessonPracticeObservation]
   previous_rounds : Array[LessonPracticeRound]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv struct LessonPracticeWorkspace {

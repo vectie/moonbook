@@ -15,7 +15,6 @@ import {
 }
 
 import {
-  "moonbitlang/core/test",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/base64",
 } for "test"

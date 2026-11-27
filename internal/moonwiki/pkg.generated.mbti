@@ -4,10 +4,11 @@ package "vectie/moonbook/internal/moonwiki"
 import {
   "moonbitlang/async/http",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
-pub async fn book_search_http_response(String, String, String, Map[String, String], String) -> (Int, Json) noraise
+pub async fn book_search_http_response(String, String, String, Map[String, String], String) -> (Int32, @json.Json) noraise
 
 pub fn default_options(String) -> ServeOptions
 
@@ -15,27 +16,28 @@ pub let live_reload_token_file : String
 
 pub fn parse_serve_args(Array[String]) -> ServeOptions?
 
-pub async fn wiki_review_http_response(String, String, String, Map[String, String], String) -> (Int, Json) noraise
+pub async fn wiki_review_http_response(String, String, String, Map[String, String], String) -> (Int32, @json.Json) noraise
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.ToJson)
 pub struct ServeOptions {
   root : String
   hostname : String
-  port : Int
+  port : Int32
   dest_dir : String?
   open_browser : Bool
   watcher_kind : String
-} derive(ToJson, @debug.Debug)
+}
 
 pub struct Server {
   server : @http.Server
-  port : Int
+  port : Int32
 }
 pub fn Server::close(Self) -> Unit
-pub async fn Server::new(String, Int, dual_stack? : Bool, reuse_addr? : Bool) -> Self
-pub fn Server::port(Self) -> Int
+pub async fn Server::new(String, Int32, dual_stack? : Bool, reuse_addr? : Bool) -> Self
+pub fn Server::port(Self) -> Int32
 pub async fn Server::serve_directory(Self, String, live_reload_endpoint? : String?, workspace_root? : String?) -> Unit
 
 // Type aliases

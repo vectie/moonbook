@@ -1,23 +1,26 @@
 ///|
+#derive(Debug, ToJson)
 pub struct WatchOptions {
   root : String
   interval_ms : Int32
   dest_dir : String?
   open_browser : Bool
   watcher_kind : String
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct WatchFilter {
   root : String
   patterns : Array[String]
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub enum WatcherKind {
   Poll
   Native
-} derive(Debug, ToJson)
+}
 
 ///|
 pub fn parse_watcher_kind(text : String) -> WatcherKind? {
@@ -29,11 +32,12 @@ pub fn parse_watcher_kind(text : String) -> WatcherKind? {
 }
 
 ///|
+#derive(Debug, ToJson, Eq, Compare)
 pub struct FileState {
   path : String
   kind : String
   mtime : Int64
-} derive(Debug, ToJson, Eq, Compare)
+}
 
 ///|
 pub fn parse_watch_args(args : Array[String]) -> WatchOptions? {

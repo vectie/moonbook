@@ -65,7 +65,7 @@ async fn native_wenyu_assert_no_change_records(
   let event : ExecutableBookEvent = @json.from_json(
     @json.parse(@fsx.read_file(root + "/" + outcome.executable_event_path)),
   )
-  assert_eq(event.to_json(), outcome.executable_event.to_json())
+  assert_eq(ToJson::to_json(event), ToJson::to_json(outcome.executable_event))
   assert_true(!event.accepted)
 }
 
@@ -90,13 +90,13 @@ async test "no change Book persistence recovers all twelve durable checkpoints w
     let intent_path = ".moonbook/native-wenyu-imports/\{key}.intent.json"
     let intent_bytes = native_wenyu_read(root, intent_path)
     let outcome = persist_result_payload(root, payload)
-    assert_eq(outcome.to_json(), intent.outcome.to_json())
+    assert_eq(ToJson::to_json(outcome), ToJson::to_json(intent.outcome))
     let receipt_path = ".moonbook/native-wenyu-imports/\{key}.receipt.json"
     let receipt_bytes = native_wenyu_read(root, receipt_path)
     assert_true(receipt_bytes is Some(_))
     assert_eq(
-      persist_result_payload(root, payload).to_json(),
-      outcome.to_json(),
+      ToJson::to_json(persist_result_payload(root, payload)),
+      ToJson::to_json(outcome),
     )
     assert_eq(native_wenyu_read(root, intent_path), intent_bytes)
     assert_eq(native_wenyu_read(root, receipt_path), receipt_bytes)
@@ -129,7 +129,7 @@ async test "no change committed replay preserves human review and newer latest e
   @fsx.write_to_file(evidence_path, evidence)
   let first_event = @fsx.read_file(root + "/" + first.executable_event_path)
   let replayed = persist_result_payload(root, payload)
-  assert_eq(replayed.to_json(), first.to_json())
+  assert_eq(ToJson::to_json(replayed), ToJson::to_json(first))
   assert_eq(@fsx.read_file(review_path), review)
   assert_eq(@fsx.read_file(evidence_path), evidence)
   assert_eq(@fsx.read_file(root + "/events/latest.json"), latest)
@@ -186,8 +186,8 @@ async test "no change interrupted import preserves human conflicts and blocks ne
     None,
   )
   assert_eq(
-    native_wenyu_test_intent(root, "native-no-change-work").to_json(),
-    intent.to_json(),
+    ToJson::to_json(native_wenyu_test_intent(root, "native-no-change-work")),
+    ToJson::to_json(intent),
   )
   // Resolve only the synthetic fixture back to its saved prepared image.
   @fsx.write_to_file(observations_path, prepared)
@@ -231,7 +231,10 @@ async test "no change same work rejects changed result or request without rewrit
   for write in intent.writes {
     assert_eq(native_wenyu_read(root, write.path), Some(write.after))
   }
-  assert_eq(persist_result_payload(root, original).to_json(), outcome.to_json())
+  assert_eq(
+    ToJson::to_json(persist_result_payload(root, original)),
+    ToJson::to_json(outcome),
+  )
   native_wenyu_assert_no_change_records(root, outcome)
 }
 
@@ -265,10 +268,10 @@ async test "saved legacy Wenyu intent retains its original implementation wordin
   let saved = { ..prepared, writes, }
   let key = native_wenyu_digest(identity.work_id)
   let intent_path = ".moonbook/native-wenyu-imports/\{key}.intent.json"
-  let bytes = saved.to_json().stringify(indent=2)
+  let bytes = ToJson::to_json(saved).stringify(indent=2)
   native_wenyu_write(root, intent_path, bytes)
   let resumed = persist_result_payload(root, payload)
-  assert_eq(resumed.to_json(), saved.outcome.to_json())
+  assert_eq(ToJson::to_json(resumed), ToJson::to_json(saved.outcome))
   assert_eq(native_wenyu_read(root, intent_path), Some(bytes))
   for write in saved.writes {
     assert_eq(native_wenyu_read(root, write.path), Some(write.after))
@@ -277,7 +280,10 @@ async test "saved legacy Wenyu intent retains its original implementation wordin
   assert_true(
     review.contains("native Wenyu implementation requires human product review"),
   )
-  assert_eq(persist_result_payload(root, payload).to_json(), resumed.to_json())
+  assert_eq(
+    ToJson::to_json(persist_result_payload(root, payload)),
+    ToJson::to_json(resumed),
+  )
   assert_eq(@fsx.read_file(root + "/wiki/reviews/pending.md"), review)
   assert_true(!resumed.executable_event.accepted)
 }

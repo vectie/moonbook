@@ -67,13 +67,13 @@ async test "operator lists all legacy reviews and reads exact detail without wri
     ),
   )
   assert_eq(operator_field(detail, "native_binding"), Json::null())
-  assert_eq(operator_field(detail, "can_resolve"), true.to_json())
+  assert_eq(operator_field(detail, "can_resolve"), ToJson::to_json(true))
   assert_eq(@fs.read_file(root + "/wiki/reviews/pending.md").text(), pending)
   let (resolved, response) = operator_decide(root, detail, "reject")
   assert_eq(resolved, 200, msg=response.stringify())
   let observed = operator_inspect(root, "legacy-5")
   assert_eq(operator_text(observed, "status"), "rejected")
-  assert_eq(operator_field(observed, "can_resolve"), false.to_json())
+  assert_eq(operator_field(observed, "can_resolve"), ToJson::to_json(false))
 }
 
 ///|
@@ -94,10 +94,12 @@ async test "explicit native approve and reject preserve exact result and unevalu
     })
     let work = "operator-native-" + decision
     let request = @wiki.executable_sha256("request-" + decision)[7:].to_owned()
-    let payload_digest = @wiki.executable_sha256(result.to_json().stringify())[7:].to_owned()
+    let payload_digest = @wiki.executable_sha256(
+      ToJson::to_json(result).stringify(),
+    )[7:].to_owned()
     ignore(
       @wiki.persist_result_payload(root, {
-        "book_result": result.to_json(),
+        "book_result": ToJson::to_json(result),
         "native_import": {
           "contract": "moontown.wenyu.import.v1",
           "work_id": work,
@@ -135,7 +137,7 @@ async test "explicit native approve and reject preserve exact result and unevalu
       operator_text(readback, "original_task_acceptance"),
       "unevaluated",
     )
-    assert_eq(operator_field(readback, "can_resolve"), false.to_json())
+    assert_eq(operator_field(readback, "can_resolve"), ToJson::to_json(false))
     assert_eq(@fs.read_file(root + "/events/latest.json").text(), event)
     let approved = @fs.read_file(root + "/wiki/reviews/approved.md").text()
     let evidence = @fs.read_file(root + "/wiki/synthesis/evidence.md").text()

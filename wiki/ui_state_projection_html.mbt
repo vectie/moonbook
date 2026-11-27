@@ -1010,7 +1010,7 @@ fn skills_projection_html(state : UiState, updated_note : String) -> String {
       "</button>"
     })
     .join("")
-  let skills_json = escape_html(state.to_json().stringify(indent=2))
+  let skills_json = escape_html(ToJson::to_json(state).stringify(indent=2))
   "<!doctype html>\n" +
   "<html lang=\"en\">\n" +
   "<head>\n" +

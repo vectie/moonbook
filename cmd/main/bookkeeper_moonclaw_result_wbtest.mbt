@@ -95,14 +95,14 @@ fn moonclaw_result_gap_record(
   let payload : Json = {
     "contract_version": @bookkeeper.three_gap_contract_version(),
     "candidate_schema": "three_gap_finding.v1",
-    "subject": outcome.to_json(),
-    "learning_key": learning_key.to_json(),
+    "subject": ToJson::to_json(outcome),
+    "learning_key": ToJson::to_json(learning_key),
     "gap_class": gap_class,
     "transition": transition,
     "severity": severity,
     "owner_route": owner_route,
     "summary": summary,
-    "evidence_refs": [evidence].to_json(),
+    "evidence_refs": ToJson::to_json([evidence]),
     "source_snapshot_digest": "sha256:source-snapshot-" + id,
     "source_packet_digest": "sha256:source-packet-" + id,
   }
@@ -358,7 +358,7 @@ async test "Bookkeeper MoonClaw result ingests once into the Rabbita review queu
     is { "learning_key": packet_learning_key, .. } else {
     fail("fixture packet result contract is missing learning_key")
   }
-  assert_true(packet_learning_key == learning_key.to_json())
+  assert_true(packet_learning_key == ToJson::to_json(learning_key))
   let canonical_evidence = bookkeeper_moonclaw_canonical_evidence([outcome])
   let packet_evidence = result_evidence_references(
     result_required_json(
@@ -380,14 +380,14 @@ async test "Bookkeeper MoonClaw result ingests once into the Rabbita review queu
   let finding_payload : Json = {
     "contract_version": @bookkeeper.three_gap_contract_version(),
     "candidate_schema": "three_gap_finding.v1",
-    "subject": outcome_ref.to_json(),
-    "learning_key": learning_key.to_json(),
+    "subject": ToJson::to_json(outcome_ref),
+    "learning_key": ToJson::to_json(learning_key),
     "gap_class": "information_gap",
     "transition": "unknown_to_known",
     "severity": 4,
     "owner_route": owner_route,
     "summary": summary,
-    "evidence_refs": canonical_evidence.to_json(),
+    "evidence_refs": ToJson::to_json(canonical_evidence),
     "source_snapshot_digest": snapshot_digest,
     "source_packet_digest": packet_digest,
   }
@@ -418,7 +418,7 @@ async test "Bookkeeper MoonClaw result ingests once into the Rabbita review queu
   let invented_payload : Json = {
     "contract_version": @bookkeeper.three_gap_contract_version(),
     "candidate_schema": "three_gap_finding.v1",
-    "subject": outcome_ref.to_json(),
+    "subject": ToJson::to_json(outcome_ref),
     "learning_key": {
       "record_id": "model-invented-learning-key",
       "record_version": "v1",
@@ -429,7 +429,7 @@ async test "Bookkeeper MoonClaw result ingests once into the Rabbita review queu
     "severity": 4,
     "owner_route": owner_route,
     "summary": summary,
-    "evidence_refs": canonical_evidence.to_json(),
+    "evidence_refs": ToJson::to_json(canonical_evidence),
     "source_snapshot_digest": snapshot_digest,
     "source_packet_digest": packet_digest,
   }
@@ -438,7 +438,11 @@ async test "Bookkeeper MoonClaw result ingests once into the Rabbita review queu
     candidate: { ..result.candidate, payload: invented_payload, },
   }
   try
-    ingest_bookkeeper_moonclaw_result(root, packet_path, invented.to_json())
+    ingest_bookkeeper_moonclaw_result(
+      root,
+      packet_path,
+      ToJson::to_json(invented),
+    )
   catch {
     error =>
       assert_true(
@@ -460,7 +464,7 @@ async test "Bookkeeper MoonClaw result ingests once into the Rabbita review queu
     ingest_bookkeeper_moonclaw_result(
       root,
       packet_path,
-      summary_mismatch.to_json(),
+      ToJson::to_json(summary_mismatch),
     )
   catch {
     error =>
@@ -481,7 +485,7 @@ async test "Bookkeeper MoonClaw result ingests once into the Rabbita review queu
     ingest_bookkeeper_moonclaw_result(
       root,
       packet_path,
-      owner_route_mismatch.to_json(),
+      ToJson::to_json(owner_route_mismatch),
     )
   catch {
     error =>
@@ -494,14 +498,14 @@ async test "Bookkeeper MoonClaw result ingests once into the Rabbita review queu
   let first = ingest_bookkeeper_moonclaw_result(
     root,
     packet_path,
-    result.to_json(),
+    ToJson::to_json(result),
   )
   inspect(first.accepted, content="true")
   inspect(first.idempotent, content="false")
   let replay = ingest_bookkeeper_moonclaw_result(
     root,
     packet_path,
-    result.to_json(),
+    ToJson::to_json(result),
   )
   inspect(replay.accepted, content="true")
   inspect(replay.idempotent, content="true")
@@ -519,14 +523,14 @@ async test "Bookkeeper MoonClaw result ingests once into the Rabbita review queu
   let conflicting_payload : Json = {
     "contract_version": @bookkeeper.three_gap_contract_version(),
     "candidate_schema": "three_gap_finding.v1",
-    "subject": outcome_ref.to_json(),
-    "learning_key": learning_key.to_json(),
+    "subject": ToJson::to_json(outcome_ref),
+    "learning_key": ToJson::to_json(learning_key),
     "gap_class": "information_gap",
     "transition": "unknown_to_known",
     "severity": 4,
     "owner_route": owner_route,
     "summary": conflict_summary,
-    "evidence_refs": canonical_evidence.to_json(),
+    "evidence_refs": ToJson::to_json(canonical_evidence),
     "source_snapshot_digest": snapshot_digest,
     "source_packet_digest": packet_digest,
   }
@@ -557,7 +561,7 @@ async test "Bookkeeper MoonClaw result ingests once into the Rabbita review queu
   let rejected = ingest_bookkeeper_moonclaw_result(
     root,
     packet_path,
-    conflict.to_json(),
+    ToJson::to_json(conflict),
   )
   inspect(rejected.accepted, content="false")
   assert_true(rejected.issues.any(fn(issue) { issue.contains("conflicting") }))
@@ -745,7 +749,7 @@ async test "MoonBook owns capability promotion policy and aggregation receipt" {
     } else {
     fail("promotion packet omits MoonBook-owned policy metadata")
   }
-  assert_true(packet_policy == policy.to_json())
+  assert_true(packet_policy == ToJson::to_json(policy))
   let make_result = fn(
     records : Array[@bookkeeper_store.DurableBookkeeperRecord],
     policy_ref : @bookkeeper.VersionedRecordReference,
@@ -758,15 +762,15 @@ async test "MoonBook owns capability promotion policy and aggregation receipt" {
       "candidate_schema": "capability_proposal.v1",
       "proposal_id": "proposal-policy-owned",
       "proposal_version": "v1",
-      "subject": information.record.to_json(),
+      "subject": ToJson::to_json(information.record),
       "capability_id": "capability://evidence-routing",
       "capability_version": "v2",
       "change_digest": "sha256:evidence-routing-v2",
       "summary": summary,
       "owner_route": "owner://learning",
-      "evidence_refs": evidence.to_json(),
-      "source_finding_refs": links.to_json(),
-      "promotion_policy_ref": policy_ref.to_json(),
+      "evidence_refs": ToJson::to_json(evidence),
+      "source_finding_refs": ToJson::to_json(links),
+      "promotion_policy_ref": ToJson::to_json(policy_ref),
       "source_snapshot_digest": snapshot_digest,
       "source_packet_digest": packet_digest,
     }
@@ -803,7 +807,7 @@ async test "MoonBook owns capability promotion policy and aggregation receipt" {
     ingest_bookkeeper_moonclaw_result(
       root,
       packet_path,
-      invalid_policy.to_json(),
+      ToJson::to_json(invalid_policy),
     )
   catch {
     error => assert_true("\{error}".contains("exact promotion policy"))
@@ -834,7 +838,7 @@ async test "MoonBook owns capability promotion policy and aggregation receipt" {
       ingest_bookkeeper_moonclaw_result(
         root,
         packet_path,
-        make_result(records, policy.policy).to_json(),
+        ToJson::to_json(make_result(records, policy.policy)),
       )
     catch {
       error => assert_true("\{error}".contains(expected))
@@ -845,7 +849,9 @@ async test "MoonBook owns capability promotion policy and aggregation receipt" {
   let promoted = ingest_bookkeeper_moonclaw_result(
     root,
     packet_path,
-    make_result([information, recognition, decisiveness], policy.policy).to_json(),
+    ToJson::to_json(
+      make_result([information, recognition, decisiveness], policy.policy),
+    ),
   )
   assert_true(promoted.accepted)
   let final_snapshot = @bookkeeper_store.replay_bookkeeper_store(root)

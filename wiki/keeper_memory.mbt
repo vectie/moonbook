@@ -280,7 +280,7 @@ fn render_keeper_file(
   description : String,
   entries : Array[String],
 ) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   builder.write_string("# \{title}\n\n")
   builder.write_string("\{description}\n\n")
   builder.write_string("## Entries\n\n")

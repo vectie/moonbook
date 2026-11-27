@@ -61,7 +61,7 @@ pub fn resolve_task_guidance_query(handoff : Json) -> Json raise {
     lesson_handoff_text(handoff, "contract_version") !=
     "moonproj.book-guidance-query.v1" ||
     lesson_handoff_text(handoff, "source_product") != "moonproj" ||
-    lesson_handoff_field(handoff, "authorizing") != false.to_json() {
+    lesson_handoff_field(handoff, "authorizing") != ToJson::to_json(false) {
     fail("Unsupported non-authorizing task guidance query")
   }
   let target = guidance_reference(lesson_handoff_field(handoff, "target_task"))
@@ -79,7 +79,7 @@ pub fn resolve_task_guidance_query(handoff : Json) -> Json raise {
     lesson_handoff_field(task, "revision").stringify() != target.record_version {
     fail("Guidance task identity or minimal snapshot does not match")
   }
-  guard lesson_handoff_field(task, "revision") is Number(version) &&
+  guard lesson_handoff_field(task, "revision") is Number(version, ..) &&
     version >= 1 &&
     version <= 9007199254740991.0 &&
     version.trunc() == version else {
@@ -111,8 +111,8 @@ pub fn resolve_task_guidance_query(handoff : Json) -> Json raise {
     "handoff": handoff,
     "query": {
       "contract_version": "moonbook.outcome-lesson-query.v1",
-      "target_task": target.to_json(),
-      "conditions": conditions.to_json(),
+      "target_task": ToJson::to_json(target),
+      "conditions": ToJson::to_json(conditions),
     },
     "activation_authorized": false,
     "external_side_effects_applied": false,
@@ -136,7 +136,7 @@ fn task_guidance_query(
   )
   if lesson_handoff_text(value, "contract_version") !=
     "moonbook.outcome-lesson-query.v1" ||
-    target.to_json() != lesson_handoff_field(handoff, "target_task") {
+    ToJson::to_json(target) != lesson_handoff_field(handoff, "target_task") {
     fail("Guidance belongs to another exact target task")
   }
   let required = guidance_conditions(
@@ -173,7 +173,7 @@ pub async fn select_task_guidance(root : String, payload : Json) -> Json {
   }
   let selected_matches = matches.filter(item => {
     lesson_handoff_field(lesson_handoff_field(item, "lesson"), "record") ==
-    selected.to_json()
+    ToJson::to_json(selected)
   })
   guard selected_matches.length() == 1 else {
     fail(
@@ -195,8 +195,8 @@ pub async fn select_task_guidance(root : String, payload : Json) -> Json {
     review.reviewer.reviewer_id.length() > 256 {
     fail("Selected guidance exceeds the export limit; no content was truncated")
   }
-  ignore(guidance_conditions(draft.applicability.to_json()))
-  ignore(guidance_conditions(draft.invalidation.to_json()))
+  ignore(guidance_conditions(ToJson::to_json(draft.applicability)))
+  ignore(guidance_conditions(ToJson::to_json(draft.invalidation)))
   for
     reference in [
       draft.outcome,
@@ -204,7 +204,7 @@ pub async fn select_task_guidance(root : String, payload : Json) -> Json {
       draft.assessment_review,
       review.receipt,
     ] {
-    ignore(guidance_reference(reference.to_json()))
+    ignore(guidance_reference(ToJson::to_json(reference)))
   }
   let selection_review = lesson_handoff_field(item, "selection_review")
   if selection_review != Json::null() {
@@ -213,23 +213,23 @@ pub async fn select_task_guidance(root : String, payload : Json) -> Json {
   let selection : Json = {
     "contract_version": "moonbook.task-guidance-selection.v1",
     "handoff": handoff,
-    "query": query.to_json(),
+    "query": ToJson::to_json(query),
     "lesson": {
-      "reference": selected.to_json(),
+      "reference": ToJson::to_json(selected),
       "title": draft.title,
       "guidance": draft.guidance,
-      "applicability": draft.applicability.to_json(),
-      "invalidation": draft.invalidation.to_json(),
+      "applicability": ToJson::to_json(draft.applicability),
+      "invalidation": ToJson::to_json(draft.invalidation),
     },
     "review": {
-      "receipt": review.receipt.to_json(),
+      "receipt": ToJson::to_json(review.receipt),
       "reviewer_id": review.reviewer.reviewer_id,
       "decided_at": review.decided_at,
     },
     "source": {
-      "outcome": draft.outcome.to_json(),
-      "assessment": draft.assessment.to_json(),
-      "assessment_review": draft.assessment_review.to_json(),
+      "outcome": ToJson::to_json(draft.outcome),
+      "assessment": ToJson::to_json(draft.assessment),
+      "assessment_review": ToJson::to_json(draft.assessment_review),
     },
     "selection_review": selection_review,
     "currentness": if selection_review == Json::null() {

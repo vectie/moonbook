@@ -79,7 +79,7 @@ async test "product submission pauses in MoonBook then replays into Three-Gap" {
   guard deliverable.payload is { "product_outcome_submission": exact, .. } else {
     fail("expected exact ProductOutcomeSubmission in durable payload")
   }
-  assert_eq(exact, submission.to_json())
+  assert_eq(exact, ToJson::to_json(submission))
   let evidence_ids = deliverable.evidence_refs.map(item => item.reference_id)
   let grant = submission_test_ref("submission-reviewer-grant")
   let registry = install_bookkeeper_authority_grant(root, {

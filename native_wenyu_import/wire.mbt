@@ -3,15 +3,18 @@
 // scoped package independent of wiki avoids loading legacy provider/materializer
 // code. wiki/native_wenyu_import_test.mbt decodes the result with the existing
 // public types and compares the event constructor. No legacy type is changed.
+#derive(ToJson, FromJson)
 priv struct MemoryCandidate {
   kind : String
   title : String
   detail : String
   durable : Bool
   target_page : String?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#warnings("-unused_value")
+#derive(ToJson, FromJson)
 priv struct BookResult {
   result_id : String
   summary : String
@@ -19,9 +22,10 @@ priv struct BookResult {
   memory_candidates : Array[MemoryCandidate]
   requires_review : Bool
   notify_town : Bool
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct ExecutableBookEvent {
   protocol : String
   id : String
@@ -40,9 +44,10 @@ priv struct ExecutableBookEvent {
   // This contract has no lifecycle proof input. None is omitted by ToJson,
   // matching the existing wiki ExecutableBookEvent wire format.
   lifecycle_proof : Json?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct PersistResultOutcome {
   log_path : String
   updated_pages : Array[String]
@@ -52,7 +57,7 @@ priv struct PersistResultOutcome {
   executable_event_path : String
   latest_executable_event_path : String
   executable_event : ExecutableBookEvent
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 // Mirrors BookResult::to_executable_book_event for the enforced review=true,

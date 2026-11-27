@@ -21,7 +21,7 @@ async test "default init and pack retain a no-id book and exact imported member 
   let source_path = fixture_root + "/source.json"
   @fsx.write_to_file(
     source_path,
-    source.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(source).stringify(indent=2) + "\n",
     create=0o644,
   )
   let target_root = fixture_root + "/recipient"

@@ -14,7 +14,7 @@ pub async fn bookkeeper_authority_registry(String) -> BookkeeperAuthorityRegistr
 
 pub fn bookkeeper_authority_registry_path(String) -> String
 
-pub fn bookkeeper_payload_digest(Json) -> String
+pub fn bookkeeper_payload_digest(@json.Json) -> String
 
 pub fn bookkeeper_snapshot_path(String) -> String
 
@@ -26,11 +26,11 @@ pub fn bookkeeper_ui_state_path(String) -> String
 
 pub fn bookkeeper_work_order_bridge_contract_version() -> String
 
-pub async fn browse_outcome_lessons(String, OutcomeLessonBrowseQuery) -> Json
+pub async fn browse_outcome_lessons(String, OutcomeLessonBrowseQuery) -> @json.Json
 
 pub async fn close_product_outcome(String, ProductOutcomeClosureRequest) -> ProductOutcomeClosureReceipt
 
-pub async fn complete_mooncode_draft_delivery(String, MoonCodeDraftDeliveryPlan, Json) -> Result[MoonCodeDraftImportReceipt, String]
+pub async fn complete_mooncode_draft_delivery(String, MoonCodeDraftDeliveryPlan, @json.Json) -> Result[MoonCodeDraftImportReceipt, String]
 
 pub async fn emit_governed_mooncode_work_order(String, GovernedWorkOrderEgressRequest) -> BookkeeperMutationResult
 
@@ -42,9 +42,9 @@ pub async fn materialize_mooncode_draft_packet(String, MoonCodeDraftImportReques
 
 pub fn mooncode_draft_delivery_contract_version() -> String
 
-pub async fn outcome_lesson_history(String, String) -> Json
+pub async fn outcome_lesson_history(String, String) -> @json.Json
 
-pub async fn outcome_lesson_request(String, String, Json) -> (Int, Json) noraise
+pub async fn outcome_lesson_request(String, String, @json.Json) -> (Int32, @json.Json) noraise
 
 pub async fn persist_bookkeeper_record(String, DurableBookkeeperRecord) -> BookkeeperMutationResult
 
@@ -74,13 +74,13 @@ pub async fn rebuild_bookkeeper_projection(String) -> BookkeeperStoreSnapshot
 
 pub async fn replay_bookkeeper_store(String) -> BookkeeperStoreSnapshot
 
-pub async fn resolve_outcome_lesson_handoff(String, OutcomeLessonTaskHandoff) -> Json
+pub async fn resolve_outcome_lesson_handoff(String, OutcomeLessonTaskHandoff) -> @json.Json
 
-pub fn resolve_task_guidance_query(Json) -> Json raise
+pub fn resolve_task_guidance_query(@json.Json) -> @json.Json raise
 
-pub async fn retrieve_outcome_lessons(String, OutcomeLessonQuery) -> Json
+pub async fn retrieve_outcome_lessons(String, OutcomeLessonQuery) -> @json.Json
 
-pub async fn select_task_guidance(String, Json) -> Json
+pub async fn select_task_guidance(String, @json.Json) -> @json.Json
 
 pub async fn submit_product_outcome(String, ProductOutcomeSubmission) -> ProductOutcomeSubmissionReceipt
 
@@ -89,6 +89,7 @@ pub fn validate_mooncode_draft_import_receipt(MoonCodeDraftImportReceipt) -> Boo
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperAuthorityGrant {
   contract_version : String
   grant : @bookkeeper.VersionedRecordReference
@@ -97,25 +98,28 @@ pub(all) struct BookkeeperAuthorityGrant {
   authority_ref : String
   evidence_refs : Array[String]
   active : Bool
-  granted_at : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  granted_at : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperAuthorityRegistry {
   contract_version : String
   grants : Array[BookkeeperAuthorityGrant]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperJournalEvent {
   contract_version : String
-  sequence : Int
+  sequence : Int32
   event : @bookkeeper.VersionedRecordReference
   event_kind : String
-  recorded_at : Int
+  recorded_at : Int32
   record : DurableBookkeeperRecord?
   review : GovernedReviewReceipt?
   envelope : BookkeeperTransportEnvelope?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperMutationResult {
   accepted : Bool
   idempotent : Bool
@@ -123,8 +127,9 @@ pub(all) struct BookkeeperMutationResult {
   review : GovernedReviewReceipt?
   issues : Array[String]
   ui_state_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum BookkeeperStage {
   DeliverableAcceptance
   OutcomeBinding
@@ -136,19 +141,21 @@ pub(all) enum BookkeeperStage {
   MoonCodeResult
   Evaluation
   Adoption
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn BookkeeperStage::id(Self) -> String
 pub fn BookkeeperStage::is_reviewable(Self) -> Bool
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperStoreSnapshot {
   contract_version : String
-  mut last_sequence : Int
+  mut last_sequence : Int32
   records : Array[DurableBookkeeperRecord]
   reviews : Array[GovernedReviewReceipt]
   envelopes : Array[BookkeeperTransportEnvelope]
   replay_issues : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperTransportEnvelope {
   contract_version : String
   envelope : @bookkeeper.VersionedRecordReference
@@ -160,12 +167,13 @@ pub(all) struct BookkeeperTransportEnvelope {
   links : Array[@bookkeeper.VersionedRecordReference]
   evidence_refs : Array[@bookkeeper.VersionedEvidenceReference]
   authority_ref : String
-  recorded_at : Int
-  payload : Json
+  recorded_at : Int32
+  payload : @json.Json
   external_activation_allowed : Bool
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DurableBookkeeperRecord {
   contract_version : String
   record : @bookkeeper.VersionedRecordReference
@@ -181,16 +189,18 @@ pub(all) struct DurableBookkeeperRecord {
   requires_human_review : Bool
   next_action : String
   source_product : String
-  recorded_at : Int
-  payload : Json
+  recorded_at : Int32
+  payload : @json.Json
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum EnvelopeDirection {
   Ingress
   Egress
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GovernedReviewMutation {
   contract_version : String
   mutation : @bookkeeper.VersionedRecordReference
@@ -202,9 +212,10 @@ pub(all) struct GovernedReviewMutation {
   reviewer : StoreReviewerAuthority
   evidence_refs : Array[@bookkeeper.VersionedEvidenceReference]
   summary : String
-  decided_at : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  decided_at : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GovernedReviewReceipt {
   contract_version : String
   mutation : @bookkeeper.VersionedRecordReference
@@ -217,26 +228,29 @@ pub(all) struct GovernedReviewReceipt {
   reviewer : StoreReviewerAuthority
   evidence_refs : Array[@bookkeeper.VersionedEvidenceReference]
   summary : String
-  decided_at : Int
+  decided_at : Int32
   issues : Array[String]
   review_complete : Bool
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GovernedWorkOrderBridgeRequest {
   contract_version : String
   proposal : @bookkeeper.VersionedRecordReference
   proposal_review : @bookkeeper.VersionedRecordReference
   authority_grant : @bookkeeper.VersionedRecordReference
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GovernedWorkOrderEgressRequest {
   contract_version : String
   work_order : @bookkeeper.VersionedRecordReference
   work_order_review : @bookkeeper.VersionedRecordReference
   authority_grant : @bookkeeper.VersionedRecordReference
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonCodeDraftDeliveryPlan {
   contract_version : String
   request : MoonCodeDraftDeliveryRequest
@@ -250,16 +264,18 @@ pub(all) struct MoonCodeDraftDeliveryPlan {
   claim_digest : String
   already_imported : Bool
   existing_receipt : MoonCodeDraftImportReceipt?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonCodeDraftDeliveryRequest {
   contract_version : String
   delivery_id : String
   delivery_version : String
   envelope : @bookkeeper.VersionedRecordReference
   expected_envelope_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonCodeDraftImportReceipt {
   contract_version : String
   receipt : @bookkeeper.VersionedRecordReference
@@ -277,23 +293,27 @@ pub(all) struct MoonCodeDraftImportReceipt {
   executed : Bool
   external_effect_authorized : Bool
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonCodeDraftImportRequest {
   contract_version : String
   envelope : @bookkeeper.VersionedRecordReference
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct OutcomeLessonBrowseQuery {
   contract_version : String
   text : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct OutcomeLessonCondition {
   key : String
   value : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct OutcomeLessonDraft {
   contract_version : String
   lesson_id : String
@@ -305,15 +325,17 @@ pub(all) struct OutcomeLessonDraft {
   assessment_review : @bookkeeper.VersionedRecordReference
   applicability : Array[OutcomeLessonCondition]
   invalidation : Array[OutcomeLessonCondition]
-  recorded_at : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  recorded_at : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct OutcomeLessonQuery {
   contract_version : String
   target_task : @bookkeeper.VersionedRecordReference
   conditions : Array[OutcomeLessonCondition]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct OutcomeLessonRevision {
   contract_version : String
   lesson : OutcomeLessonDraft
@@ -321,10 +343,11 @@ pub(all) struct OutcomeLessonRevision {
   expected_head : @bookkeeper.VersionedRecordReference?
   accepted_reviews : Array[@bookkeeper.VersionedRecordReference]
   reason : String
-} derive(Eq, @debug.Debug)
-pub impl ToJson for OutcomeLessonRevision
+}
 pub impl @json.FromJson for OutcomeLessonRevision
+pub impl @json.ToJson for OutcomeLessonRevision
 
+#derive(Eq, @debug.Debug)
 pub(all) struct OutcomeLessonSelection {
   contract_version : String
   selection_id : String
@@ -333,11 +356,12 @@ pub(all) struct OutcomeLessonSelection {
   expected_head : @bookkeeper.VersionedRecordReference?
   accepted_reviews : Array[@bookkeeper.VersionedRecordReference]
   reason : String
-  recorded_at : Int
-} derive(Eq, @debug.Debug)
-pub impl ToJson for OutcomeLessonSelection
+  recorded_at : Int32
+}
 pub impl @json.FromJson for OutcomeLessonSelection
+pub impl @json.ToJson for OutcomeLessonSelection
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct OutcomeLessonTaskHandoff {
   contract_version : String
   source_product : String
@@ -348,8 +372,9 @@ pub(all) struct OutcomeLessonTaskHandoff {
   customer_acceptance : String
   cash : String
   authorizing : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProductOutcomeClosureReceipt {
   contract_version : String
   request : @bookkeeper.VersionedRecordReference
@@ -366,8 +391,9 @@ pub(all) struct ProductOutcomeClosureReceipt {
   activation_authorized : Bool
   workspace_records_applied : Bool
   external_side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ProductOutcomeClosureRequest {
   contract_version : String
   request : @bookkeeper.VersionedRecordReference
@@ -375,8 +401,8 @@ pub(all) struct ProductOutcomeClosureRequest {
   deliverable : @bookkeeper.VersionedRecordReference
   result : @bookkeeper.VersionedRecordReference
   deliverable_review : @bookkeeper.VersionedRecordReference
-  observed_at : Int
-  recorded_at : Int
+  observed_at : Int32
+  recorded_at : Int32
   outcome_summary : String
   owner_route : String
   evidence_refs : Array[@bookkeeper.VersionedEvidenceReference]
@@ -387,17 +413,19 @@ pub(all) struct ProductOutcomeClosureRequest {
   capability_version : String?
   capability_change_digest : String?
   capability_summary : String?
-} derive(Eq, @debug.Debug)
-pub impl ToJson for ProductOutcomeClosureRequest
+}
 pub impl @json.FromJson for ProductOutcomeClosureRequest
+pub impl @json.ToJson for ProductOutcomeClosureRequest
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProductOutcomeGapStatement {
   present : Bool
-  severity : Int
+  severity : Int32
   summary : String
   evidence_refs : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ProductOutcomeSubmission {
   contract_version : String
   submission : @bookkeeper.VersionedRecordReference
@@ -408,8 +436,8 @@ pub(all) struct ProductOutcomeSubmission {
   owner_route : String
   evidence_refs : Array[@bookkeeper.VersionedEvidenceReference]
   decision_evidence_id : String
-  observed_at : Int
-  recorded_at : Int
+  observed_at : Int32
+  recorded_at : Int32
   information_gap : ProductOutcomeGapStatement
   recognition_gap : ProductOutcomeGapStatement
   decisiveness_gap : ProductOutcomeGapStatement
@@ -417,10 +445,11 @@ pub(all) struct ProductOutcomeSubmission {
   capability_version : String?
   capability_change_digest : String?
   capability_summary : String?
-} derive(Eq, @debug.Debug)
-pub impl ToJson for ProductOutcomeSubmission
+}
 pub impl @json.FromJson for ProductOutcomeSubmission
+pub impl @json.ToJson for ProductOutcomeSubmission
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProductOutcomeSubmissionReceipt {
   contract_version : String
   submission : @bookkeeper.VersionedRecordReference
@@ -433,15 +462,16 @@ pub(all) struct ProductOutcomeSubmissionReceipt {
   pending_human_gate : String
   activation_authorized : Bool
   external_side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoreReviewerAuthority {
   grant : @bookkeeper.VersionedRecordReference
   reviewer_id : String
   authority_ref : String
   authorized : Bool
   evidence_refs : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

@@ -47,8 +47,8 @@ async test "MoonBook projects a generic pack lifecycle" {
   let source = @fs.tmpdir(prefix="moonbook-pack-source")
   let workspace = @fs.tmpdir(prefix="moonbook-pack-workspace")
   write_fixture(source)
-  assert_true(inspect(source).issues.is_empty())
-  let projection = install(source, workspace)
+  assert_true(@packhost.inspect(source).issues.is_empty())
+  let projection = @packhost.install(source, workspace)
   assert_eq(projection.pack_id, "fixture")
   assert_eq(
     projection.app_runtime_identity,
@@ -61,11 +61,11 @@ async test "MoonBook projects a generic pack lifecycle" {
     fail("fixture manifest should be active")
   }
   assert_eq(active.app_runtime_identity, projection.app_runtime_identity)
-  assert_eq(list_active(workspace).length(), 1)
-  assert_true(verify(workspace, "fixture", "1.0.0").ok)
-  let removed = deactivate(workspace, "fixture")
+  assert_eq(@packhost.list_active(workspace).length(), 1)
+  assert_true(@packhost.verify(workspace, "fixture", "1.0.0").ok)
+  let removed = @packhost.deactivate(workspace, "fixture")
   assert_eq(removed.pack_id, "fixture")
-  assert_eq(list_active(workspace).length(), 0)
+  assert_eq(@packhost.list_active(workspace).length(), 0)
   @fs.rmdir(source, recursive=true)
   @fs.rmdir(workspace, recursive=true)
 }

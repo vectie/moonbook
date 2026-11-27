@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PersistentGapNode {
   stable_key : String
   gap_id : String
@@ -12,17 +13,19 @@ pub(all) struct PersistentGapNode {
   first_reflection_id : String
   mut last_reflection_id : String
   mut resolution_ref : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PersistentGapGraph {
   contract_id : String
   book_id : String
   nodes : Array[PersistentGapNode]
   mut updated_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PersistentBelief {
   belief_id : String
   mut statement : String
@@ -34,17 +37,19 @@ pub(all) struct PersistentBelief {
   mut status : String
   mut last_update_id : String
   mut updated_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PersistentBeliefIndex {
   contract_id : String
   book_id : String
   beliefs : Array[PersistentBelief]
   mut updated_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProcedureLearningRecord {
   stable_key : String
   procedure : BookkeeperProcedure
@@ -52,17 +57,19 @@ pub(all) struct ProcedureLearningRecord {
   review_refs : Array[String]
   mut status : String
   mut updated_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProcedureLearningIndex {
   contract_id : String
   book_id : String
   procedures : Array[ProcedureLearningRecord]
   mut updated_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct MetacognitionSnapshot {
   contract_id : String
   gap_graph_path : String
@@ -73,7 +80,7 @@ pub(all) struct MetacognitionSnapshot {
   open_execution_gaps : Int32
   accepted_procedures : Int32
   recorded_at : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn metacognition_paths(root : String) -> (String, String, String) {
@@ -177,7 +184,7 @@ pub fn retrieve_applicable_procedures(
       rejections.push({
         "stable_key": record.stable_key,
         "reason": "invalidation signal matched",
-        "matched_terms": invalidated.to_json(),
+        "matched_terms": ToJson::to_json(invalidated),
       })
       continue
     }
@@ -187,24 +194,24 @@ pub fn retrieve_applicable_procedures(
       rejections.push({
         "stable_key": record.stable_key,
         "reason": "applicability evidence is insufficient",
-        "matched_terms": overlap.to_json(),
+        "matched_terms": ToJson::to_json(overlap),
       })
       continue
     }
     matches.push({
       "stable_key": record.stable_key,
-      "procedure": record.procedure.to_json(),
-      "matched_terms": overlap.to_json(),
-      "source_reflections": record.successful_reflections.to_json(),
+      "procedure": ToJson::to_json(record.procedure),
+      "matched_terms": ToJson::to_json(overlap),
+      "source_reflections": ToJson::to_json(record.successful_reflections),
       "status": "applicable-candidate",
     })
   }
   {
     "contract_id": "moonbook.procedure-retrieval.v1",
-    "target_conditions": target_conditions.to_json(),
-    "invalidation_signals": invalidation_signals.to_json(),
-    "matches": matches.to_json(),
-    "rejections": rejections.to_json(),
+    "target_conditions": ToJson::to_json(target_conditions),
+    "invalidation_signals": ToJson::to_json(invalidation_signals),
+    "matches": ToJson::to_json(matches),
+    "rejections": ToJson::to_json(rejections),
   }
 }
 
@@ -499,17 +506,17 @@ pub async fn persist_metacognition(
   integrate_procedures(procedures, reflection)
   @fsx.write_to_file(
     gap_path,
-    gap_graph.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(gap_graph).stringify(indent=2) + "\n",
     create=0o644,
   )
   @fsx.write_to_file(
     belief_path,
-    beliefs.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(beliefs).stringify(indent=2) + "\n",
     create=0o644,
   )
   @fsx.write_to_file(
     procedure_path,
-    procedures.to_json().stringify(indent=2) + "\n",
+    ToJson::to_json(procedures).stringify(indent=2) + "\n",
     create=0o644,
   )
   {
@@ -559,8 +566,8 @@ pub async fn metacognition_status_json(root : String) -> Json {
     "contract_id": "moonbook.metacognition-status.v1",
     "initialized": true,
     "book_id": gap_graph.book_id,
-    "gap_graph": gap_graph.to_json(),
-    "beliefs": beliefs.to_json(),
-    "procedures": procedures.to_json(),
+    "gap_graph": ToJson::to_json(gap_graph),
+    "beliefs": ToJson::to_json(beliefs),
+    "procedures": ToJson::to_json(procedures),
   }
 }

@@ -61,12 +61,12 @@ fn draft_delivery_receipt_path(
 fn draft_delivery_receipt_core(receipt : MoonCodeDraftImportReceipt) -> Json {
   {
     "contract_version": receipt.contract_version,
-    "request": receipt.request.to_json(),
+    "request": ToJson::to_json(receipt.request),
     "request_digest": receipt.request_digest,
     "adapter_id": receipt.adapter_id,
     "adapter_version": receipt.adapter_version,
-    "envelope": receipt.envelope.to_json(),
-    "work_order": receipt.work_order.to_json(),
+    "envelope": ToJson::to_json(receipt.envelope),
+    "work_order": ToJson::to_json(receipt.work_order),
     "packet_digest": receipt.packet_digest,
     "moonclaw_proposal_id": receipt.moonclaw_proposal_id,
     "moonclaw_status": receipt.moonclaw_status,
@@ -89,12 +89,12 @@ fn draft_delivery_claim_core(
 ) -> Json {
   {
     "contract_version": mooncode_draft_delivery_contract_version(),
-    "request": request.to_json(),
+    "request": ToJson::to_json(request),
     "request_digest": request_digest,
     "adapter_id": mooncode_draft_delivery_adapter_id(),
     "adapter_version": mooncode_draft_delivery_adapter_version(),
-    "envelope": envelope.to_json(),
-    "work_order": work_order.to_json(),
+    "envelope": ToJson::to_json(envelope),
+    "work_order": ToJson::to_json(work_order),
     "packet_path": packet_path,
     "packet_digest": packet_digest,
     "confirmed": false,
@@ -113,7 +113,8 @@ pub fn validate_mooncode_draft_import_receipt(
   receipt.request.contract_version == mooncode_draft_delivery_contract_version() &&
   receipt.adapter_id == mooncode_draft_delivery_adapter_id() &&
   receipt.adapter_version == mooncode_draft_delivery_adapter_version() &&
-  receipt.request_digest == bookkeeper_payload_digest(receipt.request.to_json()) &&
+  receipt.request_digest ==
+  bookkeeper_payload_digest(ToJson::to_json(receipt.request)) &&
   receipt.envelope == receipt.request.envelope &&
   receipt.request.expected_envelope_digest == receipt.envelope.record_digest &&
   reference_complete(receipt.envelope) &&
@@ -219,7 +220,7 @@ pub async fn prepare_mooncode_draft_delivery(
     Ok(value) => value
     Err(error) => return Err(error)
   }
-  let request_digest = bookkeeper_payload_digest(request.to_json())
+  let request_digest = bookkeeper_payload_digest(ToJson::to_json(request))
   let packet_path = match
     materialize_mooncode_draft_packet(root, {
       contract_version: bookkeeper_work_order_bridge_contract_version(),
@@ -305,7 +306,8 @@ pub async fn complete_mooncode_draft_delivery(
     return Err("invalid draft-delivery completion plan")
   }
   if plan.request.contract_version != mooncode_draft_delivery_contract_version() ||
-    plan.request_digest != bookkeeper_payload_digest(plan.request.to_json()) ||
+    plan.request_digest !=
+    bookkeeper_payload_digest(ToJson::to_json(plan.request)) ||
     plan.adapter_id != mooncode_draft_delivery_adapter_id() ||
     plan.adapter_version != mooncode_draft_delivery_adapter_version() ||
     plan.envelope != plan.request.envelope ||
@@ -398,6 +400,6 @@ pub async fn complete_mooncode_draft_delivery(
     }
     return Err("delivery identity already has a different receipt")
   }
-  write_atomic_json(receipt_path, receipt.to_json())
+  write_atomic_json(receipt_path, ToJson::to_json(receipt))
   Ok(receipt)
 }

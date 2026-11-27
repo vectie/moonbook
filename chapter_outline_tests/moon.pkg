@@ -4,6 +4,6 @@ import {
   "moonbitlang/core/env",
   "vectie/moonbook/core",
   "vectie/moonbook/html",
-}
+} for "test"
 
 supported_targets = "native"

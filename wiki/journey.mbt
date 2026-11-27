@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 struct JourneyEntry {
   task_id : String
   stage : String
@@ -6,7 +7,7 @@ struct JourneyEntry {
   status : String
   evidence_id : String
   highlights : Array[String]
-} derive(Debug, Eq)
+}
 
 ///|
 fn journey_relative_page() -> String {
@@ -80,7 +81,7 @@ fn journey_entry_block(
   bootstrap_cluster_complete : Bool,
   bootstrap_recent_pages : Array[String],
 ) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let entry_id = journey_entry_id(result)
   builder.write_string("### \{entry_id}\n\n")
   builder.write_string("- Stage: `\{journey_stage_label(result)}`\n")
@@ -307,7 +308,7 @@ async fn recent_journey_entries(
   }
   let lines = lines_array(@fsx.read_file(absolute))
   let blocks : Array[String] = []
-  let builder = StringBuilder::new()
+  let builder = StringBuilder()
   let mut in_block = false
   for line in lines {
     if line.has_prefix("### ") {

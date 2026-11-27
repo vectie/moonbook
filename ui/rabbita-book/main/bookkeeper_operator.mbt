@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 struct BookkeeperJourneyStep {
   position : Int
   title : String
   detail : String
   action : String
   blocked : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 fn bookkeeper_journey_step_for(

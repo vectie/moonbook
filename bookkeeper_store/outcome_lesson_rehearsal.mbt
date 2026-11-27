@@ -1,6 +1,8 @@
 ///|
 /// An operator-supplied example, not a model run. The full lesson and both
 /// outputs are digest-bound by the existing immutable lesson artifact.
+#warnings("-unused_value")
+#derive(Debug, Eq, ToJson, FromJson)
 priv struct OutcomeLessonRehearsal {
   contract_version : String
   lesson : OutcomeLessonDraft
@@ -8,7 +10,7 @@ priv struct OutcomeLessonRehearsal {
   baseline_output : String
   corrected_output : String
   required_text : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Deterministic, case-sensitive literal checks. Passing these checks says
@@ -64,11 +66,13 @@ fn evaluate_outcome_lesson_rehearsal(
   {
     "contract_version": "moonbook.outcome-lesson-rehearsal-result.v1",
     "evaluation_kind": "operator_supplied_literal_rehearsal",
-    "checks": checks.to_json(),
-    "baseline_passed": before_passed.to_json(),
-    "corrected_passed": after_passed.to_json(),
-    "total": checks.length().to_json(),
-    "improved": (after_passed == checks.length() && before_passed < after_passed).to_json(),
+    "checks": ToJson::to_json(checks),
+    "baseline_passed": ToJson::to_json(before_passed),
+    "corrected_passed": ToJson::to_json(after_passed),
+    "total": ToJson::to_json(checks.length()),
+    "improved": ToJson::to_json(
+      after_passed == checks.length() && before_passed < after_passed,
+    ),
     "model_executed": false,
     "activation_authorized": false,
   }
@@ -106,8 +110,8 @@ fn outcome_lesson_rehearsal_record(
   let payload : Json = {
     "contract_version": @bookkeeper.bookkeeper_contract_version(),
     "candidate_schema": "outcome_lesson.rehearsed.v1",
-    "outcome_lesson": rehearsal.lesson.to_json(),
-    "rehearsal": rehearsal.to_json(),
+    "outcome_lesson": ToJson::to_json(rehearsal.lesson),
+    "rehearsal": ToJson::to_json(rehearsal),
     "rehearsal_result": result,
   }
   {

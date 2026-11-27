@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, FromJson, ToJson, Eq)
 struct BookSearchExcerpt {
   citation : String
   title : String
   excerpt : String
   score : Int
   metadata_status : String
-} derive(Debug, FromJson, ToJson, Eq)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson, Eq)
 struct BookSearchResult {
   schema : String
   ok : Bool
@@ -17,9 +19,10 @@ struct BookSearchResult {
   mode : String
   saved : Bool
   paging : BookSearchPaging?
-} derive(Debug, FromJson, ToJson, Eq)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson, Eq)
 struct BookSearchPaging {
   page : Int
   page_size : Int
@@ -28,9 +31,10 @@ struct BookSearchPaging {
   has_next : Bool
   truncated : Bool
   fresh_scan : Bool
-} derive(Debug, FromJson, ToJson, Eq)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson, Eq)
 struct BookSearchPage {
   schema : String
   ok : Bool
@@ -39,15 +43,17 @@ struct BookSearchPage {
   content : String
   retained_source : BookRetainedDescriptor?
   page : Int?
-} derive(Debug, FromJson, ToJson, Eq)
+}
 
 ///|
+#derive(Debug, FromJson, ToJson, Eq)
 struct BookRetainedDescriptor {
   reference : String
   page_digest : String
-} derive(Debug, FromJson, ToJson, Eq)
+}
 
 ///|
+#derive(Debug, FromJson, Eq)
 struct BookRetainedSource {
   reference : String
   page_digest : String
@@ -55,9 +61,10 @@ struct BookRetainedSource {
   size : Int
   bytes_base64 : String
   text : String?
-} derive(Debug, FromJson, Eq)
+}
 
 ///|
+#derive(Debug, FromJson, Eq)
 struct BookRetainedResponse {
   schema : String
   ok : Bool
@@ -65,9 +72,10 @@ struct BookRetainedResponse {
   citation : String
   source : BookRetainedSource
   page : Int?
-} derive(Debug, FromJson, Eq)
+}
 
 ///|
+#derive(Debug)
 struct BookSearchState {
   collection : BookCollectionState
   draft : String
@@ -86,9 +94,10 @@ struct BookSearchState {
   source : BookRetainedSource?
   source_error : String?
   notice : String?
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 enum BookSearchMsg {
   RefreshCollected(Int, Int, BookCollectionItem)
   CollectPage
@@ -106,7 +115,7 @@ enum BookSearchMsg {
   Copy
   Download
   Exported(String, String, Result[String, String])
-} derive(Debug)
+}
 
 ///|
 enum BookSearchEffect {

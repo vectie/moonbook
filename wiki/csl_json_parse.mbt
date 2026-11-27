@@ -30,7 +30,7 @@ fn parse_csl_json(content : String) -> Array[CslJsonRecord] raise {
     }
     let id = match fields.get("id") {
       Some(String(id)) if !id.trim().is_empty() => id
-      Some(Number(number)) => Json::number(number).stringify()
+      Some(Number(number, ..)) => Json::number(number).stringify()
       _ => fail("CSL-JSON record \{ordinal}: provide a string or numeric id")
     }
     guard fields.get("type") is Some(String(kind)) && !kind.trim().is_empty() else {

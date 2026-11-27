@@ -50,7 +50,7 @@ pub async fn wiki_readiness_json(
       "replayability": "accepted: lint and required artifact checks are deterministic for a workspace revision",
     },
     "lint_findings": Json::array(
-      lint.findings.map(finding => finding.to_json()),
+      lint.findings.map(finding => ToJson::to_json(finding)),
     ),
     "checked_at": @async.now().to_int().to_string(),
   }

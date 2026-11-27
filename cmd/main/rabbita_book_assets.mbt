@@ -114,7 +114,7 @@ async fn ensure_rabbita_book_workspace_state(
       "research_long_report": "",
       "research_report": [],
       "synthesis_preview": "",
-      "bookkeeper": bookkeeper.to_json(),
+      "bookkeeper": ToJson::to_json(bookkeeper),
     }
     @fsx.write_to_file(state_source, state.stringify(indent=2), create=0o644)
   }

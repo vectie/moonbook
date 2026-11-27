@@ -12,7 +12,7 @@ async fn run_wiki_compare_pages(args : Array[String]) -> Unit {
 ///|
 async fn compare_pages_output(args : Array[String]) -> String {
   let json = args.last() == Some("--json")
-  let positional = if json { args[:args.length() - 1].to_array() } else { args }
+  let positional = if json { args[:args.length() - 1].to_owned() } else { args }
   let (root, before, after) = match positional {
     [before, after] => (".", before, after)
     [root, before, after] => (root, before, after)
@@ -23,7 +23,7 @@ async fn compare_pages_output(args : Array[String]) -> String {
   }
   let comparison = @wiki.compare_wiki_pages(root, before, after)
   if json {
-    comparison.to_json().stringify(indent=2)
+    ToJson::to_json(comparison).stringify(indent=2)
   } else {
     comparison.to_text()
   }

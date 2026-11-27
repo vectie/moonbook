@@ -242,6 +242,7 @@ async fn run_bookkeeper_mooncode_import_draft(args : Array[String]) -> Unit {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct BookkeeperMoonClawRequest {
   contract_version : String
   request_id : String
@@ -249,9 +250,10 @@ struct BookkeeperMoonClawRequest {
   subject : @bookkeeper.VersionedRecordReference
   objective : String
   recorded_at : Int32
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct BookkeeperMoonClawPacket {
   packet_id : String
   title : String
@@ -266,7 +268,7 @@ struct BookkeeperMoonClawPacket {
   notes : Array[String]
   tags : Array[String]
   metadata : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 struct ParsedBookkeeperMoonClawArgs {
@@ -352,8 +354,8 @@ fn bookkeeper_outcome_learning_key(
   let policy = bookkeeper_three_gap_learning_policy_ref()
   let binding : Json = {
     "contract_version": "moonbook.bookkeeper.learning-key.v1",
-    "policy": policy.to_json(),
-    "outcome_subject": subject.to_json(),
+    "policy": ToJson::to_json(policy),
+    "outcome_subject": ToJson::to_json(subject),
   }
   let digest = @bookkeeper_store.bookkeeper_payload_digest(binding)
   {
@@ -481,10 +483,12 @@ fn bookkeeper_moonclaw_result_contract(
     "candidate_stage": candidate_stage,
     "candidate_cardinality": 1,
     "composite_candidates_allowed": false,
-    "learning_key": learning_key.to_json(),
+    "learning_key": ToJson::to_json(learning_key),
     "learning_key_source": "moonbook",
-    "learning_key_policy": bookkeeper_three_gap_learning_policy_ref().to_json(),
-    "promotion_policy": promotion_policy.to_json(),
+    "learning_key_policy": ToJson::to_json(
+      bookkeeper_three_gap_learning_policy_ref(),
+    ),
+    "promotion_policy": ToJson::to_json(promotion_policy),
     "aggregation_digest_source": "moonbook",
     "canonical_evidence_source": canonical_evidence_source,
   }
@@ -503,11 +507,11 @@ fn bookkeeper_moonclaw_packet_binding_digest(
     "packet_id": packet_id,
     "profile": "bookkeeper_three_gap_controller",
     "output_contract": bookkeeper_moonclaw_result_contract_version(),
-    "request": request.to_json(),
-    "subject_record": subject.to_json(),
+    "request": ToJson::to_json(request),
+    "subject_record": ToJson::to_json(subject),
     "source_snapshot_digest": source_snapshot_digest,
     "result_contract": result_contract,
-    "canonical_evidence_refs": canonical_evidence_refs.to_json(),
+    "canonical_evidence_refs": ToJson::to_json(canonical_evidence_refs),
   })
 }
 
@@ -600,7 +604,7 @@ fn bookkeeper_moonclaw_packet(
   let snapshot_path = ".moonbook/bookkeeper/snapshot.json"
   let ui_state_path = ".moonbook/bookkeeper/ui-state.json"
   let snapshot_digest = @bookkeeper_store.bookkeeper_payload_digest(
-    snapshot.to_json(),
+    ToJson::to_json(snapshot),
   )
   let packet_id = "bookkeeper-\{request.request_id}-\{request.request_version}"
   let learning_key = bookkeeper_moonclaw_learning_key(subject)
@@ -638,13 +642,13 @@ fn bookkeeper_moonclaw_packet(
     tags: ["bookkeeper", "three-gap", "capability-learning"],
     metadata: {
       "request_contract": request.contract_version,
-      "request": request.to_json(),
+      "request": ToJson::to_json(request),
       "subject_stage": subject.stage.id(),
-      "subject_record": subject.to_json(),
+      "subject_record": ToJson::to_json(subject),
       "result_contract": result_contract,
-      "canonical_evidence_refs": canonical_evidence_refs.to_json(),
+      "canonical_evidence_refs": ToJson::to_json(canonical_evidence_refs),
       "source_snapshot_digest": snapshot_digest,
-      "source_snapshot": snapshot.to_json(),
+      "source_snapshot": ToJson::to_json(snapshot),
       "source_packet_digest": packet_digest,
       "model": "gpt-5.6-sol",
       "agent_runtime": "moonclaw",
@@ -664,7 +668,7 @@ async fn persist_bookkeeper_moonclaw_packet(
   let path = bookkeeper_moonclaw_packet_path(root, request)
   let directory = moonbook_cmd_path(path).dirname().to_string()
   @fsx.make_directory(directory, recursive=true, exists_ok=true)
-  let text = packet.to_json().stringify(indent=2)
+  let text = ToJson::to_json(packet).stringify(indent=2)
   if @fsx.exists(path) {
     if @fsx.read_file(path) == text {
       return path

@@ -2,6 +2,7 @@
 // Skill manager public data contracts and sync manifest type.
 
 ///|
+#derive(Debug, ToJson)
 pub struct SkillRecord {
   id : String
   name : String
@@ -15,9 +16,10 @@ pub struct SkillRecord {
   overrides : Array[String]
   shadowed_by : Array[String]
   line_count : Int32
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct SkillDoctorReport {
   root : String
   total_count : Int32
@@ -27,18 +29,20 @@ pub struct SkillDoctorReport {
   duplicate_names : Array[String]
   missing_reference_paths : Array[String]
   warnings : Array[String]
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct SkillInstallResult {
   root : String
   name : String
   destination_path : String
   source_path : String?
   action : String
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct SkillCompareResult {
   root : String
   name : String
@@ -55,9 +59,10 @@ pub struct SkillCompareResult {
   first_change_line : Int32?
   selected_excerpt : Array[String]
   baseline_excerpt : Array[String]
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 pub struct SkillSyncResult {
   root : String
   name : String
@@ -66,9 +71,10 @@ pub struct SkillSyncResult {
   selected_path : String
   baseline_path : String
   summary : String
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct SkillSyncManifest {
   name : String
   selected_path : String
@@ -82,6 +88,6 @@ struct SkillSyncManifest {
   baseline_only_line_count : Int32
   first_change_line : Int32?
   generated_at : Int32
-} derive(ToJson)
+}
 
 ///|

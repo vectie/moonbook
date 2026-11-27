@@ -109,7 +109,7 @@ async test "actual Desk acceptance exports full portable content and original pr
     fail("Protected source baselines missing")
   }
   for path, content in preserved {
-    assert_eq(@fsx.read_file(@pathx.join(root, path)).to_json(), content)
+    assert_eq(ToJson::to_json(@fsx.read_file(@pathx.join(root, path))), content)
   }
   let bundle_path = @agent.pack_agent(
     root,
@@ -138,7 +138,7 @@ async test "actual Desk acceptance exports full portable content and original pr
     assert_true(
       imported.contains(
         "lesson_kind: " +
-        desk_learning_text(record, "kind").to_json().stringify(),
+        ToJson::to_json(desk_learning_text(record, "kind")).stringify(),
       ),
     )
     assert_true(imported.contains(desk_learning_text(record, "detail")))
@@ -189,7 +189,7 @@ async test "actual Desk acceptance exports full portable content and original pr
     )
   }
   for path, content in preserved {
-    assert_eq(@fsx.read_file(@pathx.join(root, path)).to_json(), content)
+    assert_eq(ToJson::to_json(@fsx.read_file(@pathx.join(root, path))), content)
   }
   let installation : @agent.AgentInstallationState = @json.from_json(
     @json.parse(

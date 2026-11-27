@@ -42,7 +42,7 @@ fn saved_lesson_entry(
   reference : @bookkeeper.VersionedRecordReference,
 ) -> Json raise {
   let matches = entries.filter(entry => {
-    lesson_handoff_field(entry, "lesson") == reference.to_json()
+    lesson_handoff_field(entry, "lesson") == ToJson::to_json(reference)
   })
   assert_eq(matches.length(), 1)
   matches[0]
@@ -70,14 +70,20 @@ async test "saved lesson readback distinguishes saved candidate retained rejecte
     let (status, response) = outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/task-handoff",
-      handoff.to_json(),
+      ToJson::to_json(handoff),
     )
     assert_eq(status, 200)
     let result = lesson_handoff_field(response, "result")
     let entry = saved_lesson_entry(saved_lesson_entries(result), record.record)
     assert_eq(lesson_handoff_text(entry, "state"), state)
-    assert_eq(lesson_handoff_field(entry, "task"), handoff.task.to_json())
-    assert_eq(lesson_handoff_field(entry, "report"), handoff.report.to_json())
+    assert_eq(
+      lesson_handoff_field(entry, "task"),
+      ToJson::to_json(handoff.task),
+    )
+    assert_eq(
+      lesson_handoff_field(entry, "report"),
+      ToJson::to_json(handoff.report),
+    )
     assert_eq(
       lesson_handoff_text(entry, "currentness"),
       if state == "retained" {
@@ -91,7 +97,7 @@ async test "saved lesson readback distinguishes saved candidate retained rejecte
     } else {
       assert_eq(
         lesson_handoff_field(lesson_handoff_field(entry, "review"), "receipt"),
-        review.receipt.to_json(),
+        ToJson::to_json(review.receipt),
       )
     }
     for
@@ -153,7 +159,7 @@ async test "saved lesson receipt follows reviewed revision and rollback and pres
       saved_lesson_entry(entries, revised.record),
       "selection_review",
     ),
-    accepted.receipt.to_json(),
+    ToJson::to_json(accepted.receipt),
   )
   let selection = version_selection(root, draft, original, "return-rollback")
   let proposal = version_record(
@@ -228,7 +234,7 @@ async test "saved lesson return rejects ambiguous reviews and cannot match anoth
   let (status, response) = outcome_lesson_request(
     root,
     "/api/bookkeeper/lessons/task-handoff",
-    handoff.to_json(),
+    ToJson::to_json(handoff),
   )
   assert_eq(status, 422)
   assert_true(lesson_handoff_field(response, "result") is Null)
@@ -245,7 +251,7 @@ async test "actual Proj fixture produces saved lesson return receipt through nat
     let (pending_status, pending) = outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/task-handoff",
-      handoff.to_json(),
+      ToJson::to_json(handoff),
     )
     assert_eq(pending_status, 200)
     let accepted = closure_test_accept(root, record, "actual-return")
@@ -253,13 +259,13 @@ async test "actual Proj fixture produces saved lesson return receipt through nat
     let (status, response) = outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/task-handoff",
-      handoff.to_json(),
+      ToJson::to_json(handoff),
     )
     assert_eq(status, 200)
     let entry = saved_lesson_entries(lesson_handoff_field(response, "result"))[0]
     assert_eq(
       lesson_handoff_field(lesson_handoff_field(entry, "review"), "receipt"),
-      accepted.receipt.to_json(),
+      ToJson::to_json(accepted.receipt),
     )
     assert_eq(replay_bookkeeper_store(root), before)
     @fs.write_file(
@@ -294,7 +300,7 @@ async test "saved lesson return is identical after a fresh process replays the j
     let (status, response) = outcome_lesson_request(
       root,
       "/api/bookkeeper/lessons/task-handoff",
-      handoff.to_json(),
+      ToJson::to_json(handoff),
     )
     assert_eq(status, 200)
     assert_eq(response, expected)

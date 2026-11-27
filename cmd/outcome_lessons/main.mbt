@@ -37,7 +37,7 @@ async fn main {
         @json.parse(@fsx.read_file(path)),
       )
       let result = @bookkeeper_store.prepare_outcome_lesson(root, draft)
-      println(result.to_json().stringify(indent=2))
+      println(ToJson::to_json(result).stringify(indent=2))
       if !result.accepted {
         fail("outcome lesson was not persisted")
       }

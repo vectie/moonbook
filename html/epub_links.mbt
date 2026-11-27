@@ -36,7 +36,7 @@ fn epub_image_link(
       return image.destination
     }
   }
-  let (extension, media_type) = match @pathx.ext(path).to_string().to_lower() {
+  let (extension, media_type) = match @pathx.ext(path).to_owned().to_lower() {
     ".png" => ("png", "image/png")
     ".jpg" | ".jpeg" => ("jpg", "image/jpeg")
     ".gif" => ("gif", "image/gif")
@@ -64,9 +64,9 @@ fn epub_chapter_link(
     fail("EPUB local chapter links cannot contain a query: \{value}")
   }
   let hash = value.find("#").unwrap_or(value.length())
-  let path = value[:hash].to_string()
+  let path = value[:hash].to_owned()
   let fragment = if hash < value.length() {
-    value[hash + 1:].to_string()
+    value[hash + 1:].to_owned()
   } else {
     ""
   }

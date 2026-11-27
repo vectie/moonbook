@@ -53,7 +53,7 @@ pub async fn book_search_http_response(
     )
   }
   let page : Int32? = match payload {
-    { "page": Number(value), .. } => {
+    { "page": Number(value, ..), .. } => {
       if value < 0.0 || value >= 10.0 {
         return book_search_error(400, "Page must be an integer between 0 and 9")
       }
@@ -103,7 +103,7 @@ pub async fn book_search_http_response(
             "ok": true,
             "question": question,
             "page": match page {
-              Some(page) => page.to_json()
+              Some(page) => ToJson::to_json(page)
               None => Json::null()
             },
             "citation": citation,
@@ -114,7 +114,7 @@ pub async fn book_search_http_response(
               "size": retained.size,
               "bytes_base64": retained.bytes_base64,
               "text": match retained.text {
-                Some(text) => text.to_json()
+                Some(text) => ToJson::to_json(text)
                 None => Json::null()
               },
             },
@@ -132,13 +132,13 @@ pub async fn book_search_http_response(
           "ok": true,
           "question": question,
           "page": match page {
-            Some(page) => page.to_json()
+            Some(page) => ToJson::to_json(page)
             None => Json::null()
           },
           "citation": citation,
           "content": content,
           "retained_source": match retained_source {
-            Some(source) => source.to_json()
+            Some(source) => ToJson::to_json(source)
             None => Json::null()
           },
         },
@@ -156,7 +156,7 @@ pub async fn book_search_http_response(
           None => @wiki.query_context_brief(result)
         },
         "paging": match window {
-          Some(window) => window.paging.to_json()
+          Some(window) => ToJson::to_json(window.paging)
           None => Json::null()
         },
         "mode": "lexical-excerpts",

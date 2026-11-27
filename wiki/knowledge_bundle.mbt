@@ -130,17 +130,19 @@ pub async fn write_knowledge_bundle(
     .to_string()
   @fsx.write_to_file(
     manifest_path,
-    bundle.to_json().stringify(indent=2),
+    ToJson::to_json(bundle).stringify(indent=2),
     create=0o644,
   )
   @fsx.write_to_file(
     graph_path,
-    bundle.graph.to_json().stringify(indent=2),
+    ToJson::to_json(bundle.graph).stringify(indent=2),
     create=0o644,
   )
   @fsx.write_to_file(
     pages_path,
-    Json::array(bundle.pages.map(page => page.to_json())).stringify(indent=2),
+    Json::array(bundle.pages.map(page => ToJson::to_json(page))).stringify(
+      indent=2,
+    ),
     create=0o644,
   )
   manifest_path
@@ -169,8 +171,8 @@ async fn render_generated_knowledge_bundle(
   let graph_path = moonbook_wiki_path(generated_dir)
     .join(moonbook_wiki_path("graph.json"))
     .to_string()
-  publish(bundle_path, bundle.to_json().stringify(indent=2))
-  publish(graph_path, bundle.graph.to_json().stringify(indent=2))
+  publish(bundle_path, ToJson::to_json(bundle).stringify(indent=2))
+  publish(graph_path, ToJson::to_json(bundle.graph).stringify(indent=2))
   bundle_path
 }
 
