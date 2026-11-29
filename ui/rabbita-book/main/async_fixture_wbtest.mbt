@@ -23,7 +23,7 @@ extern "js" fn book_async_fixture_ticket() -> BookAsyncFixtureTicket =
 ///|
 extern "js" fn BookAsyncFixtureTicket::ready(
   self : BookAsyncFixtureTicket,
-) -> @js.Promise = "ticket => ticket.ready"
+) -> @js.Promise[@js.Value] = "ticket => ticket.ready"
 
 ///|
 extern "js" fn BookAsyncFixtureTicket::release(
@@ -34,11 +34,9 @@ extern "js" fn BookAsyncFixtureTicket::release(
 // These fixtures own process-global browser doubles. Defer them until the
 // synchronous driver finishes, then run each unchanged async body in FIFO order.
 // The framework's original async assertion/error handler remains in charge.
-fn book_test_async(op : async () -> Unit) -> Unit {
+async fn book_test_async(op : async () -> Unit) -> Unit {
   let ticket = book_async_fixture_ticket()
-  @js.async_test(async fn() {
-    ignore(ticket.ready().wait())
-    defer ticket.release()
-    op()
-  })
+  ignore(ticket.ready().wait())
+  defer ticket.release()
+  op()
 }

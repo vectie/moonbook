@@ -100,7 +100,7 @@ fn lesson_teaching_markdown(draft : LessonTeachingBrief) -> String {
 extern "js" fn lesson_teaching_download(
   text : String,
   markdown : Bool,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (text, markdown) => {
   #|   const blob=new Blob([text],{type:markdown?'text/markdown;charset=utf-8':'application/json;charset=utf-8'});
   #|   const url=URL.createObjectURL(blob);let link;

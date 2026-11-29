@@ -79,7 +79,7 @@ fn draft_test_prepared() -> Model {
 ///|
 fn draft_test_editor(model : Model) -> String {
   book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_msg : Msg, old) { old },
       view=book_summary_editor,

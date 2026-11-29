@@ -3,7 +3,7 @@ fn lesson_practice_reuse_target(
   state : LessonTeachingBriefWorkspace,
   browser : LessonBrowserWorkspace,
   item : LessonTeachingItem,
-) -> Int? {
+) -> Int32? {
   guard browser.request > state.recheck_after else { return None }
   state.draft.items.search_by(target => {
     target.snapshot == item.snapshot &&
@@ -17,9 +17,9 @@ fn lesson_practice_reuse_target(
 fn lesson_practice_reuse_task(
   state : LessonTeachingBriefWorkspace,
   browser : LessonBrowserWorkspace,
-  request : Int,
-  round : Int,
-  index : Int,
+  request : Int32,
+  round : Int32,
+  index : Int32,
 ) -> LessonTeachingBriefWorkspace {
   guard request == browser.request &&
     state.practice.session is Some(session) &&

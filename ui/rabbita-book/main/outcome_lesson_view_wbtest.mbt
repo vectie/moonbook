@@ -8,9 +8,9 @@ test "outcome lesson UI exposes complete guidance scope and source before review
       { "key": "decision_kind", "value": "vendor-comparison" },
     ],
     "invalidation": [{ "key": "evidence_state", "value": "superseded" }],
-    "outcome": source.record.to_json(),
-    "assessment": source.record.to_json(),
-    "assessment_review": source.record.to_json(),
+    "outcome": Json(source.record),
+    "assessment": Json(source.record),
+    "assessment_review": Json(source.record),
   }
   let record = {
     ..source,
@@ -20,11 +20,12 @@ test "outcome lesson UI exposes complete guidance scope and source before review
     },
   }
   let html = book_test_render_component(
-    @rabbita.simple_cell(
-      model=record,
-      update=fn(_message : Unit, old) { old },
-      view=fn(_emit, model) { outcome_lesson_review_detail(model) },
-    ),
+    test_pure_component(model=record, update=fn(_message : Unit, old) { old }, view=fn(
+      _emit,
+      model,
+    ) {
+      outcome_lesson_review_detail(model)
+    }),
   )
   for
     text in [
@@ -43,7 +44,7 @@ test "ordinary artifacts do not acquire a lesson claim and malformed scope stays
     "Conditions are unavailable. Inspect the exact evidence before reviewing.",
   ])
   let html = book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model=draft_test_record("ordinary"),
       update=fn(_message : Unit, old) { old },
       view=fn(_emit, model) { outcome_lesson_review_detail(model) },

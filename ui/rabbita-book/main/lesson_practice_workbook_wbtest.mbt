@@ -291,7 +291,7 @@ test "practice workbook real rendered controls start resume and request exact re
 }
 
 ///|
-test "practice workbook production downloads retain actual Blob bytes and release resources" {
+async test "practice workbook production downloads retain actual Blob bytes and release resources" {
   book_test_async(async fn() {
     for markdown in [false, true] {
       let cell = Ref(practice_test_recorded())
@@ -302,9 +302,8 @@ test "practice workbook production downloads retain actual Blob bytes and releas
       } else {
         ToJson::to_json(session).stringify(indent=2) + "\n"
       }
-      let scheduler : LiveTestScheduler = {
-        hooks: { url_request: None, url_changed: None, },
-      }
+      let (scheduler, close_host) = fixture_command_host()
+      defer close_host()
       fn dispatch(message : Msg) -> @rabbita.Cmd {
         cell.val = snapshot_test_step(cell.val, message)
         @rabbita.none
@@ -316,7 +315,7 @@ test "practice workbook production downloads retain actual Blob bytes and releas
         TeachingBrief(state.revision, Practice(Export(markdown))),
       )
       cell.val = next
-      @cmd.Scheduler::add(scheduler, command)
+      fixture_run_command(scheduler, command)
       ignore(html_brief_tick().wait())
       let receipt : String = html_brief_capture_finish(capture, expected)
         .wait()
@@ -370,13 +369,12 @@ test "practice workbook production journey emits a reusable synthetic two-lesson
 }
 
 ///|
-test "practice workbook download failure preserves observations and cleans created resources" {
+async test "practice workbook download failure preserves observations and cleans created resources" {
   book_test_async(async fn() {
     let cell = Ref(practice_test_recorded())
     let state = cell.val.outcome_lessons.teaching_brief
-    let scheduler : LiveTestScheduler = {
-      hooks: { url_request: None, url_changed: None, },
-    }
+    let (scheduler, close_host) = fixture_command_host()
+    defer close_host()
     fn dispatch(message : Msg) -> @rabbita.Cmd {
       cell.val = snapshot_test_step(cell.val, message)
       @rabbita.none
@@ -388,7 +386,7 @@ test "practice workbook download failure preserves observations and cleans creat
       TeachingBrief(state.revision, Practice(Export(true))),
     )
     cell.val = next
-    @cmd.Scheduler::add(scheduler, command)
+    fixture_run_command(scheduler, command)
     ignore(html_brief_tick().wait())
     let receipt : String = html_brief_capture_finish(
         capture,

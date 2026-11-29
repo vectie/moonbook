@@ -34,14 +34,13 @@ extern "js" fn draft_storage_fixture_corrupt(key : String, text : String) =
 test "actual browser storage commands save only text and restore explicitly after a cold start" {
   draft_storage_fixture_install()
   defer draft_storage_fixture_restore()
-  let scheduler : LiveTestScheduler = {
-    hooks: { url_request: None, url_changed: None, },
-  }
+  let (scheduler, close_host) = fixture_command_host()
+  defer close_host()
   let cell = Ref(draft_test_model())
   fn dispatch(message : Msg) -> @rabbita.Cmd {
     let (command, next) = update(dispatch, message, cell.val)
     cell.val = next
-    @cmd.Scheduler::add(scheduler, command)
+    fixture_run_command(scheduler, command)
     @rabbita.none
   }
   ignore(dispatch(PrepareBookkeeperReview("Accept")))
@@ -144,7 +143,8 @@ extern "js" fn draft_language_fixture_run(change : () -> Unit) -> String =
   #|   let reloads = 0;
   #|   const document = { cookie: "", documentElement: { lang: "en-US", dir: "ltr" } };
   #|   try {
-  #|     Object.defineProperty(globalThis, "window", { configurable: true, value: { location: { reload() { reloads++; } } } });
+  #|     const host=globalThis.window;
+  #|     Object.defineProperty(globalThis, "window", { configurable: true, value: { queueMicrotask:host.queueMicrotask.bind(host), requestAnimationFrame:host.requestAnimationFrame.bind(host), location: { reload() { reloads++; } } } });
   #|     Object.defineProperty(globalThis, "document", { configurable: true, value: document });
   #|     Object.defineProperty(globalThis, "navigator", { configurable: true, value: { languages: ["zh-CN"] } });
   #|     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { setItem() { throw new Error("blocked"); } } });
@@ -159,12 +159,11 @@ extern "js" fn draft_language_fixture_run(change : () -> Unit) -> String =
 
 ///|
 test "actual system language effect never reloads even when storage is blocked" {
+  let (scheduler, close_host) = fixture_command_host()
+  defer close_host()
   let wire = @json.parse(
     draft_language_fixture_run(() => {
-      let scheduler : LiveTestScheduler = {
-        hooks: { url_request: None, url_changed: None, },
-      }
-      @cmd.Scheduler::add(scheduler, use_system_interface_locale_cmd())
+      fixture_run_command(scheduler, use_system_interface_locale_cmd())
     }),
   )
   assert_true(

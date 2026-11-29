@@ -21,7 +21,7 @@ struct WikiReviewDetailWire {
 #derive(FromJson)
 struct WikiReviewBrowserResponse {
   ok : Bool
-  status : Int
+  status : Int32
   body : String
   error : String?
 }
@@ -70,7 +70,7 @@ fn wiki_review_decode_detail(
 ///|
 fn wiki_review_decode_resolution(
   text : String,
-  status : Int,
+  status : Int32,
   choice : WikiReviewChoice,
 ) -> Result[WikiReviewResolution, String] {
   let wire : WikiReviewDetailWire = @json.from_json(@json.parse(text)) catch {
@@ -131,7 +131,7 @@ extern "js" fn request_wiki_review_json(
   method_ : String,
   url : String,
   body : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (method, url, body) => {
   #|   const controller = new AbortController();
   #|   const timeout = setTimeout(() => controller.abort(), 20000);

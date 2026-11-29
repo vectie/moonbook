@@ -25,28 +25,28 @@ async fn run_agent(args : Array[String]) -> Unit {
         ({ "ok": changed.is_empty(), "changed_members": changed } : Json),
       )
       if !changed.is_empty() {
-        @sys.exit(1)
+        @env.exit(1)
       }
     }
     ["inspect", bundle] =>
       print_json(@agent.inspect_agent_bundle(bundle)) catch {
         error => {
           println("moonbook agent inspect failed: \{error}")
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     ["verify", bundle] => {
       let result = @agent.verify_agent_bundle(bundle)
       print_json(result)
       if !result.ok {
-        @sys.exit(1)
+        @env.exit(1)
       }
     }
     ["diff", left, right] =>
       print_json(@agent.diff_agent_bundles(left, right)) catch {
         error => {
           println("moonbook agent diff failed: \{error}")
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     ["merge", bundle, root] => run_agent_merge(bundle, root)
@@ -54,7 +54,7 @@ async fn run_agent(args : Array[String]) -> Unit {
       print_json(@agent.import_agent_bundle(bundle, root)) catch {
         error => {
           println("moonbook agent import failed: \{error}")
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     ["import", bundle, root, source_path] =>
@@ -66,26 +66,26 @@ async fn run_agent(args : Array[String]) -> Unit {
       } catch {
         error => {
           println("moonbook agent import failed: \{error}")
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     ["upgrade", bundle, root] =>
       print_json(@agent.upgrade_agent_bundle(bundle, root)) catch {
         error => {
           println("moonbook agent upgrade failed: \{error}")
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     ["rollback", root, receipt] =>
       print_json(@agent.rollback_agent_bundle(root, receipt)) catch {
         error => {
           println("moonbook agent rollback failed: \{error}")
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     _ => {
       print_agent_usage()
-      @sys.exit(2)
+      @env.exit(2)
     }
   }
 }
@@ -101,7 +101,7 @@ async fn run_agent_pack(
       @agent.pack_agent(root, version~, output=output_path) catch {
         error => {
           println("moonbook agent pack failed: \{error}")
-          @sys.exit(1)
+          @env.exit(1)
           return
         }
       }
@@ -109,7 +109,7 @@ async fn run_agent_pack(
       @agent.pack_agent(root, version~) catch {
         error => {
           println("moonbook agent pack failed: \{error}")
-          @sys.exit(1)
+          @env.exit(1)
           return
         }
       }
@@ -122,7 +122,7 @@ async fn run_agent_merge(bundle : String, root : String) -> Unit {
   let plan = @agent.plan_agent_merge(bundle, root) catch {
     error => {
       println("moonbook agent merge failed: \{error}")
-      @sys.exit(1)
+      @env.exit(1)
       return
     }
   }

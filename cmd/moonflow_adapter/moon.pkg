@@ -8,7 +8,6 @@ import {
   "vectie/moonbook/internal/pathx",
   "vectie/moonbook/wiki",
   "moonbitlang/x/crypto",
-  "moonbitlang/x/sys",
   "moonbitlang/core/json",
 }
 

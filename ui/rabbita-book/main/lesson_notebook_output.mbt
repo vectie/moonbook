@@ -67,7 +67,7 @@ fn lesson_notebook_html(draft : LessonNotebookDraft) -> String {
 extern "js" fn lesson_notebook_download(
   text : String,
   html : Bool,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (text, html) => {
   #|   const blob = new Blob([text], {type:html ? 'text/html;charset=utf-8' : 'application/json;charset=utf-8'});
   #|   const url = URL.createObjectURL(blob); let link;

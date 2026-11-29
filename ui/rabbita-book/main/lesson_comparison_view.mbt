@@ -5,8 +5,8 @@ fn lesson_comparison_textarea(
   field : String,
   value : String,
   label : String,
-  reference? : Json = Json::null(),
-  stale? : Bool = false,
+  reference~ : Json = Json::null(),
+  stale~ : Bool = false,
 ) -> @rabbita.Html {
   @html.label(style=["display:grid", "gap:5px"], [
     @html.span(label),
@@ -44,9 +44,9 @@ fn lesson_comparison_view(
 ) -> @rabbita.Html {
   let state = model.outcome_lessons
   let inspection = lesson_comparison_transition(state, { "kind": "inspect" })
-  let current = lesson_task_field(inspection, "current") == true.to_json()
+  let current = lesson_task_field(inspection, "current") == Json(true)
   let preview_current = lesson_task_field(inspection, "preview_current") ==
-    true.to_json()
+    Json(true)
   let entries = match lesson_task_field(state.comparison, "entries") {
     Array(values) => values
     _ => []
@@ -140,7 +140,7 @@ fn lesson_comparison_view(
             @html.ul(
               rows.map(row => {
                 let passed = match lesson_task_field(row, "passed") {
-                  Array(values) => values.get(index) == Some(true.to_json())
+                  Array(values) => values.get(index) == Some(Json(true))
                   _ => false
                 }
                 @html.li(

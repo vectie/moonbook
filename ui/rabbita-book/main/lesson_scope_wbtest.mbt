@@ -39,7 +39,7 @@ test "scope interview discovers required and invalidation questions without infe
   assert_eq(lesson_scope_answers(state).length(), 0)
   assert_eq(lesson_scope_conditions(state).unwrap().length(), 0)
   let html = book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_ : Msg, old) { old },
       view=lesson_scope_view,

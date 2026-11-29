@@ -63,7 +63,7 @@ fn governed_test_edited(mode : String, stage : String) -> Model {
 ///|
 fn governed_test_view(model : Model) -> String {
   book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_msg : Msg, old) { old },
       view=book_technical_recovery_view,

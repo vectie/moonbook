@@ -13,7 +13,7 @@ extern "js" fn task_guidance_cancel_on(browser : LessonReceiverBrowser) =
 ///|
 extern "js" fn task_guidance_receive_on(
   browser : LessonReceiverBrowser,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| browser => new Promise(resolve=>{
   #|   browser.__moonbookGuidanceCancel?.();delete browser.__moonbookGuidanceSession;
   #|   let nonce,origin,opener;try{const p=new URLSearchParams(browser.location.search),source=p.get('proj_guidance_source'),u=new URL(source);nonce=p.get('proj_guidance_nonce');opener=browser.opener;if(!nonce||!opener||opener.closed||!['http:','https:'].includes(u.protocol)||u.origin!==source)throw Error();origin=u.origin;}catch(_){resolve('');return;}
@@ -27,7 +27,7 @@ extern "js" fn task_guidance_send_on(
   browser : LessonReceiverBrowser,
   text : String,
   expected_origin : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| (browser,text,expectedOrigin) => new Promise(resolve=>{
   #|   const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
   #|   let session=browser.__moonbookGuidanceSession;try{const p=new URLSearchParams(browser.location.search),v=JSON.parse(text);if(!session||!expectedOrigin||session.origin!==expectedOrigin||session.opener!==browser.opener||session.opener.closed||p.get('proj_guidance_nonce')!==session.nonce||p.get('proj_guidance_source')!==session.origin||JSON.stringify(stable(v.handoff))!==JSON.stringify(stable(session.handoff))||v.book_origin!==browser.location.origin||new TextEncoder().encode(text).length>32768)throw Error();}catch(_){resolve(false);return;}

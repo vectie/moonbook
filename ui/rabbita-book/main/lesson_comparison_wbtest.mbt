@@ -22,7 +22,7 @@ fn comparison_test_model() -> Model {
       result: Some({
         "contract_version": "moonbook.outcome-lesson-retrieval.v1",
         "query": lesson_ui_payload(state, "retrieve").unwrap(),
-        "matches": matches.to_json(),
+        "matches": Json(matches),
         "exclusions": [],
         "activation_authorized": false,
         "external_side_effects_applied": false,
@@ -157,7 +157,7 @@ test "comparison newer edits pending requests and clear never overwrite lesson d
   let inspection = lesson_comparison_transition(changed_task.outcome_lessons, {
     "kind": "inspect",
   })
-  assert_eq(lesson_task_field(inspection, "preview_current"), false.to_json())
+  assert_eq(lesson_task_field(inspection, "preview_current"), Json(false))
   let cleared = comparison_test_change(changed_task, "clear")
   assert_eq(lesson_task_field(cleared.outcome_lessons.comparison, "entries"), [])
   assert_eq(cleared.outcome_lessons.fields, changed_task.outcome_lessons.fields)
@@ -168,7 +168,7 @@ test "comparison newer edits pending requests and clear never overwrite lesson d
 test "comparison ordinary rendered workspace exposes shortlist matrix scope escaping and explicit choice" {
   let model = comparison_test_ready()
   let html = book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_message : Msg, old) { old },
       view=outcome_lesson_workspace_view,
@@ -257,6 +257,8 @@ fn comparison_test_wire(model : Model, rejected~ : Bool = false) -> Json {
 
 ///|
 async fn comparison_test_return(rejected : Bool) -> Unit {
+  let (scheduler, close_host) = fixture_command_host()
+  defer close_host()
   let model = comparison_test_ready()
   let handoff = guidance_ui_handoff()
   let browser = guidance_test_browser(handoff.stringify(), 0)
@@ -270,9 +272,6 @@ async fn comparison_test_return(rejected : Bool) -> Unit {
     .cast()
   assert_eq(received, handoff.stringify())
   let cell = Ref(model)
-  let scheduler : LiveTestScheduler = {
-    hooks: { url_request: None, url_changed: None, },
-  }
   fn dispatch(message : Msg) -> @rabbita.Cmd {
     let (command, next) = update(
       message => @cmd.custom_cmd(_ => ignore(dispatch(message))),
@@ -280,7 +279,7 @@ async fn comparison_test_return(rejected : Bool) -> Unit {
       cell.val,
     )
     cell.val = next
-    @cmd.Scheduler::add(scheduler, command)
+    fixture_run_command(scheduler, command)
     @rabbita.none
   }
   let reference = ToJson::to_json(comparison_test_record("2").record)
@@ -301,7 +300,13 @@ async fn comparison_test_return(rejected : Bool) -> Unit {
   )
   ignore(dispatch(choose))
   ignore(dispatch(choose))
-  ignore(outcome_native_fixture_tick().wait())
+  for _ in 0..<20 {
+    ignore(outcome_native_fixture_tick().wait())
+    fixture_command_flush()
+    if !cell.val.outcome_lessons.pending {
+      break
+    }
+  }
   assert_false(cell.val.outcome_lessons.pending)
   assert_eq(
     cell.val.outcome_lessons.comparison,
@@ -327,13 +332,13 @@ async fn comparison_test_return(rejected : Bool) -> Unit {
     assert_false(values[0].stringify().contains("all_pass_count"))
     assert_eq(
       lesson_task_field(values[0], "activation_authorized"),
-      false.to_json(),
+      Json(false),
     )
   }
 }
 
 ///|
-test "compared choice reuses confirmed exact Proj wire and host rejection preserves work" {
+async test "compared choice reuses confirmed exact Proj wire and host rejection preserves work" {
   // Run both browser-global fixtures serially; Rabbita async_test starts work
   // without blocking other test declarations in this process.
   book_test_async(async fn() {

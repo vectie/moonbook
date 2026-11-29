@@ -29,27 +29,27 @@ priv struct LessonTeachingBrief {
 
 ///|
 priv struct LessonTeachingBriefWorkspace {
-  revision : Int
+  revision : Int32
   draft : LessonTeachingBrief
   intake : String
   preview : LessonTeachingBrief?
-  recheck_after : Int
+  recheck_after : Int32
   notice : String
   practice : LessonPracticeWorkspace
 }
 
 ///|
 priv enum LessonTeachingBriefMsg {
-  Add(Int, BookkeeperRecordReference)
+  Add(Int32, BookkeeperRecordReference)
   Objective(String)
-  Exercise(Int, String)
-  Move(Int, Int)
-  Remove(Int)
+  Exercise(Int32, String)
+  Move(Int32, Int32)
+  Remove(Int32)
   Intake(String)
   Preview
   Restore
   Recheck
-  Download(Bool, Int)
+  Download(Bool, Int32)
   Downloaded(Result[String, String])
   Practice(LessonPracticeMsg)
 }
@@ -243,7 +243,7 @@ fn lesson_teaching_ready(
 fn lesson_teaching_reduce(
   state : LessonTeachingBriefWorkspace,
   browser : LessonBrowserWorkspace,
-  revision : Int,
+  revision : Int32,
   action : LessonTeachingBriefMsg,
 ) -> LessonTeachingBriefWorkspace {
   guard revision == state.revision else { return state }
@@ -357,7 +357,7 @@ fn lesson_teaching_reduce(
 fn lesson_teaching_brief_update(
   emit : @rabbita.Emit[Msg],
   model : Model,
-  revision : Int,
+  revision : Int32,
   action : LessonTeachingBriefMsg,
 ) -> (@rabbita.Cmd, Model) {
   let workspace = model.outcome_lessons

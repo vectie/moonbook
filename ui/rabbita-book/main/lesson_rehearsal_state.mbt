@@ -33,7 +33,7 @@ fn lesson_rehearsal_request(
     "example_input": lesson_field(state, "rehearsal-input"),
     "baseline_output": lesson_field(state, "rehearsal-baseline"),
     "corrected_output": lesson_field(state, "rehearsal-corrected"),
-    "required_text": checks.to_json(),
+    "required_text": Json(checks),
   })
 }
 
@@ -95,7 +95,7 @@ fn lesson_rehearsal_save_payload(
         "model_executed": false,
         "activation_authorized": false,
         ..
-      }
+      },
     )) {
     return Err(
       "Run the same-example rehearsal for this exact draft first. Every corrected-output check must pass and at least one baseline check must fail.",

@@ -166,11 +166,11 @@ extern "js" fn restore_write_evidence(
   restored : String,
   brief : String,
   html : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (before,restored,brief,html)=>{const root=process.env.MOONBOOK_RESTORE_EVIDENCE;if(!root)return false;const fs=await import("node:fs/promises");for(const [name,data] of Object.entries({"before-restore.json":before,"restored-session.json":restored,"restored-brief.md":brief,"restore-preview.html":html}))await fs.writeFile(root+"/"+name,data);return true;}
 
 ///|
-test "restore production render JSON download reopen and Markdown export" {
+async test "restore production render JSON download reopen and Markdown export" {
   book_test_async(async fn() {
     let before = restore_fixture()
     let html = search_test_html({ ..book_search_initial(), collection: before, })

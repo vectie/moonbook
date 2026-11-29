@@ -114,17 +114,12 @@ test "paging navigation scopes all callbacks and exact export to displayed query
   assert_true(html.contains("[4] Lunar"))
   assert_true(html.contains("Next results"))
   assert_true(html.contains("Rankings can change"))
-  assert_eq(
-    book_search_decode(result.to_json().stringify(), "Lunar"),
-    Ok(result),
-  )
+  assert_eq(book_search_decode(Json(result).stringify(), "Lunar"), Ok(result))
   let invalid = {
     ..result,
     paging: Some({ ..result.paging.unwrap(), has_next: true, }),
   }
-  assert_true(
-    book_search_decode(invalid.to_json().stringify(), "Lunar") is Err(_),
-  )
+  assert_true(book_search_decode(Json(invalid).stringify(), "Lunar") is Err(_))
   let truncated = {
     ..result,
     paging: Some({
@@ -152,7 +147,7 @@ test "paging navigation scopes all callbacks and exact export to displayed query
     }),
   }
   assert_eq(
-    book_search_decode(empty_page.to_json().stringify(), "Lunar"),
+    book_search_decode(Json(empty_page).stringify(), "Lunar"),
     Ok(empty_page),
   )
   let empty_html = search_test_html({ ..later, result: Some(empty_page), })
@@ -161,15 +156,17 @@ test "paging navigation scopes all callbacks and exact export to displayed query
 }
 
 ///|
-extern "js" fn paging_native_wire() -> @js.Promise =
+extern "js" fn paging_native_wire() -> @js.Promise[@js.Value] =
   #| async () => { const path=globalThis.process?.env?.MOONBOOK_PAGING_WIRE; return path ? await (await import('node:fs/promises')).readFile(path,'utf8') : ''; }
 
 ///|
-extern "js" fn paging_record_receipt(text : String) -> @js.Promise =
+extern "js" fn paging_record_receipt(text : String) -> @js.Promise[@js.Value] =
   #| async text => { const path=globalThis.process?.env?.MOONBOOK_PAGING_UI_RECEIPT; if(path) await (await import('node:fs/promises')).writeFile(path,text); return true; }
 
 ///|
-extern "js" fn paging_export_capture_finish(state : @js.Value) -> @js.Promise =
+extern "js" fn paging_export_capture_finish(
+  state : @js.Value,
+) -> @js.Promise[@js.Value] =
   #| async state => {
   #|   const result={clipboard:state.clipboard,download:await state.blob.text(),filename:state.filename,clicked:state.click};
   #|   if(state.nav)Object.defineProperty(globalThis,'navigator',state.nav);else delete globalThis.navigator;
@@ -178,7 +175,7 @@ extern "js" fn paging_export_capture_finish(state : @js.Value) -> @js.Promise =
   #| }
 
 ///|
-test "paged actual native socket crosses compiled UI later navigation inspection retained source and exact clipboard Blob" {
+async test "paged actual native socket crosses compiled UI later navigation inspection retained source and exact clipboard Blob" {
   book_test_async(async fn() {
     let input : String = paging_native_wire().wait().cast()
     if input.is_empty() {

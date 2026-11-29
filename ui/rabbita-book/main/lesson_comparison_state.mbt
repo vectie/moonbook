@@ -125,9 +125,9 @@ fn lesson_comparison_transition(
 fn lesson_comparison_action(
   state : OutcomeLessonWorkspace,
   kind : String,
-  reference? : Json = Json::null(),
-  field? : String = "",
-  value? : String = "",
+  reference~ : Json = Json::null(),
+  field~ : String = "",
+  value~ : String = "",
 ) -> Json {
   {
     "kind": kind,

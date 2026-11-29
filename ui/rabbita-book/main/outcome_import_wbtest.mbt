@@ -8,7 +8,7 @@ test "received task offers outcome import before a reviewed source exists" {
     },
   }
   let html = book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_msg : Msg, old) { old },
       view=outcome_lesson_workspace_view,

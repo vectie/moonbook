@@ -157,18 +157,18 @@ test "retained reader new search edit selection reinspection repeated click relo
 }
 
 ///|
-extern "js" fn retained_native_wire() -> @js.Promise =
+extern "js" fn retained_native_wire() -> @js.Promise[@js.Value] =
   #| async () => { const path = globalThis.process?.env?.MOONBOOK_RETAINED_WIRE; return path ? await (await import('node:fs/promises')).readFile(path,'utf8') : ''; }
 
 ///|
-extern "js" fn retained_native_binary_wire() -> @js.Promise =
+extern "js" fn retained_native_binary_wire() -> @js.Promise[@js.Value] =
   #| async () => { const path = globalThis.process?.env?.MOONBOOK_RETAINED_BINARY_WIRE; return path ? await (await import('node:fs/promises')).readFile(path,'utf8') : ''; }
 
 ///|
 extern "js" fn retained_export_finish(
   state : @js.Value,
   suffix : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (state, suffix) => {
   #|   const bytes = new Uint8Array(await state.blob.arrayBuffer());
   #|   const result = {base64:btoa(Array.from(bytes, b=>String.fromCharCode(b)).join('')),size:bytes.length,filename:state.filename,clicked:state.click,type:state.blob.type};
@@ -180,7 +180,7 @@ extern "js" fn retained_export_finish(
   #| }
 
 ///|
-test "retained actual native HTTP wire through compiled UI decoder reducer escaped complete view and exact Blob download" {
+async test "retained actual native HTTP wire through compiled UI decoder reducer escaped complete view and exact Blob download" {
   book_test_async(async fn() {
     let input : String = retained_native_wire().wait().cast()
     if input.is_empty() {
@@ -336,7 +336,7 @@ test "retained actual native HTTP wire through compiled UI decoder reducer escap
 }
 
 ///|
-test "retained binary native HTTP wire remains exact in compiled UI download without active preview" {
+async test "retained binary native HTTP wire remains exact in compiled UI download without active preview" {
   book_test_async(async fn() {
     let input : String = retained_native_binary_wire().wait().cast()
     if input.is_empty() {

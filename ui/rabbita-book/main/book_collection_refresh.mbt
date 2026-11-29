@@ -34,8 +34,8 @@ fn book_collection_snapshot_unchanged(
 ///|
 fn book_collection_refresh(
   state : BookSearchState,
-  request : Int,
-  revision : Int,
+  request : Int32,
+  revision : Int32,
   candidate : BookCollectionItem,
 ) -> BookCollectionState {
   let collection = state.collection
@@ -131,11 +131,11 @@ fn book_collection_comparison(
     wiki_review_text("Fresh inspected text", candidate.page.content),
     wiki_review_text(
       "Collected supplied source binding",
-      old.page.retained_source.to_json().stringify(),
+      Json(old.page.retained_source).stringify(),
     ),
     wiki_review_text(
       "Fresh supplied source binding",
-      candidate.page.retained_source.to_json().stringify(),
+      Json(candidate.page.retained_source).stringify(),
     ),
     wiki_review_text("Your note (kept on refresh)", old.note),
     @html.p(

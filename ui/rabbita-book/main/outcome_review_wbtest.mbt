@@ -569,7 +569,7 @@ test "outcome workflow SSR is ordered escaped collapsed and honest for rejection
     ] {
     let model = outcome_test_model(state)
     let html = book_test_render_component(
-      @rabbita.simple_cell(
+      test_pure_component(
         model~,
         update=fn(_ : Msg, old) { old },
         view=outcome_lesson_workspace_view,

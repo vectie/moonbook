@@ -46,10 +46,7 @@ test "correction save cold resume compare stage and ordinary review save remain 
     lesson_task_field(change.revision_rehearsal, "preview"),
     Json::null(),
   )
-  assert_eq(
-    lesson_task_field(change.revision_rehearsal, "staged"),
-    false.to_json(),
-  )
+  assert_eq(lesson_task_field(change.revision_rehearsal, "staged"), Json(false))
   assert_true(lesson_history_payload(resumed.outcome_lessons.history) is Err(_))
   assert_eq(
     lesson_task_field(
@@ -60,7 +57,7 @@ test "correction save cold resume compare stage and ordinary review save remain 
       ),
       "current",
     ),
-    true.to_json(),
+    Json(true),
   )
   let restaged = revision_rehearsal_test_step(
     revision_rehearsal_test_step(resumed, "compare"),

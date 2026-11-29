@@ -2,7 +2,7 @@
 // Only fixed markup and position-derived fragment IDs are active. All supplied
 // collection strings are text, never URLs, attributes, CSS, or executable HTML.
 fn book_collection_html_escape(text : String) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder::StringBuilder()
   for character in text.iter() {
     match character {
       '&' => out.write_string("&amp;")
@@ -184,7 +184,9 @@ fn book_collection_html(state : BookCollectionState) -> String {
 }
 
 ///|
-extern "js" fn book_collection_html_download(text : String) -> @js.Promise =
+extern "js" fn book_collection_html_download(
+  text : String,
+) -> @js.Promise[@js.Value] =
   #| async text => {
   #|   const blob = new Blob([text], {type:"text/html;charset=utf-8"});
   #|   const url = URL.createObjectURL(blob); let link;

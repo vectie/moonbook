@@ -9,8 +9,8 @@ priv struct OutcomeLessonWorkspace {
   source : Json?
   source_label : String
   lesson_id : String
-  recorded_at : Int
-  request : Int
+  recorded_at : Int32
+  request : Int32
   pending : Bool
   notice : String
   result : Json?
@@ -38,12 +38,12 @@ priv enum OutcomeLessonMsg {
   CorrectionDraft(Json)
   ScopeInterview(String, Json, Json, Json)
   Submit(String)
-  Finished(Int, String, Result[Json, String])
+  Finished(Int32, String, Result[Json, String])
   ImportTask
   ReceiveTask
-  TaskImported(Int, Bool, Result[String, String])
-  TaskResolved(Int, Bool, Result[Json, String])
-  UseTask(Int)
+  TaskImported(Int32, Bool, Result[String, String])
+  TaskResolved(Int32, Bool, Result[Json, String])
+  UseTask(Int32)
   OpenHistory
   RefreshHistory
   ChooseHistoryVersion(BookkeeperRecordReference)
@@ -51,18 +51,18 @@ priv enum OutcomeLessonMsg {
   EditHistory(String, String)
   DiscardHistoryChange
   SubmitHistoryChange
-  HistoryFinished(Int, String, Result[Json, String])
+  HistoryFinished(Int32, String, Result[Json, String])
   ChooseSavedLesson(BookkeeperRecordReference)
   RefreshSavedLessons(String)
-  SavedLessonsRead(Int, String, Result[Json, String])
-  SavedLessonReturned(Int, Bool)
+  SavedLessonsRead(Int32, String, Result[Json, String])
+  SavedLessonReturned(Int32, Bool)
   OutcomeReview(OutcomeReviewMsg)
   TaskGuidance(TaskGuidanceMsg)
   Browser(LessonBrowserMsg)
-  Notebook(Int, LessonNotebookMsg)
-  TeachingBrief(Int, LessonTeachingBriefMsg)
-  PracticeCorrection(Int, Int, Json, LessonPracticeCorrectionMsg)
-  Evolution(Int, Int, LessonEvolutionMsg)
+  Notebook(Int32, LessonNotebookMsg)
+  TeachingBrief(Int32, LessonTeachingBriefMsg)
+  PracticeCorrection(Int32, Int32, Json, LessonPracticeCorrectionMsg)
+  Evolution(Int32, Int32, LessonEvolutionMsg)
   ProductOutcome(ProductOutcomeMsg)
 }
 
@@ -191,9 +191,9 @@ fn lesson_selected_source(model : Model) -> Result[(Json, String), String] {
   Ok(
     (
       {
-        "outcome": outcome.to_json(),
-        "assessment": reference.to_json(),
-        "assessment_review": decisions[0].receipt.to_json(),
+        "outcome": Json(outcome),
+        "assessment": Json(reference),
+        "assessment_review": Json(decisions[0].receipt),
       },
       record.title + " · " + reference.record_id,
     ),
@@ -229,7 +229,7 @@ fn lesson_ui_payload(
         "record_version": version,
         "record_digest": digest,
       },
-      "conditions": conditions.to_json(),
+      "conditions": Json(conditions),
     }
     if state.task_guidance.handoff is Some(handoff) &&
       !task_guidance_query_matches(handoff, payload) {
@@ -246,7 +246,7 @@ fn lesson_ui_payload(
         "assessment": assessment,
         "assessment_review": review,
         ..
-      }
+      },
     ) else {
     return Err(
       "Use a selected reviewed assessment as the lesson's source first.",
@@ -274,8 +274,8 @@ fn lesson_ui_payload(
     "outcome": outcome,
     "assessment": assessment,
     "assessment_review": review,
-    "applicability": conditions.to_json(),
-    "invalidation": invalid.to_json(),
+    "applicability": Json(conditions),
+    "invalidation": Json(invalid),
     "recorded_at": state.recorded_at,
   })
 }
@@ -305,7 +305,7 @@ fn lesson_ui_edit(
 ///|
 fn lesson_ui_finished(
   state : OutcomeLessonWorkspace,
-  request : Int,
+  request : Int32,
   operation : String,
   result : Result[Json, String],
 ) -> OutcomeLessonWorkspace {
@@ -462,7 +462,7 @@ fn decode_outcome_lesson_response(
 async fn post_outcome_lesson(
   operation : String,
   payload : Json,
-  send? : (String, String) -> @js.Promise = post_bookkeeper_json,
+  send~ : (String, String) -> @js.Promise[@js.Value] = post_bookkeeper_json,
 ) -> Result[Json, String] noraise {
   let response = await_bookkeeper_response(
     send("/api/bookkeeper/lessons/" + operation, payload.stringify()),

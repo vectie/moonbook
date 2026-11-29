@@ -370,7 +370,7 @@ test "refreshed history never rebases a captured draft silently and legacy ambig
 ///|
 fn history_test_html(model : Model) -> String {
   book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_msg : Msg, old) { old },
       view=lesson_history_workspace_view,
@@ -538,7 +538,7 @@ test "existing named-human review detail shows revision and selection original s
       }),
     }
     let html = book_test_render_component(
-      @rabbita.simple_cell(model~, update=fn(_msg : Msg, old) { old }, view=fn(
+      test_pure_component(model~, update=fn(_msg : Msg, old) { old }, view=fn(
         _emit,
         model,
       ) {
@@ -720,7 +720,7 @@ extern "js" fn history_transport_send(
   fixture : LessonHistoryTransportFixture,
   url : String,
   body : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (fixture, url, body) => { fixture.calls.push({ url, method: "POST", body: JSON.parse(body) }); return JSON.stringify({ ok: true, status: 200, body: fixture.response }); }
 
 ///|
@@ -730,7 +730,7 @@ extern "js" fn history_transport_calls(
   #| fixture => JSON.stringify(fixture.calls)
 
 ///|
-test "history controlled transport calls only history revise and select with exact captured bodies" {
+async test "history controlled transport calls only history revise and select with exact captured bodies" {
   book_test_async(async fn() {
     for operation in ["history", "revise", "select"] {
       let payload : Json = if operation == "history" {

@@ -13,12 +13,12 @@ struct BookCollectionState {
   find_scope : String
   merge_plan : BookCollectionMergePlan?
   import_text : String
-  import_request : Int
+  import_request : Int32
   title : String
   purpose : String
   items : Array[BookCollectionItem]
   history : Array[BookCollectionItem]
-  revision : Int
+  revision : Int32
   notice : String?
 }
 
@@ -27,24 +27,24 @@ struct BookCollectionState {
 enum BookCollectionMsg {
   FindText(String)
   FindScope(String)
-  RestoreHistory(Int, Int)
-  MergeChoice(Int, Int, String, Bool)
-  ApplyMerge(Int, Int)
+  RestoreHistory(Int32, Int32)
+  MergeChoice(Int32, Int32, String, Bool)
+  ApplyMerge(Int32, Int32)
   CancelMerge
   ArchiveDraft(String)
   OpenArchive
-  ArchiveRead(Int, Result[String, String])
+  ArchiveRead(Int32, Result[String, String])
   ResumeArchive
   DownloadArchive
   Title(String)
   Purpose(String)
   Note(String, String)
-  Move(String, Int)
+  Move(String, Int32)
   Remove(String)
   CopyBrief
   DownloadBrief
   DownloadHtml
-  ExportedBrief(Int, Result[String, String])
+  ExportedBrief(Int32, Result[String, String])
 }
 
 ///|

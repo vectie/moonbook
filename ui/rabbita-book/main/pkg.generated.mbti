@@ -11,73 +11,106 @@ import {
 // Errors
 
 // Types and methods
-type BookCollectionArchive derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookCollectionArchive
 
-type BookCollectionFindHit derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type BookCollectionFindHit
 
-type BookCollectionItem derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookCollectionItem
 
-type BookCollectionMergePlan derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type BookCollectionMergePlan
 
-type BookCollectionMsg derive(@debug.Debug)
+#derive(@debug.Debug)
+type BookCollectionMsg
 
-type BookCollectionState derive(@debug.Debug)
+#derive(@debug.Debug)
+type BookCollectionState
 
-type BookRetainedDescriptor derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookRetainedDescriptor
 
-type BookRetainedResponse derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type BookRetainedResponse
 
-type BookRetainedSource derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type BookRetainedSource
 
 type BookSearchEffect
 
-type BookSearchExcerpt derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookSearchExcerpt
 
-type BookSearchMsg derive(@debug.Debug)
+#derive(@debug.Debug)
+type BookSearchMsg
 
-type BookSearchPage derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookSearchPage
 
-type BookSearchPaging derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookSearchPaging
 
-type BookSearchResult derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookSearchResult
 
-type BookSearchState derive(@debug.Debug)
+#derive(@debug.Debug)
+type BookSearchState
 
-type BookkeeperAuthorityGrant derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type BookkeeperAuthorityGrant
 
-type BookkeeperAuthorityRegistry derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type BookkeeperAuthorityRegistry
 
-type BookkeeperBrowserResponse derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type BookkeeperBrowserResponse
 
-type BookkeeperEvidenceReference derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type BookkeeperEvidenceReference
 
-type BookkeeperItem derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type BookkeeperItem
 
-type BookkeeperJourneyStep derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type BookkeeperJourneyStep
 
-type BookkeeperMutationResult derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type BookkeeperMutationResult
 
-type BookkeeperRawRecord derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type BookkeeperRawRecord
 
-type BookkeeperRawReview derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type BookkeeperRawReview
 
-type BookkeeperRecordReference derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BookkeeperRecordReference
 
-type BookkeeperReviewDraft derive(ToJson, @debug.Debug)
+#derive(@debug.Debug, @json.ToJson)
+type BookkeeperReviewDraft
 
-type BookkeeperReviewerAuthority derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type BookkeeperReviewerAuthority
 
-type BookkeeperState derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type BookkeeperState
 
-type BookkeeperStoreSnapshot derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type BookkeeperStoreSnapshot
 
-type BookkeeperWorkOrderEgressDraft derive(ToJson, @debug.Debug)
+#derive(@debug.Debug, @json.ToJson)
+type BookkeeperWorkOrderEgressDraft
 
-type BookkeeperWorkOrderProjectDraft derive(ToJson, @debug.Debug)
+#derive(@debug.Debug, @json.ToJson)
+type BookkeeperWorkOrderProjectDraft
 
-type ChapterLink derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ChapterLink
 
-type InterfaceLocale derive(Eq)
+#derive(Eq)
+type InterfaceLocale
 
 type InterfaceMessage
 
@@ -87,39 +120,56 @@ type Model
 
 type Msg
 
-type PanelItem derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type PanelItem
 
-type StatusChip derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type StatusChip
 
-type UiClientConfig derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type UiClientConfig
 
-type UiState derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type UiState
 
-type WikiReviewBrowserResponse derive(@json.FromJson)
+#derive(@json.FromJson)
+type WikiReviewBrowserResponse
 
-type WikiReviewChoice derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type WikiReviewChoice
 
-type WikiReviewDetail derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type WikiReviewDetail
 
-type WikiReviewDetailWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type WikiReviewDetailWire
 
-type WikiReviewEffect derive(@debug.Debug)
+#derive(@debug.Debug)
+type WikiReviewEffect
 
-type WikiReviewItem derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type WikiReviewItem
 
-type WikiReviewMsg derive(@debug.Debug)
+#derive(@debug.Debug)
+type WikiReviewMsg
 
-type WikiReviewPending derive(@debug.Debug)
+#derive(@debug.Debug)
+type WikiReviewPending
 
-type WikiReviewQueueWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type WikiReviewQueueWire
 
-type WikiReviewResolution derive(@debug.Debug)
+#derive(@debug.Debug)
+type WikiReviewResolution
 
-type WikiReviewState derive(@debug.Debug)
+#derive(@debug.Debug)
+type WikiReviewState
 
-type WorkflowItem derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type WorkflowItem
 
-type WorkspaceMetric derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type WorkspaceMetric
 
 // Type aliases
 

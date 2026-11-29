@@ -3,8 +3,8 @@
 // slots, preserving both complete snapshots without growing the text budget.
 fn book_collection_restore_history(
   state : BookCollectionState,
-  revision : Int,
-  index : Int,
+  revision : Int32,
+  index : Int32,
 ) -> BookCollectionState {
   guard revision == state.revision &&
     index >= 0 &&

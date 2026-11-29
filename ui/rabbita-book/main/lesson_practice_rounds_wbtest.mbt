@@ -165,7 +165,7 @@ test "practice rounds migrate exact v1 workbooks and resume v2 progression witho
     lesson_practice_decode(Json::object(fields).stringify()).unwrap(),
     old,
   )
-  fields["previous_rounds"] = [].to_json()
+  fields["previous_rounds"] = Json::array([])
   assert_true(
     lesson_practice_decode(Json::object(fields).stringify()) is Err(_),
   )
@@ -288,7 +288,7 @@ test "practice sealed round transfers its own first response and task through ex
   assert_eq(lesson_task_text(item, "revised"), "")
   let source = lesson_task_field(item, "practice_from")
   assert_eq(lesson_task_field(source, "round_number"), Json::number(1))
-  assert_eq(lesson_task_field(source, "model_executed"), false.to_json())
+  assert_eq(lesson_task_field(source, "model_executed"), Json(false))
   assert_false(lesson_task_text(item, "input") == "New task for round two")
   let active = practice_correction_test_step(imported, Choose(0))
   assert_eq(
@@ -433,7 +433,7 @@ test "practice a recaptured lesson version applies only to the next round and ca
 }
 
 ///|
-test "practice multiple rounds production JSON and Markdown downloads retain all exact experience" {
+async test "practice multiple rounds production JSON and Markdown downloads retain all exact experience" {
   book_test_async(async fn() {
     for markdown in [false, true] {
       let cell = Ref(practice_rounds_test_recorded())
@@ -444,9 +444,8 @@ test "practice multiple rounds production JSON and Markdown downloads retain all
       } else {
         ToJson::to_json(session).stringify(indent=2) + "\n"
       }
-      let scheduler : LiveTestScheduler = {
-        hooks: { url_request: None, url_changed: None, },
-      }
+      let (scheduler, close_host) = fixture_command_host()
+      defer close_host()
       fn dispatch(message : Msg) -> @rabbita.Cmd {
         cell.val = snapshot_test_step(cell.val, message)
         @rabbita.none
@@ -458,7 +457,7 @@ test "practice multiple rounds production JSON and Markdown downloads retain all
         TeachingBrief(state.revision, Practice(Export(markdown))),
       )
       cell.val = next
-      @cmd.Scheduler::add(scheduler, command)
+      fixture_run_command(scheduler, command)
       ignore(html_brief_tick().wait())
       let receipt : String = html_brief_capture_finish(capture, expected)
         .wait()

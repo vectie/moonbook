@@ -2,7 +2,7 @@
 priv struct LessonEvolutionWorkspace {
   baseline : BookkeeperRecordReference?
   target : BookkeeperRecordReference?
-  revision : Int
+  revision : Int32
   downloading : Bool
   notice : String
 }
@@ -42,8 +42,8 @@ fn lesson_evolution_selected(
 fn lesson_evolution_update(
   emit : @rabbita.Emit[Msg],
   model : Model,
-  request : Int,
-  revision : Int,
+  request : Int32,
+  revision : Int32,
   action : LessonEvolutionMsg,
 ) -> (@rabbita.Cmd, Model) {
   let workspace = model.outcome_lessons
@@ -185,9 +185,7 @@ fn lesson_evolution_update(
 ///|
 fn lesson_evolution_html(report : Json) -> String {
   "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>MoonBook lesson evolution</title><style>body{font:17px/1.55 system-ui,sans-serif;color:#172033;background:#fff;max-width:1100px;margin:2rem auto;padding:0 1rem}section,article{margin:1rem 0;padding:1rem;border:1px solid #94a3b8}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}h1,h2,h3,h4{line-height:1.2}@media print{body{max-width:none;margin:0}details{display:block}article{break-inside:avoid}}</style></head><body><main><h1>Lesson evolution comparison</h1>" +
-  @rabbita.render_to_string(
-    @rabbita.static_cell(lesson_evolution_report_view(report)),
-  ) +
+  lesson_evolution_report_view(report).render_to_string() +
   "<footer>Read-only captured comparison. No scripts, network resources, review, version selection or activation. Reopen Book for current history.</footer></main></body></html>\n"
 }
 
@@ -195,7 +193,7 @@ fn lesson_evolution_html(report : Json) -> String {
 extern "js" fn lesson_evolution_download(
   text : String,
   html : Bool,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (text, html) => {
   #|   const blob = new Blob([text], {type:html?'text/html;charset=utf-8':'application/json;charset=utf-8'});
   #|   const url = URL.createObjectURL(blob); let link;

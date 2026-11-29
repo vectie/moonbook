@@ -14,7 +14,7 @@ extern "js" fn lesson_download_saved_receipt(text : String) =
 extern "js" fn lesson_send_saved_receipt_on(
   browser : LessonReceiverBrowser,
   text : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| (browser,text) => new Promise(resolve=>{
   #|   let nonce,origin,opener;try{const params=new URLSearchParams(browser.location.search);nonce=params.get('proj_lesson_nonce');const source=params.get('proj_lesson_source');const url=new URL(source);opener=browser.opener;if(!nonce||!opener||opener.closed||!['http:','https:'].includes(url.protocol)||url.origin!==source)throw Error();origin=url.origin;}catch(_){resolve(false);return;}
   #|   let ended=false,timer;const finish=result=>{if(ended)return;ended=true;browser.clearTimeout(timer);browser.removeEventListener('message',receive);resolve(result);};

@@ -1,6 +1,6 @@
 ///|
 priv struct ProductOutcomeWorkspace {
-  request : Int
+  request : Int32
   pending : Bool
   operation : String
   preview : Json?
@@ -12,9 +12,9 @@ priv struct ProductOutcomeWorkspace {
 ///|
 priv enum ProductOutcomeMsg {
   Pick
-  Picked(Int, Result[String, String])
+  Picked(Int32, Result[String, String])
   Run(String, Json)
-  Read(Int, String, Json, Result[Json, String])
+  Read(Int32, String, Json, Result[Json, String])
   Review(Json)
 }
 
@@ -346,7 +346,7 @@ fn product_outcome_review_record(
     return None
   }
   let records = snapshot.records.filter(record => {
-    record.record.to_json() == reference
+    Json(record.record) == reference
   })
   match records {
     [record] => Some(record)
@@ -366,7 +366,7 @@ fn product_outcome_can_defer(model : Model) -> Bool {
     lesson_task_field(receipt, "progress"),
     "next_record",
   )
-  selected.to_json() == next &&
+  Json(selected) == next &&
   product_outcome_review_record(model, next) is Some(_) &&
   !snapshot.reviews.any(review => {
     review.subject == selected &&
@@ -377,7 +377,7 @@ fn product_outcome_can_defer(model : Model) -> Bool {
 }
 
 ///|
-extern "js" fn product_outcome_pick_file() -> @js.Promise =
+extern "js" fn product_outcome_pick_file() -> @js.Promise[@js.Value] =
   #| () => new Promise((resolve,reject) => {const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.onchange=async()=>{try{const f=input.files?.[0];resolve(f&&f.size<=16777216?await f.text():'')}catch(error){reject(error)}};input.oncancel=()=>resolve('');input.click()})
 
 ///|

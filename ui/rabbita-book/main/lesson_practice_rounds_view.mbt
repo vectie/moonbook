@@ -16,12 +16,12 @@ fn lesson_practice_progression_view(
       ),
       @html.div(
         lesson_practice_rounds(session).mapi((round_index, round) => {
-          let sealed = round_index < session.previous_rounds.length()
+          let finalized = round_index < session.previous_rounds.length()
           @html.article(style=["padding:12px", "border:1px solid #64748b"], [
             @html.h4(
               "Round " +
               (round_index + 1).to_string() +
-              (if sealed {
+              (if finalized {
                 " · sealed historical capture"
               } else {
                 " · current editable round"
@@ -43,7 +43,7 @@ fn lesson_practice_progression_view(
               .to_string() +
               " after-feedback responses recorded. Counts describe entries only.",
             ),
-            if sealed {
+            if finalized {
               @html.details([
                 @html.summary(
                   "Read round " +

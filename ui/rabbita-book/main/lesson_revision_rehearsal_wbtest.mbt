@@ -2,9 +2,9 @@
 fn revision_rehearsal_test_step(
   model : Model,
   kind : String,
-  field? : String = "",
-  value? : String = "",
-  case_id? : String = "",
+  field~ : String = "",
+  value~ : String = "",
+  case_id~ : String = "",
 ) -> Model {
   snapshot_test_step(
     model,
@@ -73,7 +73,7 @@ test "contrasting rehearsal controller stages exact v1 revision then uses existi
       ),
       "ready",
     ),
-    true.to_json(),
+    Json(true),
   )
   assert_true(
     lesson_history_payload(compared.outcome_lessons.history) is Err(_),
@@ -174,7 +174,7 @@ test "contrasting rehearsal edits invalidate and regression can be iteratively r
       ),
       "ready",
     ),
-    false.to_json(),
+    Json(false),
   )
   let fixed = revision_rehearsal_test_step(
     failed,

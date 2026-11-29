@@ -65,7 +65,7 @@ fn book_search_decode(
 async fn book_search_post(
   route : String,
   body : Json,
-  send? : (String, String, String) -> @js.Promise = request_wiki_review_json,
+  send~ : (String, String, String) -> @js.Promise[@js.Value] = request_wiki_review_json,
 ) -> Result[String, String] noraise {
   let text : String = send("POST", route, body.stringify()).wait().cast() catch {
       error => return Err("Search unavailable: \{error}")
@@ -90,7 +90,7 @@ async fn book_search_post(
 ///|
 async fn book_search_fetch(
   question : String,
-  page : Int,
+  page : Int32,
 ) -> Result[BookSearchResult, String] noraise {
   match
     book_search_post("/api/book/query", { "question": question, "page": page }) {
@@ -111,7 +111,7 @@ fn book_search_decode_page(
   text : String,
   question : String,
   citation : String,
-  results_page? : Int,
+  results_page? : Int32,
 ) -> Result[BookSearchPage, String] {
   let page : BookSearchPage = @json.from_json(
     book_search_optional_field(
@@ -144,16 +144,16 @@ fn book_search_decode_page(
 async fn book_search_read(
   question : String,
   citation : String,
-  page : Int?,
+  page : Int32?,
 ) -> Result[BookSearchPage, String] noraise {
   let body : Map[String, Json] = {
-    "question": question.to_json(),
-    "citation": citation.to_json(),
+    "question": Json(question),
+    "citation": Json(citation),
   }
   if page is Some(page) {
-    body["page"] = page.to_json()
+    body["page"] = Json(page)
   }
-  match book_search_post("/api/book/query/inspect", body.to_json()) {
+  match book_search_post("/api/book/query/inspect", Json(body)) {
     Ok(text) =>
       book_search_decode_page(text, question, citation, results_page?=page)
     Err(error) => Err(error)
@@ -164,7 +164,7 @@ async fn book_search_read(
 extern "js" fn book_search_export(
   text : String,
   download : Bool,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (text, download) => {
   #|   if (!download) { await navigator.clipboard.writeText(text); return "Context brief copied."; }
   #|   const blob = new Blob([text], { type: "text/plain;charset=utf-8" });

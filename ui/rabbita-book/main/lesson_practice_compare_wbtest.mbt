@@ -29,7 +29,7 @@ test "practice comparison pairs exact task and preserves changed guidance" {
   }
   assert_eq(lesson_practice_matching_rounds(changed, modified).length(), 2)
   let text = book_test_render_component(
-    @rabbita.simple_cell(model=changed, update=fn(_msg : Int32, old) { old }, view=fn(
+    test_pure_component(model=changed, update=fn(_msg : Int32, old) { old }, view=fn(
       _,
       session,
     ) {

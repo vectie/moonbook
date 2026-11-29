@@ -1,4 +1,6 @@
 ///|
+// Retain the exact selection for stale-response whitebox checks.
+#warnings("-unused_field")
 priv struct TaskGuidanceWorkspace {
   handoff : Json?
   selection : Json?
@@ -11,11 +13,11 @@ priv struct TaskGuidanceWorkspace {
 priv enum TaskGuidanceMsg {
   Receive
   ConfirmDestination(Json, String)
-  Received(Int, Result[String, String])
-  Resolved(Int, Json, Result[Json, String])
+  Received(Int32, Result[String, String])
+  Resolved(Int32, Json, Result[Json, String])
   Use(BookkeeperRecordReference)
-  Selected(Int, Json, Result[Json, String])
-  Returned(Int, Bool)
+  Selected(Int32, Json, Result[Json, String])
+  Returned(Int32, Bool)
   Cancel
 }
 
@@ -170,13 +172,13 @@ fn task_guidance_selection_request(
     lesson_task_field(result, "matches") is Array(matches) &&
     matches.any(item => {
       lesson_task_field(lesson_task_field(item, "lesson"), "record") ==
-      reference.to_json()
+      Json(reference)
     }) else {
     return Err(
       "Find lessons again for this exact task and conditions before choosing guidance.",
     )
   }
-  Ok({ "handoff": handoff, "query": query, "lesson": reference.to_json() })
+  Ok({ "handoff": handoff, "query": query, "lesson": Json(reference) })
 }
 
 ///|
@@ -225,13 +227,11 @@ fn task_guidance_decode(
     !["current", "legacy_unselected"].contains(
       lesson_task_text(result, "currentness"),
     ) ||
-    lesson_task_field(result, "applicability_decision_required") !=
-    true.to_json() {
+    lesson_task_field(result, "applicability_decision_required") != Json(true) {
     return Err("Book did not read back this exact current reviewed guidance")
   }
-  if lesson_task_field(result, "activation_authorized") != false.to_json() ||
-    lesson_task_field(result, "external_side_effects_applied") !=
-    false.to_json() {
+  if lesson_task_field(result, "activation_authorized") != Json(false) ||
+    lesson_task_field(result, "external_side_effects_applied") != Json(false) {
     return Err("Guidance must remain non-authorizing")
   }
   Ok(result)
@@ -255,14 +255,14 @@ async fn post_task_guidance(
 fn task_guidance_export(
   value : Json,
   origin : String,
-  observed_at : Int,
+  observed_at : Int32,
 ) -> Result[Json, String] {
   guard value is Object(fields) else {
     return Err("Guidance readback is unavailable")
   }
   let fields = fields.copy()
-  fields["book_origin"] = origin.to_json()
-  fields["observed_at"] = observed_at.to_json()
+  fields["book_origin"] = Json(origin)
+  fields["observed_at"] = Json(observed_at)
   let selection = Json::object(fields)
   if !task_guidance_export_fits(selection.stringify()) {
     return Err(

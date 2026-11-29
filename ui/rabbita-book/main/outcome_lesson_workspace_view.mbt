@@ -4,7 +4,7 @@ fn lesson_text_field(
   state : OutcomeLessonWorkspace,
   key : String,
   label : String,
-  tall? : Bool = false,
+  tall~ : Bool = false,
 ) -> @rabbita.Html {
   @html.label(style=["display:grid", "gap:5px"], [
     @html.span(label),
@@ -131,7 +131,7 @@ fn lesson_workspace_results(
                   lesson_comparison_action(
                     model.outcome_lessons,
                     "add",
-                    reference=record.record.to_json(),
+                    reference=Json(record.record),
                   ),
                 ),
               ),

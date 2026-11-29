@@ -13,7 +13,7 @@ fn lesson_retained_cases_view(
     Array(values) => values
     _ => []
   }
-  let eligible = lesson_task_field(inspection, "eligible") == true.to_json()
+  let eligible = lesson_task_field(inspection, "eligible") == Json(true)
   @html.section([
     @html.h4("Reuse this lesson's retained teaching examples"),
     @html.p(

@@ -17,11 +17,11 @@ fn lesson_scope_binding(state : OutcomeLessonWorkspace) -> Json {
     None => []
   }
   {
-    "fields": state.fields.to_json(),
+    "fields": Json(state.fields),
     "request": state.request,
     "browser_request": state.browser.request,
     "records": records,
-    "handoff": state.task_guidance.handoff.to_json(),
+    "handoff": Json(state.task_guidance.handoff),
   }
 }
 
@@ -51,7 +51,7 @@ fn lesson_scope_conditions(
 
 ///|
 fn lesson_scope_status(lesson : Json, conditions : Array[Json]) -> String {
-  let actual : Map[String, String] = {}
+  let actual : Map[String, String] = Map([])
   for c in conditions {
     actual[lesson_task_text(c, "key")] = lesson_task_text(c, "value")
   }
@@ -178,7 +178,7 @@ fn lesson_scope_update(
           ..state,
           scope_interview: {
             "binding": binding,
-            "answers": (answers + [condition]).to_json(),
+            "answers": Json(answers + [condition]),
           },
           notice: "Answer staged. Apply answers and find lessons when the conditions are true for this task.",
         },
@@ -194,7 +194,7 @@ fn lesson_scope_update(
           ..state,
           scope_interview: {
             "binding": binding,
-            "answers": answers.filter(c => c != condition).to_json(),
+            "answers": Json(answers.filter(c => c != condition)),
           },
         },
       },

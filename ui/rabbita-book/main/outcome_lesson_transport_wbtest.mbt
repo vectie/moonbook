@@ -10,7 +10,10 @@ extern "js" fn restore_lesson_transport_fixture() -> Unit =
   #| () => { delete globalThis.__lessonResponse; delete globalThis.__lessonCalls; }
 
 ///|
-extern "js" fn lesson_fixture_send(url : String, body : String) -> @js.Promise =
+extern "js" fn lesson_fixture_send(
+  url : String,
+  body : String,
+) -> @js.Promise[@js.Value] =
   #| async (url, body) => {
   #|   globalThis.__lessonCalls.push({url, method: "POST", body: JSON.parse(body)});
   #|   return JSON.stringify({ok: true, status: 200, body: globalThis.__lessonResponse});
@@ -21,7 +24,7 @@ extern "js" fn lesson_transport_calls() -> String =
   #| () => JSON.stringify(globalThis.__lessonCalls)
 
 ///|
-test "lesson GUI calls the exact existing host route with unchanged task context" {
+async test "lesson GUI calls the exact existing host route with unchanged task context" {
   book_test_async(async fn() {
     let query : Json = {
       "contract_version": "moonbook.outcome-lesson-query.v1",

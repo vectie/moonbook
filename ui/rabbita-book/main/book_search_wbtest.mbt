@@ -33,7 +33,7 @@ fn search_test_ready() -> BookSearchState {
 ///|
 fn search_test_html(state : BookSearchState) -> String {
   book_test_render_component(
-    @rabbita.simple_cell(model=state, update=fn(_msg : Msg, old) { old }, view=fn(
+    test_pure_component(model=state, update=fn(_msg : Msg, old) { old }, view=fn(
       emit,
       model,
     ) {
@@ -121,20 +121,15 @@ test "search empty limits no match and escaped titles excerpts page text" {
   assert_true(html.contains("<details><summary>"))
   assert_true(html.contains("Copy context brief"))
   assert_true(html.contains("Download context brief"))
-  assert_eq(
-    book_search_decode(result.to_json().stringify(), "Lunar"),
-    Ok(result),
-  )
-  assert_true(
-    book_search_decode(result.to_json().stringify(), "other") is Err(_),
-  )
+  assert_eq(book_search_decode(Json(result).stringify(), "Lunar"), Ok(result))
+  assert_true(book_search_decode(Json(result).stringify(), "other") is Err(_))
   assert_true(book_search_decode("{}", "Lunar") is Err(_))
-  let unsafe = {
+  let unsafe_input = {
     ..result,
     excerpts: [{ ..result.excerpts[0], citation: "wiki/../outside.md", }],
   }
   assert_true(
-    book_search_decode(unsafe.to_json().stringify(), "Lunar") is Err(_),
+    book_search_decode(Json(unsafe_input).stringify(), "Lunar") is Err(_),
   )
   let empty = { ..result, excerpts: [], }
   assert_true(
@@ -153,7 +148,7 @@ test "search empty limits no match and escaped titles excerpts page text" {
 }
 
 ///|
-extern "js" fn search_native_wire() -> @js.Promise =
+extern "js" fn search_native_wire() -> @js.Promise[@js.Value] =
   #| async () => { const path = globalThis.process?.env?.MOONBOOK_SEARCH_WIRE; return path ? await (await import('node:fs/promises')).readFile(path, 'utf8') : ''; }
 
 ///|
@@ -166,7 +161,7 @@ extern "js" fn search_send_capture(
   method_ : String,
   route : String,
   body : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (fixture, method, route, body) => { fixture.calls.push({method, route, body: JSON.parse(body)}); return JSON.stringify({ok:true,status:200,body:fixture.response}); }
 
 ///|
@@ -184,7 +179,9 @@ extern "js" fn search_export_capture_start() -> @js.Value =
   #| }
 
 ///|
-extern "js" fn search_export_capture_finish(state : @js.Value) -> @js.Promise =
+extern "js" fn search_export_capture_finish(
+  state : @js.Value,
+) -> @js.Promise[@js.Value] =
   #| async state => {
   #|   const result={clipboard:state.clipboard,download:await state.blob.text(),filename:state.filename,clicked:state.click};
   #|   if(state.nav)Object.defineProperty(globalThis,'navigator',state.nav);else delete globalThis.navigator;
@@ -195,7 +192,7 @@ extern "js" fn search_export_capture_finish(state : @js.Value) -> @js.Promise =
   #| }
 
 ///|
-test "real native Book host wire crosses production browser decoder view clipboard and download with exact parity" {
+async test "real native Book host wire crosses production browser decoder view clipboard and download with exact parity" {
   book_test_async(async fn() {
     let text : String = search_native_wire().wait().cast()
     if text.is_empty() {
@@ -229,7 +226,7 @@ test "real native Book host wire crosses production browser decoder view clipboa
     guard book_search_decode(body, question) is Ok(result) else {
       fail("native response failed real decoder")
     }
-    assert_eq(result.excerpts.to_json(), native_excerpts)
+    assert_eq(Json(result.excerpts), native_excerpts)
     assert_eq(result.brief, expected_brief)
     assert_eq(@json.parse(search_captured_calls(fixture)), [
       { "method": "POST", "route": "/api/book/query", "body": payload },

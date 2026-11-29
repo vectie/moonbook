@@ -2,7 +2,7 @@
 fn lesson_practice_matching_rounds(
   session : LessonPracticeSession,
   item : LessonTeachingItem,
-) -> Array[(Int, LessonTeachingItem, LessonPracticeObservation, String)] {
+) -> Array[(Int32, LessonTeachingItem, LessonPracticeObservation, String)] {
   let matches = []
   for round_index, round in lesson_practice_rounds(session) {
     for index, candidate in round.teaching.items {

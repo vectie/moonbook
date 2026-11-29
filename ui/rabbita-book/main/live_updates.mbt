@@ -1,6 +1,6 @@
 ///|
 priv struct BookkeeperReads {
-  request : Int
+  request : Int32
   store_loading : Bool
   authorities_loading : Bool
   store_error : String?
@@ -67,7 +67,7 @@ fn start_workspace_read(
 ///|
 fn finish_bookkeeper_store_read(
   model : Model,
-  request : Int,
+  request : Int32,
   result : Result[BookkeeperStoreSnapshot, Error],
 ) -> Model {
   let reads = model.bookkeeper_reads
@@ -98,7 +98,7 @@ fn finish_bookkeeper_store_read(
 ///|
 fn finish_bookkeeper_authority_read(
   model : Model,
-  request : Int,
+  request : Int32,
   result : Result[BookkeeperAuthorityRegistry, Error],
 ) -> Model {
   let reads = model.bookkeeper_reads

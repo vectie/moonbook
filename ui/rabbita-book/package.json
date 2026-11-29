@@ -1,0 +1,11 @@
+{
+  "name": "moonbook-rabbita",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#test-dom": "./test-dom-harness.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "30.0.0"
+  }
+}

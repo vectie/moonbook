@@ -1,6 +1,6 @@
 ///|
 #warnings("-alert_xss_vulnerable")
-fn ui_icon(name : String, size? : Int = 20) -> @rabbita.Html {
+fn ui_icon(name : String, size~ : Int32 = 20) -> @rabbita.Html {
   let body = match name {
     "overview" =>
       "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/>"

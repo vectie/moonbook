@@ -72,8 +72,8 @@ struct BookkeeperItem {
   tone : String
   summary : String
   owner_route : String
-  evidence_count : Int
-  issue_count : Int
+  evidence_count : Int32
+  issue_count : Int32
   requires_human_review : Bool
   next_action : String
 }
@@ -112,7 +112,7 @@ struct BookkeeperRawRecord {
   requires_human_review : Bool
   next_action : String
   source_product : String
-  recorded_at : Int
+  recorded_at : Int32
   payload : Json
   side_effects_applied : Bool
 }
@@ -127,7 +127,7 @@ struct BookkeeperAuthorityGrant {
   authority_ref : String
   evidence_refs : Array[String]
   active : Bool
-  granted_at : Int
+  granted_at : Int32
 }
 
 ///|
@@ -161,7 +161,7 @@ struct BookkeeperRawReview {
   reviewer : BookkeeperReviewerAuthority
   evidence_refs : Array[BookkeeperEvidenceReference]
   summary : String
-  decided_at : Int
+  decided_at : Int32
   issues : Array[String]
   review_complete : Bool
   side_effects_applied : Bool
@@ -171,7 +171,7 @@ struct BookkeeperRawReview {
 #derive(Debug, FromJson)
 struct BookkeeperStoreSnapshot {
   contract_version : String
-  last_sequence : Int
+  last_sequence : Int32
   records : Array[BookkeeperRawRecord]
   reviews : Array[BookkeeperRawReview]
   envelopes : Array[Json]
@@ -191,7 +191,7 @@ struct BookkeeperReviewDraft {
   reviewer : BookkeeperReviewerAuthority
   evidence_refs : Array[BookkeeperEvidenceReference]
   summary : String
-  decided_at : Int
+  decided_at : Int32
 }
 
 ///|
@@ -227,7 +227,7 @@ struct BookkeeperWorkOrderEgressDraft {
 #derive(Debug, FromJson)
 struct BookkeeperBrowserResponse {
   ok : Bool
-  status : Int
+  status : Int32
   body : String
   error : String?
 }
@@ -277,8 +277,8 @@ struct Model {
   loading : Bool
   state : UiState
   error : String?
-  refresh_count : Int
-  snapshot_request : Int
+  refresh_count : Int32
+  snapshot_request : Int32
   live_reload_endpoint : String?
   locale : InterfaceLocale
   bookkeeper_store : BookkeeperStoreSnapshot?
@@ -301,15 +301,15 @@ enum Msg {
   BookSearch(BookSearchMsg)
   OutcomeLesson(OutcomeLessonMsg)
   DraftRecovery(BookDraftMsg)
-  Loaded(Int, Result[UiState, Error])
+  Loaded(Int32, Result[UiState, Error])
   RetrySnapshot
   RefreshSnapshot
   LiveDataChanged(String)
   LoadedConfig(Result[UiClientConfig, Error])
   SetInterfaceLocale(InterfaceLocale)
   UseSystemInterfaceLocale
-  LoadedBookkeeperStore(Int, Result[BookkeeperStoreSnapshot, Error])
-  LoadedBookkeeperAuthorities(Int, Result[BookkeeperAuthorityRegistry, Error])
+  LoadedBookkeeperStore(Int32, Result[BookkeeperStoreSnapshot, Error])
+  LoadedBookkeeperAuthorities(Int32, Result[BookkeeperAuthorityRegistry, Error])
   SelectBookkeeperItem(BookkeeperItem)
   SelectBookkeeperAuthority(String)
   SetBookkeeperMode(String)
@@ -440,7 +440,7 @@ fn nav_link(
   locale : InterfaceLocale,
   label : String,
   href : String,
-  current? : Bool = false,
+  current~ : Bool = false,
 ) -> @rabbita.Html {
   let icon_name = match href {
     "#overview" => "overview"
@@ -499,7 +499,7 @@ fn nav_link(
 }
 
 ///|
-fn render_chapter_link(chapter : ChapterLink, index : Int) -> @rabbita.Html {
+fn render_chapter_link(chapter : ChapterLink, index : Int32) -> @rabbita.Html {
   let background = if index == 0 {
     "linear-gradient(180deg,rgba(37,99,235,.10),rgba(37,99,235,.04))"
   } else {
@@ -716,7 +716,7 @@ fn metric_card(metric : WorkspaceMetric) -> @rabbita.Html {
 }
 
 ///|
-fn workflow_card(item : WorkflowItem, index : Int) -> @rabbita.Html {
+fn workflow_card(item : WorkflowItem, index : Int32) -> @rabbita.Html {
   let tone = if index == 2 {
     "review"
   } else if index == 3 {
@@ -1085,25 +1085,21 @@ fn governed_work_order_draft(
   }
   if egress {
     Ok(
-      BookkeeperWorkOrderEgressDraft::{
+      Json(BookkeeperWorkOrderEgressDraft::{
         contract_version: "moonbook.bookkeeper.work-order-bridge.v1",
         work_order: record.record,
         work_order_review: review.receipt,
         authority_grant: grant.grant,
-      }
-      .to_json()
-      .stringify(indent=2),
+      }).stringify(indent=2),
     )
   } else {
     Ok(
-      BookkeeperWorkOrderProjectDraft::{
+      Json(BookkeeperWorkOrderProjectDraft::{
         contract_version: "moonbook.bookkeeper.work-order-bridge.v1",
         proposal: record.record,
         proposal_review: review.receipt,
         authority_grant: grant.grant,
-      }
-      .to_json()
-      .stringify(indent=2),
+      }).stringify(indent=2),
     )
   }
 }
@@ -1114,7 +1110,7 @@ extern "js" fn bookkeeper_nonce() -> String = "()=>{const id=globalThis.crypto?.
 
 ///|
 #cfg(target="js")
-extern "js" fn bookkeeper_unix_seconds() -> Int = "()=>Math.floor(Date.now()/1000)"
+extern "js" fn bookkeeper_unix_seconds() -> Int32 = "()=>Math.floor(Date.now()/1000)"
 
 ///|
 fn review_draft_for_selection(model : Model, requested : String) -> String? {
@@ -1159,7 +1155,7 @@ fn review_draft_for_selection(model : Model, requested : String) -> String? {
     summary: book_draft_default_summary(requested),
     decided_at: bookkeeper_unix_seconds(),
   }
-  Some(draft.to_json().stringify(indent=2))
+  Some(Json(draft).stringify(indent=2))
 }
 
 ///|
@@ -1757,7 +1753,10 @@ test {
 }
 
 ///|
-fn fetch_ui_state_cmd(emit : @rabbita.Emit[Msg], request : Int) -> @rabbita.Cmd {
+fn fetch_ui_state_cmd(
+  emit : @rabbita.Emit[Msg],
+  request : Int32,
+) -> @rabbita.Cmd {
   @http.get("./moonbook-ui-state.json").expect_json(
     emit.map(fn(result) { Loaded(request, result) }),
   )
@@ -1773,7 +1772,7 @@ fn fetch_ui_config_cmd(emit : @rabbita.Emit[Msg]) -> @rabbita.Cmd {
 ///|
 fn fetch_bookkeeper_store_cmd(
   emit : @rabbita.Emit[Msg],
-  request : Int,
+  request : Int32,
 ) -> @rabbita.Cmd {
   @http.get("/api/bookkeeper/state").expect_json(
     emit.map(fn(result) { LoadedBookkeeperStore(request, result) }),
@@ -1783,7 +1782,7 @@ fn fetch_bookkeeper_store_cmd(
 ///|
 fn fetch_bookkeeper_authorities_cmd(
   emit : @rabbita.Emit[Msg],
-  request : Int,
+  request : Int32,
 ) -> @rabbita.Cmd {
   @http.get("/api/bookkeeper/authorities").expect_json(
     emit.map(fn(result) { LoadedBookkeeperAuthorities(request, result) }),
@@ -1803,7 +1802,10 @@ fn bookkeeper_mutation_route(mode : String) -> String {
 }
 
 ///|
-extern "js" fn post_bookkeeper_json(url : String, body : String) -> @js.Promise =
+extern "js" fn post_bookkeeper_json(
+  url : String,
+  body : String,
+) -> @js.Promise[@js.Value] =
   #| async (url, body) => {
   #|   try {
   #|     const response = await fetch(url, {
@@ -1823,7 +1825,7 @@ extern "js" fn post_bookkeeper_json(url : String, body : String) -> @js.Promise 
 
 ///|
 async fn await_bookkeeper_response(
-  promise : @js.Promise,
+  promise : @js.Promise[@js.Value],
 ) -> BookkeeperBrowserResponse noraise {
   let text : String = promise.wait().cast() catch {
       error =>
@@ -1842,9 +1844,11 @@ async fn post_bookkeeper_mutation(
   let response = await_bookkeeper_response(
     post_bookkeeper_json(route, payload.stringify()),
   )
-  let decoded : Result[BookkeeperMutationResult, Error] = (try Ok(@json.from_json(
-    @json.parse(response.body),
-  )) catch { error => Err(error) })
+  let decoded : Result[BookkeeperMutationResult, Error] = Ok(
+    @json.from_json(@json.parse(response.body)),
+  ) catch {
+    error => Err(error)
+  }
   match decoded {
     Ok(result) =>
       if response.ok {
@@ -1873,7 +1877,7 @@ fn submit_bookkeeper_mutation_cmd(
   mode : String,
   payload : Json,
 ) -> @rabbita.Cmd {
-  @rabbita.perform(result => emit(BookkeeperMutationFinished(result)), fn() noraise {
+  @rabbita.perform(result => emit(BookkeeperMutationFinished(result)), async fn() noraise {
     post_bookkeeper_mutation(bookkeeper_mutation_route(mode), payload)
   })
 }
@@ -1888,9 +1892,11 @@ async fn post_bookkeeper_replay() -> Result[BookkeeperStoreSnapshot, String] nor
       response.error.unwrap_or("Replay failed with HTTP \{response.status}"),
     )
   }
-  let decoded : Result[BookkeeperStoreSnapshot, Error] = (try Ok(@json.from_json(
-    @json.parse(response.body),
-  )) catch { error => Err(error) })
+  let decoded : Result[BookkeeperStoreSnapshot, Error] = Ok(
+    @json.from_json(@json.parse(response.body)),
+  ) catch {
+    error => Err(error)
+  }
   match decoded {
     Ok(snapshot) => Ok(snapshot)
     Err(error) => Err("Replay returned invalid state: \{error}")
@@ -1899,7 +1905,7 @@ async fn post_bookkeeper_replay() -> Result[BookkeeperStoreSnapshot, String] nor
 
 ///|
 fn replay_bookkeeper_cmd(emit : @rabbita.Emit[Msg]) -> @rabbita.Cmd {
-  @rabbita.perform(result => emit(BookkeeperReplayFinished(result)), fn() noraise {
+  @rabbita.perform(result => emit(BookkeeperReplayFinished(result)), async fn() noraise {
     post_bookkeeper_replay()
   })
 }
@@ -2155,9 +2161,9 @@ fn update_core(
       if model.bookkeeper_busy {
         return (@rabbita.none, model)
       }
-      let parsed : Result[Json, Error] = (try Ok(@json.parse(
-        model.bookkeeper_draft,
-      )) catch { error => Err(error) })
+      let parsed : Result[Json, Error] = Ok(@json.parse(model.bookkeeper_draft)) catch {
+        error => Err(error)
+      }
       match parsed {
         Ok(payload) =>
           (
@@ -2245,46 +2251,61 @@ fn update_core(
 }
 
 ///|
+priv struct AppModel(Model)
+
+///|
+impl Eq for AppModel with fn equal(_, _) {
+  false
+}
+
+///|
 fn main {
   let locale = initial_interface_locale()
-  let (emit, cell) = @rabbita.cell_with_emit(
-    model={
-      loading: true,
-      state: empty_snapshot_state(),
-      error: None,
-      refresh_count: 0,
-      snapshot_request: 1,
-      live_reload_endpoint: None,
-      locale,
-      bookkeeper_store: None,
-      bookkeeper_authorities: None,
-      bookkeeper_reads: initial_bookkeeper_reads(),
-      selected_bookkeeper_record: None,
-      selected_bookkeeper_authority: None,
-      bookkeeper_mode: "ingress",
-      bookkeeper_draft: bookkeeper_mode_template("ingress"),
-      bookkeeper_busy: false,
-      bookkeeper_notice: None,
-      draft_recovery: initial_book_draft_recovery(),
-      outcome_lessons: initial_outcome_lesson_workspace(),
-      book_search: book_search_initial(),
-      wiki_review: wiki_review_initial_state(
-        restore_id=wiki_review_url_hint(wiki_review_browser_url()),
-      ),
-    },
-    update~,
-    view=(emit, model) => render_page(emit, model),
-  )
-  let app = @rabbita.new(cell)
-  app.with_init(
-    @rabbita.batch([
-      fetch_ui_state_cmd(emit, 1),
-      fetch_ui_config_cmd(emit),
-      fetch_bookkeeper_store_cmd(emit, 1),
-      fetch_bookkeeper_authorities_cmd(emit, 1),
-      wiki_review_effect_cmd(emit, LoadQueue(1)),
-      emit(OutcomeLesson(Browser(Reload))),
-    ]),
-  )
+  let app = @rabbita.new(() => {
+    let (model, emit) = @rabbita.create_state_with_init(
+      init=emit => {
+        let initial = {
+          loading: true,
+          state: empty_snapshot_state(),
+          error: None,
+          refresh_count: 0,
+          snapshot_request: 1,
+          live_reload_endpoint: None,
+          locale,
+          bookkeeper_store: None,
+          bookkeeper_authorities: None,
+          bookkeeper_reads: initial_bookkeeper_reads(),
+          selected_bookkeeper_record: None,
+          selected_bookkeeper_authority: None,
+          bookkeeper_mode: "ingress",
+          bookkeeper_draft: bookkeeper_mode_template("ingress"),
+          bookkeeper_busy: false,
+          bookkeeper_notice: None,
+          draft_recovery: initial_book_draft_recovery(),
+          outcome_lessons: initial_outcome_lesson_workspace(),
+          book_search: book_search_initial(),
+          wiki_review: wiki_review_initial_state(
+            restore_id=wiki_review_url_hint(wiki_review_browser_url()),
+          ),
+        }
+        (
+          AppModel(initial),
+          @rabbita.batch([
+            fetch_ui_state_cmd(emit, 1),
+            fetch_ui_config_cmd(emit),
+            fetch_bookkeeper_store_cmd(emit, 1),
+            fetch_bookkeeper_authorities_cmd(emit, 1),
+            wiki_review_effect_cmd(emit, LoadQueue(1)),
+            emit(OutcomeLesson(Browser(Reload))),
+          ]),
+        )
+      },
+      update=(model, message, emit) => {
+        let (command, next) = update(emit, message, model.0)
+        (AppModel(next), command)
+      },
+    )
+    model.map(model => render_page(emit, model.0))
+  })
   app.mount("app")
 }

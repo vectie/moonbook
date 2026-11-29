@@ -1,7 +1,7 @@
 ///|
 priv struct SavedLessonReturn {
   selected : BookkeeperRecordReference?
-  observed_at : Int
+  observed_at : Int32
   notice : String
 }
 
@@ -43,7 +43,7 @@ fn saved_lesson_receipt_valid(receipt : Json, handoff : Json) -> Bool {
       "title": String(title),
       "state": String(state),
       "currentness": String(currentness),
-      "journal_sequence": Number(sequence),
+      "journal_sequence": Number(sequence, ..),
       "activation_authorized": false,
       "external_side_effects_applied": false,
       "customer_acceptance": "not_asserted",
@@ -85,7 +85,7 @@ fn saved_lesson_receipt_valid(receipt : Json, handoff : Json) -> Bool {
       "receipt": reference,
       "disposition": String(disposition),
       "reviewer_id": String(reviewer),
-      "decided_at": Number(at),
+      "decided_at": Number(at, ..),
       ..
     } &&
     saved_lesson_reference(reference) is Some(_) &&
@@ -118,7 +118,7 @@ fn saved_lesson_selected(
 ) -> Json? {
   guard reference is Some(reference) else { return None }
   let matches = saved_lesson_receipts(readback).filter(receipt => {
-    lesson_task_field(receipt, "lesson") == reference.to_json() &&
+    lesson_task_field(receipt, "lesson") == Json(reference) &&
     saved_lesson_receipt_valid(receipt, lesson_task_field(readback, "handoff"))
   })
   if matches.length() == 1 {
@@ -133,7 +133,7 @@ fn saved_lesson_return_received(
   state : SavedLessonReturn,
   readback : Json,
   requested : String,
-  observed_at : Int,
+  observed_at : Int32,
 ) -> SavedLessonReturn {
   let requested = @json.parse(requested) catch { _ => Json::null() }
   let chosen = saved_lesson_reference(requested)
@@ -159,7 +159,7 @@ fn saved_lesson_return_received(
 fn saved_lesson_return_wrapper(
   receipt : Json,
   origin : String,
-  observed_at : Int,
+  observed_at : Int32,
 ) -> Json {
   {
     "contract_version": "moonbook.saved-lesson-return.v1",

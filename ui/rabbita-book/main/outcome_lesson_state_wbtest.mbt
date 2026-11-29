@@ -1,6 +1,6 @@
 ///|
 fn lesson_workspace_fixture() -> OutcomeLessonWorkspace {
-  let source = draft_test_record("assessment").record.to_json()
+  let source = Json(draft_test_record("assessment").record)
   let initial = initial_outcome_lesson_workspace()
   let prepared = {
     ..initial,
@@ -123,7 +123,7 @@ test "lesson workspace provides ordinary author retrieve controls and truthful e
   }
   let model = { ..draft_test_model(), outcome_lessons: state, }
   let html = book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_msg : Msg, old) { old },
       view=outcome_lesson_workspace_view,

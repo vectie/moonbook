@@ -9,6 +9,8 @@ priv struct LessonEvolutionCase {
 }
 
 ///|
+// Whitebox comparison fixtures also inspect the exact line representation.
+#warnings("-unused_value")
 #derive(Debug, Eq, ToJson)
 priv struct LessonEvolutionLine {
   kind : String
@@ -38,7 +40,7 @@ fn lesson_evolution_lines(
       table[i][j] = if a[i] == b[j] {
         table[i + 1][j + 1] + 1
       } else {
-        Int::max(table[i + 1][j], table[i][j + 1])
+        Int32::max(table[i + 1][j], table[i][j + 1])
       }
     }
   }
@@ -78,7 +80,7 @@ fn lesson_evolution_conditions(value : Json) -> Result[Json, String] {
     }
     clean.push({ "key": key, "value": value })
   }
-  Ok(clean.to_json())
+  Ok(Json(clean))
 }
 
 ///|
@@ -297,10 +299,10 @@ fn lesson_evolution_capture(
     "source_references": Json::object(references),
     "review_status": status,
     "current_at_load": current == Some(version.lesson.record),
-    "reviews": reviews.to_json(),
+    "reviews": Json(reviews),
     "supersedes": supersedes,
     "author_rationale": lesson_evolution_rationale(version.lesson),
-    "cases": cases.to_json(),
+    "cases": Json(cases),
     "cases_notice": cases_notice,
   })
 }
@@ -310,9 +312,9 @@ fn lesson_evolution_set_delta(before : Json, after : Json) -> Json {
   let a = lesson_evolution_array(before)
   let b = lesson_evolution_array(after)
   {
-    "removed": a.filter(v => !b.contains(v)).to_json(),
-    "added": b.filter(v => !a.contains(v)).to_json(),
-    "unchanged": a.filter(v => b.contains(v)).to_json(),
+    "removed": Json(a.filter(v => !b.contains(v))),
+    "added": Json(b.filter(v => !a.contains(v))),
+    "unchanged": Json(a.filter(v => b.contains(v))),
   }
 }
 
@@ -402,10 +404,12 @@ fn lesson_evolution_report(
     } else {
       "Reader-selected comparison; no direct predecessor relationship is asserted. Version names are not chronological ordering."
     },
-    "guidance_lines": lesson_evolution_lines(
-      lesson_task_text(before, "guidance"),
-      lesson_task_text(after, "guidance"),
-    ).to_json(),
+    "guidance_lines": Json(
+      lesson_evolution_lines(
+        lesson_task_text(before, "guidance"),
+        lesson_task_text(after, "guidance"),
+      ),
+    ),
     "required_conditions": lesson_evolution_set_delta(
       lesson_task_field(before, "applicability"),
       lesson_task_field(after, "applicability"),
@@ -414,10 +418,12 @@ fn lesson_evolution_report(
       lesson_task_field(before, "invalidation"),
       lesson_task_field(after, "invalidation"),
     ),
-    "teaching_cases": lesson_evolution_case_delta(
-      lesson_task_field(before, "cases"),
-      lesson_task_field(after, "cases"),
-    ).to_json(),
+    "teaching_cases": Json(
+      lesson_evolution_case_delta(
+        lesson_task_field(before, "cases"),
+        lesson_task_field(after, "cases"),
+      ),
+    ),
     "model_executed": false,
     "activation_authorized": false,
     "interpretation": "A read-only comparison of captured records. Text changes, named review and operator-reported examples do not by themselves demonstrate improvement, factual truth, customer outcome or new authority. Current labels apply only to the loaded history.",

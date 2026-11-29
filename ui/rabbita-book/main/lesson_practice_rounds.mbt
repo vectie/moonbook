@@ -1,4 +1,6 @@
 ///|
+// Nested in sessions inspected and compared by whitebox fixtures.
+#warnings("-unused_value")
 #derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonPracticeRound {
   learner : String

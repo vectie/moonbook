@@ -15,7 +15,6 @@ fn merge_fixture() -> (BookCollectionState, BookCollectionArchive) {
     },
   }
   let extra = {
-    ..first,
     title: "Incoming decision",
     note: "Keep this new note.",
     page: {
@@ -48,7 +47,7 @@ fn merge_ready(
 ) -> BookCollectionState {
   let draft = book_collection_reduce(
       current,
-      ArchiveDraft(archive.to_json().stringify()),
+      ArchiveDraft(Json(archive).stringify()),
     ).0
   book_collection_reduce(
     draft,
@@ -129,7 +128,7 @@ test "combine requires all collision choices and treats different notes as a con
   let (current, archive) = merge_fixture()
   let draft = book_collection_reduce(
       current,
-      ArchiveDraft(archive.to_json().stringify()),
+      ArchiveDraft(Json(archive).stringify()),
     ).0
   let unchanged = merge_apply(draft)
   assert_eq(unchanged.items, current.items)
@@ -142,7 +141,7 @@ test "combine requires all collision choices and treats different notes as a con
   }
   let draft = book_collection_reduce(
       current,
-      ArchiveDraft(notes_only.to_json().stringify()),
+      ArchiveDraft(Json(notes_only).stringify()),
     ).0
   assert_eq(merge_apply(draft).items, current.items)
   let merged = merge_apply(merge_ready(current, notes_only, false))
@@ -150,7 +149,7 @@ test "combine requires all collision choices and treats different notes as a con
   let identical = { ..archive, items: current.items, history: [], }
   let draft = book_collection_reduce(
       current,
-      ArchiveDraft(identical.to_json().stringify()),
+      ArchiveDraft(Json(identical).stringify()),
     ).0
   let merged = merge_apply(draft)
   assert_eq(merged.items, current.items)
@@ -215,7 +214,7 @@ test "combine old previews edits cancelled choices changed input and replay neve
   assert_eq(merge_apply(cancel).history, current.history)
   let late = book_collection_reduce(
       cancel,
-      ArchiveRead(ready.import_request, Ok(archive.to_json().stringify())),
+      ArchiveRead(ready.import_request, Ok(Json(archive).stringify())),
     ).0
   assert_eq(late.import_request, cancel.import_request)
 }
@@ -230,7 +229,7 @@ test "combine limits are all or nothing and v1 archives append with empty histor
   let full = { ..current, items: many, }
   let draft = book_collection_reduce(
       full,
-      ArchiveDraft(archive.to_json().stringify()),
+      ArchiveDraft(Json(archive).stringify()),
     ).0
   assert_eq(merge_apply(draft).items, full.items)
   let full_history = { ..current, history: Array::make(48, current.items[0]), }
@@ -254,7 +253,7 @@ test "combine limits are all or nothing and v1 archives append with empty histor
     "schema": "moonbook.research-collection.v1",
     "title": "Legacy",
     "purpose": "",
-    "items": [archive.items[1]].to_json(),
+    "items": Json([archive.items[1]]),
   }
   let draft = book_collection_reduce(current, ArchiveDraft(legacy.stringify())).0
   let merged = merge_apply(draft)
@@ -269,14 +268,14 @@ extern "js" fn merge_write_evidence(
   combined : String,
   brief : String,
   html : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (current,incoming,combined,brief,html)=>{const root=process.env.MOONBOOK_MERGE_EVIDENCE;if(!root)return false;const fs=await import("node:fs/promises");for(const [name,data] of Object.entries({"current-session.json":current,"incoming-session.json":incoming,"combined-session.json":combined,"combined-brief.md":brief,"combination-preview.html":html}))await fs.writeFile(root+"/"+name,data);return true;}
 
 ///|
-test "combine production file reader JSON Blob escaped preview and edited Markdown Blob" {
+async test "combine production file reader JSON Blob escaped preview and edited Markdown Blob" {
   book_test_async(async fn() {
     let (current, archive) = merge_fixture()
-    let incoming = archive.to_json().stringify(indent=2)
+    let incoming = Json(archive).stringify(indent=2)
     archive_file_capture_start(incoming)
     let opened : String = book_collection_archive_open().wait().cast()
     archive_file_capture_finish()

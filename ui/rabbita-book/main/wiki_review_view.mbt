@@ -1,5 +1,5 @@
 ///|
-fn wiki_review_notice(text : String, error? : Bool = false) -> @rabbita.Html {
+fn wiki_review_notice(text : String, error~ : Bool = false) -> @rabbita.Html {
   @html.p(
     attrs=@html.Attrs::build()
       .role(if error { "alert" } else { "status" })
@@ -169,8 +169,8 @@ fn wiki_review_detail_view(
 fn wiki_review_panel(
   emit : @rabbita.Emit[Msg],
   state : WikiReviewState,
-  title? : String = "Local Book review queue",
-  subtitle? : String = "Inspect an exact queued review, read its source and evidence, then explicitly approve or reject it in this Book.",
+  title~ : String = "Local Book review queue",
+  subtitle~ : String = "Inspect an exact queued review, read its source and evidence, then explicitly approve or reject it in this Book.",
 ) -> @rabbita.Html {
   let review_emit = emit.map(message => WikiReview(message))
   let busy = state.pending is Some(_)

@@ -17,7 +17,7 @@ fn book_collection_archive(state : BookCollectionState) -> String {
     items: state.items,
     history: state.history,
   }
-  archive.to_json().stringify(indent=2) + "\n"
+  Json(archive).stringify(indent=2) + "\n"
 }
 
 ///|
@@ -49,8 +49,8 @@ fn book_collection_decode_archive(
       }
       let fields = fields.copy()
       fields["schema"] = "moonbook.research-collection.v2"
-      fields["history"] = ([] : Array[Json]).to_json()
-      fields.to_json()
+      fields["history"] = Json(([] : Array[Json]))
+      Json(fields)
     }
     _ => value
   }
@@ -71,7 +71,7 @@ fn book_collection_decode_archive(
       "Collection title, synthesis or selection count exceeds the supported limits. Current collection kept.",
     )
   }
-  let citations : Map[String, Bool] = {}
+  let citations : Map[String, Bool] = Map([])
   for item in archive.items {
     guard !citations.contains(item.page.citation) else {
       return Err("Duplicate citation in archive. Current collection kept.")
@@ -109,7 +109,9 @@ fn book_collection_decode_archive(
 }
 
 ///|
-extern "js" fn book_collection_archive_download(text : String) -> @js.Promise =
+extern "js" fn book_collection_archive_download(
+  text : String,
+) -> @js.Promise[@js.Value] =
   #| async text => {
   #|   const blob = new Blob([text], {type:"application/json;charset=utf-8"});
   #|   const url = URL.createObjectURL(blob); const link = document.createElement("a");
@@ -119,7 +121,7 @@ extern "js" fn book_collection_archive_download(text : String) -> @js.Promise =
   #| }
 
 ///|
-extern "js" fn book_collection_archive_open() -> @js.Promise =
+extern "js" fn book_collection_archive_open() -> @js.Promise[@js.Value] =
   #| () => new Promise((resolve,reject) => {
   #|   const input=document.createElement("input"); input.type="file"; input.accept=".json,application/json";
   #|   let done=false; const finish=(text,error)=>{if(done)return;done=true;clearTimeout(timer);error?reject(error):resolve(text);};

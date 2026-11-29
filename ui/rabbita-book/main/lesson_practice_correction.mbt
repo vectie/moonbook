@@ -1,7 +1,7 @@
 ///|
 priv struct LessonPracticeCorrection {
-  index : Int
-  round : Int
+  index : Int32
+  round : Int32
   kind : String
   name : String
   required : String
@@ -10,8 +10,8 @@ priv struct LessonPracticeCorrection {
 
 ///|
 priv enum LessonPracticeCorrectionMsg {
-  Choose(Int)
-  ChooseRound(Int, Int)
+  Choose(Int32)
+  ChooseRound(Int32, Int32)
   Edit(String, String)
   OpenHistory
   AddCase
@@ -21,8 +21,8 @@ priv enum LessonPracticeCorrectionMsg {
 ///|
 fn lesson_practice_correction_source(
   session : LessonPracticeSession,
-  index : Int,
-  round? : Int = session.previous_rounds.length(),
+  index : Int32,
+  round~ : Int32 = session.previous_rounds.length(),
 ) -> Json {
   let capture = lesson_practice_rounds(session)[round]
   let item = capture.teaching.items[index]
@@ -90,7 +90,7 @@ fn lesson_practice_correction_ready(
     { "kind": "inspect" },
     request_id=state.request,
   )
-  lesson_task_field(inspected, "current") == true.to_json() &&
+  lesson_task_field(inspected, "current") == Json(true) &&
   history.versions.any(version => {
     version.lesson.record == item.snapshot.reference &&
     lesson_history_accepted(version) &&
@@ -131,8 +131,8 @@ fn lesson_practice_correction_owner(model : Model) -> Json {
 fn lesson_practice_correction_update(
   emit : @rabbita.Emit[Msg],
   model : Model,
-  revision : Int,
-  request : Int,
+  revision : Int32,
+  request : Int32,
   owner : Json,
   action : LessonPracticeCorrectionMsg,
 ) -> (@rabbita.Cmd, Model) {

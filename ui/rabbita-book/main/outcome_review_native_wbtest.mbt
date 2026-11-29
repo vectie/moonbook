@@ -1,5 +1,5 @@
 ///|
-extern "js" fn outcome_native_fixture_read() -> @js.Promise =
+extern "js" fn outcome_native_fixture_read() -> @js.Promise[@js.Value] =
   #| async () => {const path=globalThis.process?.env?.MOONBOOK_OUTCOME_UI_FIXTURE;if(!path)return '';const fs=await import('node:fs/promises');return await fs.readFile(path,'utf8');}
 
 ///|
@@ -26,7 +26,7 @@ extern "js" fn outcome_native_fixture_restore() =
   #| () => {globalThis.fetch=globalThis.__bookOutcomeWire.oldFetch;delete globalThis.__bookOutcomeWire;}
 
 ///|
-extern "js" fn outcome_native_fixture_tick() -> @js.Promise =
+extern "js" fn outcome_native_fixture_tick() -> @js.Promise[@js.Value] =
   #| () => new Promise(resolve=>setTimeout(resolve,0))
 
 ///|
@@ -34,11 +34,13 @@ extern "js" fn outcome_native_fixture_requests() -> String =
   #| () => {const requests=globalThis.__bookOutcomeWire.requests;return JSON.stringify({import_request:requests.find(r=>r.url==='/api/bookkeeper/lessons/outcome-import')?.body,continue_request:requests.find(r=>r.url==='/api/bookkeeper/lessons/outcome-continue')?.body,requests});}
 
 ///|
-extern "js" fn outcome_native_fixture_write(text : String) -> @js.Promise =
+extern "js" fn outcome_native_fixture_write(
+  text : String,
+) -> @js.Promise[@js.Value] =
   #| async text=>{const output=globalThis.process?.env?.MOONBOOK_OUTCOME_UI_REQUESTS;if(!output)return;const fs=await import('node:fs/promises');await fs.writeFile(output,text);}
 
 ///|
-test "serialized native outcome fixture drives actual UI commands and accepted review refresh" {
+async test "serialized native outcome fixture drives actual UI commands and accepted review refresh" {
   book_test_async(async fn() {
     let wire : String = outcome_native_fixture_read().wait().cast()
     if wire.is_empty() {
@@ -89,9 +91,8 @@ test "serialized native outcome fixture drives actual UI commands and accepted r
     }
     outcome_native_fixture_install(wire, minimal_ui.stringify())
     defer outcome_native_fixture_restore()
-    let scheduler : LiveTestScheduler = {
-      hooks: { url_request: None, url_changed: None, },
-    }
+    let (scheduler, close_host) = fixture_command_host()
+    defer close_host()
     let cell = Ref(original)
     fn dispatch(message : Msg) -> @rabbita.Cmd {
       let (command, next) = update(
@@ -100,7 +101,7 @@ test "serialized native outcome fixture drives actual UI commands and accepted r
         cell.val,
       )
       cell.val = next
-      @cmd.Scheduler::add(scheduler, command)
+      fixture_run_command(scheduler, command)
       @rabbita.none
     }
     ignore(dispatch(OutcomeLesson(OutcomeReview(SaveOutcome))))
@@ -163,7 +164,7 @@ test "serialized native outcome fixture drives actual UI commands and accepted r
     )
     outcome_test_drafts_kept(original, cell.val)
     let html = book_test_render_component(
-      @rabbita.simple_cell(
+      test_pure_component(
         model=cell.val,
         update=fn(_ : Msg, old) { old },
         view=outcome_lesson_workspace_view,

@@ -1,5 +1,7 @@
 ///|
-#derive(Eq, Debug)
+// These private diagnostic/equality implementations are also used by whitebox fixtures.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv enum SnapshotStatus {
   Loading
   Current
@@ -95,7 +97,7 @@ fn start_snapshot_read(
 ///|
 fn finish_snapshot_read(
   model : Model,
-  request : Int,
+  request : Int32,
   result : Result[UiState, Error],
 ) -> Model {
   if !model.loading || request != model.snapshot_request {

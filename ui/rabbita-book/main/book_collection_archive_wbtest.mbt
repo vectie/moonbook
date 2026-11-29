@@ -95,10 +95,10 @@ test "portable collection invalid archives keep existing work and imported text 
   for
     text in [
       "not json",
-      { ..archive, schema: "future", }.to_json().stringify(),
-      { ..archive, items: archive.items + archive.items, }.to_json().stringify(),
-      { ..archive, purpose: "x".repeat(4001), }.to_json().stringify(),
-      {
+      Json({ ..archive, schema: "future", }).stringify(),
+      Json({ ..archive, items: archive.items + archive.items, }).stringify(),
+      Json({ ..archive, purpose: "x".repeat(4001), }).stringify(),
+      Json({
         ..archive,
         items: [
           {
@@ -106,9 +106,7 @@ test "portable collection invalid archives keep existing work and imported text 
             page: { ..archive.items[0].page, content: "x".repeat(1048577), },
           },
         ],
-      }
-      .to_json()
-      .stringify(),
+      }).stringify(),
     ] {
     let preview = book_search_reduce(state, Collection(ArchiveDraft(text))).0
     let rejected = book_search_reduce(preview, Collection(ResumeArchive)).0
@@ -121,7 +119,7 @@ test "portable collection invalid archives keep existing work and imported text 
   let hostile = { ..archive, title: "<script>alert(1)</script>", }
   let preview = book_search_reduce(
       state,
-      Collection(ArchiveDraft(hostile.to_json().stringify())),
+      Collection(ArchiveDraft(Json(hostile).stringify())),
     ).0
   assert_false(search_test_html(preview).contains("<script>alert(1)</script>"))
   assert_true(
@@ -136,7 +134,7 @@ test "portable collection invalid archives keep existing work and imported text 
 extern "js" fn archive_write_evidence(
   archive : String,
   brief : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (archive,brief)=>{const root=process.env.MOONBOOK_ARCHIVE_EVIDENCE;if(!root)throw new Error("evidence path required");const fs=await import("node:fs/promises");await fs.writeFile(root+"/portable-collection.json",archive);await fs.writeFile(root+"/resumed-brief.md",brief);return true;}
 
 ///|
@@ -148,7 +146,7 @@ extern "js" fn archive_file_capture_finish() -> Unit =
   #| ()=>{globalThis.document=globalThis.__archiveOldDocument;delete globalThis.__archiveOldDocument;}
 
 ///|
-test "portable collection actual native inspection save Blob reopen resume and edit" {
+async test "portable collection actual native inspection save Blob reopen resume and edit" {
   book_test_async(async fn() {
     let input : String = collection_native_wire().wait().cast()
     guard @json.parse(input)

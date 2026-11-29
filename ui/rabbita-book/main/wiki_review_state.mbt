@@ -35,7 +35,7 @@ struct WikiReviewChoice {
 ///|
 #derive(Debug)
 struct WikiReviewPending {
-  request : Int
+  request : Int32
   choice : WikiReviewChoice
 }
 
@@ -53,16 +53,16 @@ struct WikiReviewState {
   items : Array[WikiReviewItem]
   queue_loading : Bool
   queue_loaded : Bool
-  queue_request : Int
+  queue_request : Int32
   queue_error : String?
   selected_id : String?
   detail : WikiReviewDetail?
   detail_loading : Bool
-  detail_request : Int
+  detail_request : Int32
   detail_error : String?
   confirmation : WikiReviewChoice?
   pending : WikiReviewPending?
-  next_request : Int
+  next_request : Int32
   notice : String?
   readback : WikiReviewChoice?
   readback_notice : String?
@@ -73,27 +73,27 @@ struct WikiReviewState {
 enum WikiReviewMsg {
   Reload
   LiveRefresh
-  QueueLoaded(Int, Result[Array[WikiReviewItem], String])
+  QueueLoaded(Int32, Result[Array[WikiReviewItem], String])
   Select(String)
-  DetailLoaded(Int, String, Result[WikiReviewDetail, String])
+  DetailLoaded(Int32, String, Result[WikiReviewDetail, String])
   Prepare(WikiReviewChoice)
   Cancel
   Confirm(WikiReviewChoice)
-  Resolved(Int, Result[WikiReviewResolution, String])
+  Resolved(Int32, Result[WikiReviewResolution, String])
 }
 
 ///|
 #derive(Debug)
 enum WikiReviewEffect {
-  LoadQueue(Int)
-  LoadDetail(Int, String)
-  Resolve(Int, WikiReviewChoice)
+  LoadQueue(Int32)
+  LoadDetail(Int32, String)
+  Resolve(Int32, WikiReviewChoice)
   RefreshSnapshot
   RememberSelection(String)
 }
 
 ///|
-fn wiki_review_initial_state(restore_id? : String = "") -> WikiReviewState {
+fn wiki_review_initial_state(restore_id~ : String = "") -> WikiReviewState {
   {
     items: [],
     queue_loading: true,

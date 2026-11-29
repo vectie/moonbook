@@ -2,7 +2,7 @@
 extern "js" fn book_collection_export(
   text : String,
   download : Bool,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (text, download) => {
   #|   if (!download) { await navigator.clipboard.writeText(text); return "Research brief copied. Keep a downloaded copy before leaving."; }
   #|   const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });

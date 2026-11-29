@@ -7,9 +7,9 @@ fn lesson_case_csv_view(
   guard state.history.change is Some(change) else { return @html.nothing }
   let intake = lesson_task_field(change.revision_rehearsal, "intake")
   let preview = lesson_task_field(intake, "preview")
-  let current = lesson_task_field(inspection, "current") == true.to_json()
+  let current = lesson_task_field(inspection, "current") == Json(true)
   let preview_current = lesson_task_field(inspection, "csv_preview_current") ==
-    true.to_json()
+    Json(true)
   let input_error = lesson_task_text(intake, "input_error")
   let errors = match lesson_task_field(preview, "errors") {
     Array(values) => values
@@ -138,7 +138,7 @@ fn lesson_case_csv_view(
             disabled=state.pending ||
               !current ||
               !preview_current ||
-              lesson_task_field(preview, "ready") != true.to_json(),
+              lesson_task_field(preview, "ready") != Json(true),
             on_click=emit(act("csv_import", "")),
             "Import exact previewed cases",
           ),

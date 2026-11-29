@@ -18,7 +18,6 @@ import {
   "vectie/moonlib/moonsuite",
   "vectie/moonlib/os",
   "moonbitlang/x/path",
-  "moonbitlang/x/sys",
 }
 
 supported_targets = "native"

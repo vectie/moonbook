@@ -60,7 +60,7 @@ test "task handoff hydrates typed retrieval without retyping and keeps existing 
     payload
     is {
       "target_task": { "record_id": "task-fixture", "record_version": "3", .. },
-      "conditions": [{ "key": "project_id", "value": "project-fixture" }],
+      "conditions": [{ "key": "project_id", "value": "project-fixture", .. }],
       ..
     },
   )
@@ -127,7 +127,7 @@ test "task handoff is visible as real GUI with exact binding source and explicit
     },
   }
   let html = book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_msg : Msg, old) { old },
       view=outcome_lesson_workspace_view,
@@ -164,7 +164,7 @@ extern "js" fn lesson_receiver_test_listening(
   #| b => !!b.listener
 
 ///|
-test "direct receiver checks actual opener exact origin and nonce before reading payload" {
+async test "direct receiver checks actual opener exact origin and nonce before reading payload" {
   book_test_async(async fn() {
     let browser = lesson_receiver_test_browser()
     let promise = lesson_receive_task_on(browser)
@@ -208,11 +208,11 @@ test "task handoff ignores stale receiver completion without replacing current d
 extern "js" fn task_handoff_http_fixture(
   url : String,
   body : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (url,body) => JSON.stringify({ok:url==='/api/bookkeeper/lessons/task-handoff',status:200,body:JSON.stringify({schema:'moonbook.outcome-lesson-operation.v1',ok:true,operation:'task-handoff',result:{contract_version:'moonbook.task-lesson-readback.v1',handoff:JSON.parse(body),sources:[],pending:[],state:'reviewed_source_missing',activation_authorized:false,external_side_effects_applied:false}})})
 
 ///|
-test "task handoff UI posts exact serialized binding to its configured host route" {
+async test "task handoff UI posts exact serialized binding to its configured host route" {
   book_test_async(async fn() {
     let payload = lesson_task_field(lesson_receiver_test_readback(), "handoff")
     let result = post_outcome_lesson(

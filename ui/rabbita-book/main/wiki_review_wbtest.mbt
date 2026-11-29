@@ -398,7 +398,7 @@ test "wiki review queue decoding supports all items and refuses unsupported acce
 #cfg(target="js")
 test "wiki review SSR exposes full queue exact evidence local scope and safe text" {
   let state = wiki_review_test_ready()
-  let cell = @rabbita.simple_cell(
+  let cell = test_pure_component(
     model=state,
     update=fn(_msg : Msg, old) { old },
     view=fn(emit, state) { wiki_review_panel(emit, state) },
@@ -427,7 +427,7 @@ test "wiki review SSR exposes full queue exact evidence local scope and safe tex
     Prepare(wiki_review_test_choice()),
   )
   let confirmation = book_test_render_component(
-    @rabbita.simple_cell(model=prepared, update=fn(_msg : Msg, old) { old }, view=fn(
+    test_pure_component(model=prepared, update=fn(_msg : Msg, old) { old }, view=fn(
       emit,
       model,
     ) {

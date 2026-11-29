@@ -48,7 +48,7 @@ fn book_summary_storage_result(raw : String) -> Result[String?, String] {
 ///|
 fn book_summary_storage_cmd(
   emit : @rabbita.Emit[Msg],
-  request : Int,
+  request : Int32,
   operation : String,
   key : String,
   summary : String,

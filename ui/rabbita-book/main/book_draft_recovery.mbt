@@ -16,7 +16,7 @@ priv struct BookDraftRecovery {
   technical_edited : Bool
   bound_context : String?
   saved : String?
-  storage_request : Int
+  storage_request : Int32
   storage_pending : Bool
   storage_notice : String?
 }
@@ -27,7 +27,7 @@ priv enum BookDraftMsg {
   SaveSummary
   RestoreSummary
   DiscardSummary
-  StorageFinished(Int, String, String, Result[String?, String])
+  StorageFinished(Int32, String, String, Result[String?, String])
   RestoreTechnical
 }
 
@@ -91,7 +91,7 @@ fn book_note_key(model : Model) -> String? {
 /// result, including its accepted review receipt or unavailability.
 fn book_technical_context(model : Model) -> String {
   let record = match model.selected_bookkeeper_record {
-    Some(reference) => selected_raw_record(model, reference).to_json()
+    Some(reference) => Json(selected_raw_record(model, reference))
     None => Json::null()
   }
   (
@@ -99,13 +99,12 @@ fn book_technical_context(model : Model) -> String {
       "workspace": model.state.bookkeeper.source_path,
       "mode": model.bookkeeper_mode,
       "decision": model.draft_recovery.decision,
-      "selection": model.selected_bookkeeper_record.to_json(),
+      "selection": Json(model.selected_bookkeeper_record),
       "record": record,
-      "authority": selected_authority_grant(model).to_json(),
+      "authority": Json(selected_authority_grant(model)),
       "work_order_prerequisite": match model.bookkeeper_mode {
-        "project-work-order" =>
-          governed_work_order_draft(model, false).to_json()
-        "egress-work-order" => governed_work_order_draft(model, true).to_json()
+        "project-work-order" => Json(governed_work_order_draft(model, false))
+        "egress-work-order" => Json(governed_work_order_draft(model, true))
         _ => Json::null()
       },
     } : Json).stringify()

@@ -275,7 +275,7 @@ test "collected refresh bounded history text metadata and legacy migration are a
     "schema": "moonbook.research-collection.v1",
     "title": "Legacy",
     "purpose": "",
-    "items": state.collection.items.to_json(),
+    "items": Json(state.collection.items),
   }
   let migrated = book_collection_decode_archive(legacy.stringify()).unwrap()
   assert_eq(migrated.items, state.collection.items)
@@ -284,7 +284,7 @@ test "collected refresh bounded history text metadata and legacy migration are a
     "schema": "moonbook.research-collection.v2",
     "title": "Legacy",
     "purpose": "",
-    "items": state.collection.items.to_json(),
+    "items": Json(state.collection.items),
   }
   assert_true(book_collection_decode_archive(malformed.stringify()) is Err(_))
   let archive = book_collection_decode_archive(
@@ -317,7 +317,7 @@ test "collected refresh bounded history text metadata and legacy migration are a
       },
     ] {
     assert_true(
-      book_collection_decode_archive(invalid.to_json().stringify()) is Err(_),
+      book_collection_decode_archive(Json(invalid).stringify()) is Err(_),
     )
   }
 }
@@ -327,11 +327,11 @@ extern "js" fn refresh_write_evidence(
   archive : String,
   brief : String,
   html : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (archive,brief,html)=>{const root=process.env.MOONBOOK_REFRESH_EVIDENCE;if(!root)return false;const fs=await import("node:fs/promises");await fs.writeFile(root+"/refreshed-collection.json",archive);await fs.writeFile(root+"/refreshed-brief.md",brief);await fs.writeFile(root+"/refreshed-comparison.html",html);return true;}
 
 ///|
-test "collected refresh synthetic production Blob save file reopen resume and brief download" {
+async test "collected refresh synthetic production Blob save file reopen resume and brief download" {
   book_test_async(async fn() {
     let state = refresh_fixture()
     let fresh = book_search_reduce(state, refresh_message(state)).0

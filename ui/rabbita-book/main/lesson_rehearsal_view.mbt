@@ -3,9 +3,9 @@ fn lesson_rehearsal_result_view(result : Json) -> @rabbita.Html {
   guard result
     is {
       "checks": Array(checks),
-      "baseline_passed": Number(before),
-      "corrected_passed": Number(after),
-      "total": Number(total),
+      "baseline_passed": Number(before, ..),
+      "corrected_passed": Number(after, ..),
+      "total": Number(total, ..),
       "improved": improved,
       "model_executed": false,
       "activation_authorized": false,
@@ -14,7 +14,7 @@ fn lesson_rehearsal_result_view(result : Json) -> @rabbita.Html {
     (improved is True || improved is False) else {
     return @html.p("The rehearsal result could not be read.")
   }
-  let improved = improved == true.to_json()
+  let improved = improved == Json(true)
   @html.div([
     @html.p(
       "Supplied baseline: " +
@@ -40,9 +40,9 @@ fn lesson_rehearsal_result_view(result : Json) -> @rabbita.Html {
             @html.li(
               text +
               " · baseline " +
-              (if before == true.to_json() { "pass" } else { "fail" }) +
+              (if before == Json(true) { "pass" } else { "fail" }) +
               " · correction " +
-              (if after == true.to_json() { "pass" } else { "fail" }),
+              (if after == Json(true) { "pass" } else { "fail" }),
             )
           _ => @html.li("Unreadable check; repeat the rehearsal.")
         }

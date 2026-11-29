@@ -452,7 +452,7 @@ test "decision notebook enforces selection and restorable export bounds without 
         ..draft.items[0],
         snapshot: {
           ..draft.items[0].snapshot,
-          applicability: conditions.to_json(),
+          applicability: Json(conditions),
         },
       },
     ],
@@ -464,7 +464,7 @@ test "decision notebook enforces selection and restorable export bounds without 
 }
 
 ///|
-test "decision notebook production effects download exact HTML and JSON bytes with cleanup" {
+async test "decision notebook production effects download exact HTML and JSON bytes with cleanup" {
   book_test_async(async fn() {
     for html in [false, true] {
       let cell = Ref(notebook_test_model())
@@ -474,9 +474,8 @@ test "decision notebook production effects download exact HTML and JSON bytes wi
       } else {
         before.draft.to_json().stringify(indent=2) + "\n"
       }
-      let scheduler : LiveTestScheduler = {
-        hooks: { url_request: None, url_changed: None, },
-      }
+      let (scheduler, close_host) = fixture_command_host()
+      defer close_host()
       fn dispatch(message : Msg) -> @rabbita.Cmd {
         cell.val = snapshot_test_step(cell.val, message)
         @rabbita.none
@@ -488,7 +487,7 @@ test "decision notebook production effects download exact HTML and JSON bytes wi
         before.revision,
         Download(html),
       )
-      @cmd.Scheduler::add(scheduler, command)
+      fixture_run_command(scheduler, command)
       ignore(html_brief_tick().wait())
       let receipt : String = html_brief_capture_finish(capture, expected)
         .wait()
@@ -535,13 +534,12 @@ test "decision notebook production effects download exact HTML and JSON bytes wi
 }
 
 ///|
-test "decision notebook failed download keeps work and late completion cannot mask new edits" {
+async test "decision notebook failed download keeps work and late completion cannot mask new edits" {
   book_test_async(async fn() {
     let cell = Ref(notebook_test_model())
     let before = cell.val.outcome_lessons.notebook
-    let scheduler : LiveTestScheduler = {
-      hooks: { url_request: None, url_changed: None, },
-    }
+    let (scheduler, close_host) = fixture_command_host()
+    defer close_host()
     fn dispatch(message : Msg) -> @rabbita.Cmd {
       cell.val = snapshot_test_step(cell.val, message)
       @rabbita.none
@@ -553,7 +551,7 @@ test "decision notebook failed download keeps work and late completion cannot ma
       before.revision,
       Download(true),
     )
-    @cmd.Scheduler::add(scheduler, command)
+    fixture_run_command(scheduler, command)
     ignore(html_brief_tick().wait())
     let receipt : String = html_brief_capture_finish(
         capture,

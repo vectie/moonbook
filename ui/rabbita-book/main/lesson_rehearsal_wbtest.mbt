@@ -86,7 +86,7 @@ test "rehearsal is reachable and clearly labels the real next-run selection boun
     outcome_lessons: lesson_rehearsal_try(rehearsal_ui_fixture()),
   }
   let html = book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_msg : Msg, old) { old },
       view=outcome_lesson_workspace_view,

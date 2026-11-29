@@ -40,7 +40,7 @@ extern "js" fn product_test_picker_failure(restore : Bool) =
   #| restore => {if(restore){globalThis.document=globalThis.__productPickerDocument;delete globalThis.__productPickerDocument;return}globalThis.__productPickerDocument=globalThis.document;globalThis.document={createElement:()=>({files:[{size:10,text:async()=>{throw Error('fixture file became unreadable')}}],click(){queueMicrotask(()=>this.onchange())}})}}
 
 ///|
-test "product file read rejection settles the picker and allows retry" {
+async test "product file read rejection settles the picker and allows retry" {
   book_test_async(async fn() {
     product_test_picker_failure(false)
     let result : Result[String, Error] = Ok(
@@ -195,7 +195,7 @@ test "product panel exposes retained source and next existing review action with
     },
   }
   let html = book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_message : Msg, old) { old },
       view=product_outcome_view,
@@ -228,7 +228,7 @@ test "product revision and escalation controls prepare existing governed decisio
   }
   let opened = product_ui_step(
     original,
-    Review(draft_test_record("second").record.to_json()),
+    Review(Json(draft_test_record("second").record)),
   )
   assert_true(product_outcome_can_defer(opened))
   let revision = snapshot_test_step(opened, PrepareBookkeeperReview("Revise"))
@@ -236,7 +236,7 @@ test "product revision and escalation controls prepare existing governed decisio
   assert_eq(lesson_task_text(request, "requested"), "Revise")
   assert_eq(
     lesson_task_field(request, "subject"),
-    draft_test_record("second").record.to_json(),
+    Json(draft_test_record("second").record),
   )
   assert_true(
     revision.draft_recovery.summary.contains("acceptance is deferred"),
@@ -263,7 +263,7 @@ test "product revision and escalation controls prepare existing governed decisio
   )
   assert_eq(restored.draft_recovery.summary, edited.draft_recovery.summary)
   let html = book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model=opened,
       update=fn(_message : Msg, old) { old },
       view=product_outcome_view,

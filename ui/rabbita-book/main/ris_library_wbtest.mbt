@@ -1,12 +1,12 @@
 ///|
-extern "js" fn ris_collection_wire() -> @js.Promise =
+extern "js" fn ris_collection_wire() -> @js.Promise[@js.Value] =
   #| async () => { const dir=globalThis.process?.env?.MOONBOOK_RIS_EVIDENCE; return dir ? await (await import('node:fs/promises')).readFile(dir+'/ris-http-wire.json','utf8') : ''; }
 
 ///|
 extern "js" fn ris_collection_save(
   brief : String,
   archive : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (brief, archive) => {
   #|   const dir=globalThis.process?.env?.MOONBOOK_RIS_EVIDENCE;
   #|   if (dir) { const fs=await import('node:fs/promises'); await fs.writeFile(dir+'/ris-research-brief.md',brief); await fs.writeFile(dir+'/ris-collection.json',archive); }
@@ -14,7 +14,7 @@ extern "js" fn ris_collection_save(
   #| }
 
 ///|
-test "RIS native library citations become a resumable research collection and exact Markdown download" {
+async test "RIS native library citations become a resumable research collection and exact Markdown download" {
   book_test_async(async fn() {
     let input : String = ris_collection_wire().wait().cast()
     if input.is_empty() {

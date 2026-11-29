@@ -5,9 +5,9 @@ fn lesson_revision_rehearsal_field(
   field : String,
   value : String,
   label : String,
-  case_id? : String = "",
-  stale? : Bool = false,
-  retained? : Bool = false,
+  case_id~ : String = "",
+  stale~ : Bool = false,
+  retained~ : Bool = false,
 ) -> @rabbita.Html {
   @html.label(style=["display:grid", "gap:5px"], [
     @html.span(label),
@@ -52,10 +52,10 @@ fn lesson_revision_rehearsal_view(
     { "kind": "inspect" },
     request_id=state.request,
   )
-  let current = lesson_task_field(inspection, "current") == true.to_json()
+  let current = lesson_task_field(inspection, "current") == Json(true)
   let preview_current = lesson_task_field(inspection, "preview_current") ==
-    true.to_json()
-  let staged = lesson_task_field(draft, "staged") == true.to_json()
+    Json(true)
+  let staged = lesson_task_field(draft, "staged") == Json(true)
   let cases = match lesson_task_field(draft, "cases") {
     Array(values) => values
     _ => []
@@ -82,7 +82,7 @@ fn lesson_revision_rehearsal_view(
       if draft == Json::null() {
         @html.button(
           disabled=state.pending ||
-            lesson_task_field(inspection, "eligible") != true.to_json(),
+            lesson_task_field(inspection, "eligible") != Json(true),
           on_click=emit(
             OutcomeLesson(
               RevisionRehearsal(
@@ -280,14 +280,14 @@ fn lesson_revision_rehearsal_view(
                           lesson_task_text(check, "text") +
                           "” · original " +
                           (if lesson_task_field(check, "original_passed") ==
-                            true.to_json() {
+                            Json(true) {
                             "pass"
                           } else {
                             "fail"
                           }) +
                           " → revised " +
                           (if lesson_task_field(check, "revised_passed") ==
-                            true.to_json() {
+                            Json(true) {
                             "pass"
                           } else {
                             "fail"
@@ -304,7 +304,7 @@ fn lesson_revision_rehearsal_view(
                     lesson_task_field(draft, "preview"),
                     "ready",
                   ) !=
-                  true.to_json(),
+                  Json(true),
                 on_click=emit(
                   OutcomeLesson(
                     RevisionRehearsal(

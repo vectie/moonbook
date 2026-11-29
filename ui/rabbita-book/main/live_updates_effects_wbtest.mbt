@@ -1,44 +1,15 @@
 ///|
-struct LiveTestScheduler {
-  hooks : @cmd.Hooks
-}
 
 ///|
-impl @cmd.Scheduler for LiveTestScheduler with fn run_effect(
-  self,
-  _kind,
-  effect,
-) {
-  effect(self)
-}
 
 ///|
-impl @cmd.Scheduler for LiveTestScheduler with fn queue_message(
-  _self,
-  _id,
-  _message,
-) {
-  // This fixture runs the legacy callback dispatch through Scheduler::add.
-  // Indexed runtime messages require a mounted component and must fail here.
-  abort("Unexpected indexed message in the immediate callback fixture")
-}
-
-///|
-impl @cmd.Scheduler for LiveTestScheduler with fn drain_message(_self) {
-  ()
-}
-
-///|
-impl @cmd.Scheduler for LiveTestScheduler with fn hooks(self) {
-  self.hooks
-}
 
 ///|
 extern "js" fn live_effect_fixture_install() -> Unit =
   #| () => {
   #|   const state = { oldFetch: globalThis.fetch, oldWindow: globalThis.window, hadWindow: Object.prototype.hasOwnProperty.call(globalThis, "window"), requests: [], sources: [], reloads: 0 };
   #|   globalThis.__bookLiveEffects = state;
-  #|   globalThis.fetch = (url, options = {}) => new Promise((resolve, reject) => state.requests.push({ url, method: options.method || "GET", body: options.body, resolve, reject }));
+  #|   globalThis.fetch = (input, options = {}) => {const resolved=new URL(input,'http://localhost.test/');if(resolved.origin!=='http://localhost.test')throw new Error('Unexpected fixture origin');const url=resolved.pathname==='/moonbook-ui-state.json'?'./moonbook-ui-state.json':resolved.pathname+resolved.search;return new Promise((resolve,reject)=>state.requests.push({url,method:options.method||'GET',body:typeof options.body==='string'?options.body:options.body?new TextDecoder().decode(options.body):'',resolve,reject}));};
   #|   class FakeEventSource {
   #|     constructor(endpoint) { this.endpoint = endpoint; this.listeners = {}; state.sources.push(this); }
   #|     addEventListener(name, fn) { this.listeners[name] = fn; }
@@ -58,7 +29,7 @@ extern "js" fn live_effect_fixture_restore() -> Unit =
 
 ///|
 extern "js" fn live_effect_fixture_event(token : String) -> Unit =
-  #| token => globalThis.__bookLiveEffects.sources[0].listeners.reload({ data: token })
+  #| token => {globalThis.__bookLiveEffects.sources[0].listeners.reload({ data: token });globalThis.__commandFixtureFlush();}
 
 ///|
 extern "js" fn live_effect_fixture_requests() -> String =
@@ -70,7 +41,7 @@ extern "js" fn live_effect_fixture_settle(
   end : Int32,
   version : Int32,
   failed : Bool,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| (start, end, version, failed) => {
   #|   const state = globalThis.__bookLiveEffects;
   #|   for (const request of state.requests.slice(start, end)) {
@@ -89,25 +60,24 @@ extern "js" fn live_effect_fixture_settle(
   #|     } else {
   #|       request.reject(new Error("Forbidden route in controlled fixture: " + request.url)); continue;
   #|     }
-  #|     request.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(body)) });
+  #|     request.resolve(new Response(JSON.stringify(body), {status:200,headers:{'Content-Type':'application/json'}}));
   #|   }
   #|   return new Promise(resolve => setTimeout(resolve, 0));
   #| }
 
 ///|
-test "actual SSE commands refresh only read endpoints and preserve pending work through late callbacks" {
+async test "actual SSE commands refresh only read endpoints and preserve pending work through late callbacks" {
   book_test_async(async fn() {
     live_effect_fixture_install()
     defer live_effect_fixture_restore()
-    let scheduler : LiveTestScheduler = {
-      hooks: { url_request: None, url_changed: None, },
-    }
+    let (scheduler, close_host) = fixture_command_host()
+    defer close_host()
     let original = live_test_model()
     let cell = Ref(original)
     fn dispatch(message : Msg) -> @rabbita.Cmd {
       let (command, next) = update(dispatch, message, cell.val)
       cell.val = next
-      @cmd.Scheduler::add(scheduler, command)
+      fixture_run_command(scheduler, command)
       @rabbita.none
     }
     ignore(
@@ -116,6 +86,7 @@ test "actual SSE commands refresh only read endpoints and preserve pending work 
     live_effect_fixture_event("first")
     live_effect_fixture_event("second")
     ignore(live_effect_fixture_settle(5, 10, 20, false).wait())
+    fixture_command_flush()
     assert_eq(cell.val.state.title, "Snapshot 20")
     assert_eq(cell.val.bookkeeper_store.unwrap().last_sequence, 20)
     assert_eq(
@@ -125,6 +96,7 @@ test "actual SSE commands refresh only read endpoints and preserve pending work 
     assert_eq(cell.val.wiki_review.items[0].title, "Queue 20")
     assert_eq(cell.val.wiki_review.detail.unwrap().review_text, "Evidence 20")
     ignore(live_effect_fixture_settle(0, 5, 10, false).wait())
+    fixture_command_flush()
     assert_eq(cell.val.state.title, "Snapshot 20")
     assert_eq(cell.val.bookkeeper_store.unwrap().last_sequence, 20)
     assert_eq(
@@ -152,6 +124,7 @@ test "actual SSE commands refresh only read endpoints and preserve pending work 
     live_effect_fixture_event("third")
     live_effect_fixture_event("third")
     ignore(live_effect_fixture_settle(10, 13, 30, true).wait())
+    fixture_command_flush()
     live_test_preserved(before, cell.val)
     assert_eq(
       cell.val.wiki_review.pending.unwrap().request,

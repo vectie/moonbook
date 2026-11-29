@@ -1,16 +1,16 @@
 ///|
-extern "js" fn email_source_wire() -> @js.Promise =
+extern "js" fn email_source_wire() -> @js.Promise[@js.Value] =
   #| async () => { const dir=globalThis.process?.env?.MOONBOOK_EML_EVIDENCE; return dir ? await (await import('node:fs/promises')).readFile(dir+'/email-http-wire.json','utf8') : ''; }
 
 ///|
 extern "js" fn email_source_save(
   brief : String,
   archive : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (brief, archive) => { const dir=globalThis.process?.env?.MOONBOOK_EML_EVIDENCE; if (dir) { const fs=await import('node:fs/promises'); await fs.writeFile(dir+'/email-research-brief.md',brief); await fs.writeFile(dir+'/email-collection.json',archive); } return true; }
 
 ///|
-test "EML native citation becomes a resumable research brief with exact attribution and retained-source binding" {
+async test "EML native citation becomes a resumable research brief with exact attribution and retained-source binding" {
   book_test_async(async fn() {
     let input : String = email_source_wire().wait().cast()
     if input.is_empty() {

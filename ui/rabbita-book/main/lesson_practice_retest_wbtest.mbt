@@ -6,9 +6,9 @@ fn retest_test_version(
 ) -> LessonBrowserEntry {
   let value = lesson_record_value(entry.lesson).unwrap()
   let lesson = browser_test_set(
-    browser_test_set(value, "lesson_version", version.to_json()),
+    browser_test_set(value, "lesson_version", Json(version)),
     "guidance",
-    guidance.to_json(),
+    Json(guidance),
   )
   let record = {
     ..entry.lesson,
@@ -36,7 +36,7 @@ fn retest_test_version(
 
 ///|
 fn retest_test_ready(
-  exercise? : String = "The source says exports run nightly. When do they finish?",
+  exercise~ : String = "The source says exports run nightly. When do they finish?",
 ) -> Model {
   let base = teaching_test_model()
   let browser = base.outcome_lessons.browser

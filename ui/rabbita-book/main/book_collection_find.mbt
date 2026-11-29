@@ -2,7 +2,7 @@
 #derive(Debug, Eq)
 struct BookCollectionFindHit {
   historical : Bool
-  index : Int
+  index : Int32
   item : BookCollectionItem
   excerpts : Array[(String, String)]
 }
@@ -153,7 +153,7 @@ fn book_collection_find_panel(
                     @html.summary("Read complete matching snapshot and note"),
                     wiki_review_text(
                       "Complete inspection envelope",
-                      hit.item.page.to_json().stringify(indent=2),
+                      Json(hit.item.page).stringify(indent=2),
                     ),
                     wiki_review_text("Researcher note", hit.item.note),
                   ]),
@@ -177,9 +177,7 @@ fn book_collection_find_panel(
                             ),
                             wiki_review_text(
                               "Active inspection",
-                              state.items[index].page
-                              .to_json()
-                              .stringify(indent=2),
+                              Json(state.items[index].page).stringify(indent=2),
                             ),
                             wiki_review_text(
                               "Active note",

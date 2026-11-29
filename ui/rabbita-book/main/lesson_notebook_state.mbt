@@ -26,6 +26,8 @@ priv struct LessonNotebookItem {
 }
 
 ///|
+// Equality and debug output are also required by the whitebox draft fixtures.
+#warnings("-unused_value")
 #derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonNotebookDraft {
   schema : String
@@ -40,7 +42,7 @@ extend LessonNotebookDraft with ToJson::{to_json}
 
 ///|
 priv struct LessonNotebookWorkspace {
-  revision : Int
+  revision : Int32
   draft : LessonNotebookDraft
   intake : String
   preview : LessonNotebookDraft?
@@ -49,11 +51,11 @@ priv struct LessonNotebookWorkspace {
 
 ///|
 priv enum LessonNotebookMsg {
-  Add(Int, BookkeeperRecordReference)
+  Add(Int32, BookkeeperRecordReference)
   Edit(String, String)
-  EditItem(Int, String, String)
-  Move(Int, Int)
-  Remove(Int)
+  EditItem(Int32, String, String)
+  Move(Int32, Int32)
+  Remove(Int32)
   Intake(String)
   Preview
   Restore
@@ -224,7 +226,7 @@ fn lesson_notebook_status(
 fn lesson_notebook_reduce(
   state : LessonNotebookWorkspace,
   browser : LessonBrowserWorkspace,
-  revision : Int,
+  revision : Int32,
   action : LessonNotebookMsg,
 ) -> LessonNotebookWorkspace {
   guard revision == state.revision else { return state }
@@ -356,7 +358,7 @@ fn lesson_notebook_reduce(
 fn lesson_notebook_update(
   emit : @rabbita.Emit[Msg],
   model : Model,
-  revision : Int,
+  revision : Int32,
   action : LessonNotebookMsg,
 ) -> (@rabbita.Cmd, Model) {
   let workspace = model.outcome_lessons

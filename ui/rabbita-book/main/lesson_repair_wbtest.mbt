@@ -2,8 +2,8 @@
 fn repair_test_step(
   model : Model,
   action : String,
-  key? : String = "",
-  value? : String = "",
+  key~ : String = "",
+  value~ : String = "",
 ) -> Model {
   snapshot_test_step(model, OutcomeLesson(Repair(action, key, value)))
 }

@@ -8,6 +8,8 @@ priv struct LessonPracticeObservation {
 }
 
 ///|
+// The private persisted session is also compared by whitebox fixtures.
+#warnings("-unused_value")
 #derive(Debug, Eq, ToJson, FromJson)
 priv struct LessonPracticeSession {
   schema : String
@@ -30,14 +32,14 @@ priv struct LessonPracticeWorkspace {
 ///|
 priv enum LessonPracticeMsg {
   Search(String)
-  ReuseTask(Int, Int, Int)
-  PreviewRetest(Int, Int, Int)
+  ReuseTask(Int32, Int32, Int32)
+  PreviewRetest(Int32, Int32, Int32)
   ApplyRetest
   CancelRetest
   Start
   NextRound
   Learner(String)
-  Edit(Int, String, String)
+  Edit(Int32, String, String)
   Intake(String)
   Preview
   PreviewCsv
@@ -82,7 +84,7 @@ fn lesson_practice_decode(
     }
     let fields = fields.copy()
     fields["schema"] = "moonbook.agent-practice-workbook.v2"
-    fields["previous_rounds"] = [].to_json()
+    fields["previous_rounds"] = Json::array([])
     Json::object(fields)
   } else {
     json
@@ -355,14 +357,14 @@ fn lesson_practice_markdown(session : LessonPracticeSession) -> String {
 extern "js" fn lesson_practice_download(
   text : String,
   markdown : Bool,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (text,markdown)=>{const blob=new Blob([text],{type:markdown?'text/markdown;charset=utf-8':'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);let link;try{link=document.createElement('a');link.href=url;link.download=markdown?'moonbook-agent-practice-workbook.md':'moonbook-agent-practice-workbook.json';document.body.appendChild(link);link.click();}finally{try{link?.remove();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}return 'Practice workbook download requested. Check browser downloads; observations remain operator reports.';}
 
 ///|
 fn lesson_practice_export(
   emit : @rabbita.Emit[Msg],
   model : Model,
-  revision : Int,
+  revision : Int32,
   markdown : Bool,
 ) -> (@rabbita.Cmd, Model) {
   let workspace = model.outcome_lessons

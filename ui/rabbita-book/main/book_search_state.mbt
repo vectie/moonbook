@@ -4,7 +4,7 @@ struct BookSearchExcerpt {
   citation : String
   title : String
   excerpt : String
-  score : Int
+  score : Int32
   metadata_status : String
 }
 
@@ -24,10 +24,10 @@ struct BookSearchResult {
 ///|
 #derive(Debug, FromJson, ToJson, Eq)
 struct BookSearchPaging {
-  page : Int
-  page_size : Int
-  matched_count : Int
-  window_count : Int
+  page : Int32
+  page_size : Int32
+  matched_count : Int32
+  window_count : Int32
   has_next : Bool
   truncated : Bool
   fresh_scan : Bool
@@ -42,7 +42,7 @@ struct BookSearchPage {
   citation : String
   content : String
   retained_source : BookRetainedDescriptor?
-  page : Int?
+  page : Int32?
 }
 
 ///|
@@ -58,7 +58,7 @@ struct BookRetainedSource {
   reference : String
   page_digest : String
   digest : String
-  size : Int
+  size : Int32
   bytes_base64 : String
   text : String?
 }
@@ -71,7 +71,7 @@ struct BookRetainedResponse {
   question : String
   citation : String
   source : BookRetainedSource
-  page : Int?
+  page : Int32?
 }
 
 ///|
@@ -79,17 +79,17 @@ struct BookRetainedResponse {
 struct BookSearchState {
   collection : BookCollectionState
   draft : String
-  request : Int
+  request : Int32
   pending : Bool
-  requested_page : Int
+  requested_page : Int32
   result : BookSearchResult?
   error : String?
   selected : String?
-  page_request : Int
+  page_request : Int32
   page_pending : Bool
   page : BookSearchPage?
   page_error : String?
-  source_request : Int
+  source_request : Int32
   source_pending : Bool
   source : BookRetainedSource?
   source_error : String?
@@ -99,19 +99,19 @@ struct BookSearchState {
 ///|
 #derive(Debug)
 enum BookSearchMsg {
-  RefreshCollected(Int, Int, BookCollectionItem)
+  RefreshCollected(Int32, Int32, BookCollectionItem)
   CollectPage
   Collection(BookCollectionMsg)
   Edit(String)
   Search
-  Navigate(Int)
-  Loaded(Int, String, Result[BookSearchResult, String])
+  Navigate(Int32)
+  Loaded(Int32, String, Result[BookSearchResult, String])
   Inspect(String)
-  Inspected(Int, String, Result[BookSearchPage, String])
+  Inspected(Int32, String, Result[BookSearchPage, String])
   ReadRetained
-  Retained(Int, String, String, String, Result[BookRetainedSource, String])
+  Retained(Int32, String, String, String, Result[BookRetainedSource, String])
   DownloadRetained
-  RetainedExported(Int, String, Result[String, String])
+  RetainedExported(Int32, String, Result[String, String])
   Copy
   Download
   Exported(String, String, Result[String, String])
@@ -119,15 +119,15 @@ enum BookSearchMsg {
 
 ///|
 enum BookSearchEffect {
-  ExportCollectionHtml(Int, String)
-  ExportArchive(Int, String)
-  ReadArchive(Int)
-  ExportCollection(Int, String, Bool)
-  Query(Int, String, Int)
-  ReadPage(Int, String, String, Int?)
+  ExportCollectionHtml(Int32, String)
+  ExportArchive(Int32, String)
+  ReadArchive(Int32)
+  ExportCollection(Int32, String, Bool)
+  Query(Int32, String, Int32)
+  ReadPage(Int32, String, String, Int32?)
   Export(String, String, Bool)
-  ReadSource(Int, String, String, BookRetainedDescriptor, Int?)
-  ExportSource(Int, BookRetainedSource)
+  ReadSource(Int32, String, String, BookRetainedDescriptor, Int32?)
+  ExportSource(Int32, BookRetainedSource)
 }
 
 ///|

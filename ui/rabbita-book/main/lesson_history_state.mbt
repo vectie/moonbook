@@ -100,7 +100,7 @@ priv struct LessonHistoryChange {
   expected_head : BookkeeperRecordReference?
   accepted_reviews : Array[BookkeeperRecordReference]
   selection_id : String
-  recorded_at : Int
+  recorded_at : Int32
 }
 
 ///|
@@ -239,7 +239,7 @@ fn lesson_history_begin(
   state : LessonHistoryWorkspace,
   operation : String,
   nonce : String,
-  recorded_at : Int,
+  recorded_at : Int32,
 ) -> LessonHistoryWorkspace {
   if state.change is Some(_) {
     return state
@@ -319,8 +319,8 @@ fn lesson_history_payload(
     let inspection = lesson_revision_rehearsal_transition(state, false, {
       "kind": "inspect",
     })
-    if lesson_task_field(inspection, "current") != true.to_json() ||
-      lesson_task_field(change.revision_rehearsal, "staged") != true.to_json() {
+    if lesson_task_field(inspection, "current") != Json(true) ||
+      lesson_task_field(change.revision_rehearsal, "staged") != Json(true) {
       return Err(
         "Stage this exact contrasting-case rehearsal before saving, or discard the local rehearsal to continue an ordinary revision. Refreshed history or changed guidance, scope or rationale require a new rehearsal.",
       )
@@ -338,7 +338,7 @@ fn lesson_history_payload(
       "lesson_id": lesson_id,
       "target": ToJson::to_json(change.original.record),
       "expected_head": lesson_nullable_reference_json(change.expected_head),
-      "accepted_reviews": change.accepted_reviews.to_json(),
+      "accepted_reviews": Json(change.accepted_reviews),
       "reason": reason,
       "recorded_at": change.recorded_at,
     })
@@ -366,7 +366,7 @@ fn lesson_history_payload(
       lesson_task_field(lesson, key)
     } else {
       match lesson_ui_conditions("", "", text) {
-        Ok(conditions) => conditions.to_json()
+        Ok(conditions) => Json(conditions)
         Err(error) => return Err(error)
       }
     }
@@ -380,13 +380,13 @@ fn lesson_history_payload(
   fields["title"] = Json::string(lesson_change_field(change, "title"))
   fields["guidance"] = Json::string(lesson_change_field(change, "guidance"))
   fields["lesson_version"] = Json::string(version)
-  fields["recorded_at"] = change.recorded_at.to_json()
+  fields["recorded_at"] = Json(change.recorded_at)
   Ok({
     "contract_version": "moonbook.outcome-lesson-revision.v1",
     "lesson": Json::object(fields),
     "supersedes": ToJson::to_json(change.original.record),
     "expected_head": lesson_nullable_reference_json(change.expected_head),
-    "accepted_reviews": change.accepted_reviews.to_json(),
+    "accepted_reviews": Json(change.accepted_reviews),
     "reason": reason,
   })
 }
@@ -394,7 +394,7 @@ fn lesson_history_payload(
 ///|
 fn lesson_history_finished(
   state : OutcomeLessonWorkspace,
-  request : Int,
+  request : Int32,
   operation : String,
   result : Result[Json, String],
 ) -> OutcomeLessonWorkspace {

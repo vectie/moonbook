@@ -151,7 +151,7 @@ fn book_collection_panel(
               wiki_review_text("Historical title", item.title),
               wiki_review_text(
                 "Historical inspection metadata and complete text",
-                item.page.to_json().stringify(indent=2),
+                Json(item.page).stringify(indent=2),
               ),
               wiki_review_text("Historical researcher note", item.note),
               match
@@ -166,7 +166,7 @@ fn book_collection_panel(
                     wiki_review_text("Active title", state.items[active].title),
                     wiki_review_text(
                       "Active inspection metadata and complete text",
-                      state.items[active].page.to_json().stringify(indent=2),
+                      Json(state.items[active].page).stringify(indent=2),
                     ),
                     wiki_review_text(
                       "Active researcher note",

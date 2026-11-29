@@ -1,7 +1,7 @@
 ///|
 #derive(Debug, Eq)
 struct BookkeeperJourneyStep {
-  position : Int
+  position : Int32
   title : String
   detail : String
   action : String

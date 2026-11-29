@@ -1,8 +1,8 @@
 ///|
 #derive(Debug, Eq)
 struct BookCollectionMergePlan {
-  revision : Int
-  request : Int
+  revision : Int32
+  request : Int32
   choices : Map[String, Bool]
 }
 
@@ -20,8 +20,8 @@ fn book_collection_merge_choices(
 ///|
 fn book_collection_merge_choice(
   state : BookCollectionState,
-  revision : Int,
-  request : Int,
+  revision : Int32,
+  request : Int32,
   citation : String,
   imported : Bool,
 ) -> BookCollectionState {
@@ -95,8 +95,8 @@ fn book_collection_merge_result(
 ///|
 fn book_collection_merge_apply(
   state : BookCollectionState,
-  revision : Int,
-  request : Int,
+  revision : Int32,
+  request : Int32,
 ) -> BookCollectionState {
   guard revision == state.revision && request == state.import_request else {
     return state
@@ -145,11 +145,11 @@ fn book_collection_merge_panel(
           @html.h4(incoming.page.citation),
           wiki_review_text(
             "Current complete snapshot and note",
-            current.to_json().stringify(indent=2),
+            Json(current).stringify(indent=2),
           ),
           wiki_review_text(
             "Incoming complete snapshot and note",
-            incoming.to_json().stringify(indent=2),
+            Json(incoming).stringify(indent=2),
           ),
           @html.p(
             match choices.get(incoming.page.citation) {

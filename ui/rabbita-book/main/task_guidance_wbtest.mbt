@@ -29,7 +29,7 @@ fn guidance_ui_ready() -> OutcomeLessonWorkspace {
     result: Some({
       "contract_version": "moonbook.outcome-lesson-retrieval.v1",
       "query": query,
-      "matches": [{ "lesson": draft_test_record("guidance").to_json() }],
+      "matches": [{ "lesson": Json(draft_test_record("guidance")) }],
       "exclusions": [],
       "activation_authorized": false,
       "external_side_effects_applied": false,
@@ -79,7 +79,7 @@ test "task guidance private selection requires explicit destination bound to exa
     },
   }
   let request = task_guidance_selection_request(confirmed, reference).unwrap()
-  assert_eq(lesson_task_field(request, "lesson"), reference.to_json())
+  assert_eq(lesson_task_field(request, "lesson"), Json(reference))
   assert_eq(
     lesson_task_field(request, "query"),
     lesson_ui_payload(confirmed, "retrieve").unwrap(),
@@ -175,7 +175,7 @@ extern "js" fn guidance_test_browser_ack(
   #| (b,text)=>b.test.dispatch({source:b.__moonbookGuidanceSession?.opener,origin:'https://proj.example',data:{kind:'moonproj.guidance-received.v1',nonce:'guidance-nonce',payload:text}})
 
 ///|
-test "task guidance production bridge binds source nonce destination and cancels cleanly" {
+async test "task guidance production bridge binds source nonce destination and cancels cleanly" {
   book_test_async(async fn() {
     let handoff = guidance_ui_handoff()
     let browser = guidance_test_browser(handoff.stringify(), 0)
@@ -266,7 +266,7 @@ test "task guidance production bridge binds source nonce destination and cancels
 }
 
 ///|
-extern "js" fn guidance_wire_read() -> @js.Promise =
+extern "js" fn guidance_wire_read() -> @js.Promise[@js.Value] =
   #| async()=>{const path=globalThis.process?.env?.MOONBOOK_GUIDANCE_WIRE;if(!path)return '';return await (await import('node:fs/promises')).readFile(path,'utf8');}
 
 ///|
@@ -278,7 +278,7 @@ extern "js" fn guidance_wire_install(
   #|   const wire=JSON.parse(text),keys=['location','opener','addEventListener','removeEventListener','__moonbookGuidanceSession','__moonbookGuidanceCancel'],descriptors=Object.fromEntries(keys.map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
   #|   const state={wire,browser,keys,descriptors,oldFetch:globalThis.fetch,requests:[]};globalThis.__bookGuidanceWire=state;
   #|   for(const key of ['location','opener','addEventListener','removeEventListener'])Object.defineProperty(globalThis,key,{value:browser[key],writable:true,configurable:true});
-  #|   globalThis.fetch=async(url,options={})=>{const response=url==='/api/bookkeeper/lessons/guidance-query'?wire.query_response:url==='/api/bookkeeper/lessons/retrieve'?wire.retrieval_response:url==='/api/bookkeeper/lessons/guidance-select'?wire.selection_response:null;if(!response)throw Error('Unexpected request '+url);state.requests.push({url,body:JSON.parse(options.body),response});return {ok:true,status:200,text:async()=>JSON.stringify(response)};};
+  #|   globalThis.fetch=async(url,options={})=>{url=new URL(url,'http://localhost.test/').pathname;const response=url==='/api/bookkeeper/lessons/guidance-query'?wire.query_response:url==='/api/bookkeeper/lessons/retrieve'?wire.retrieval_response:url==='/api/bookkeeper/lessons/guidance-select'?wire.selection_response:null;if(!response)throw Error('Unexpected request '+url);state.requests.push({url,body:JSON.parse(typeof options.body==='string'?options.body:new TextDecoder().decode(options.body)),response});return new Response(JSON.stringify(response),{status:200});};
   #| }
 
 ///|
@@ -290,11 +290,13 @@ extern "js" fn guidance_wire_sent() -> String =
   #| ()=>JSON.stringify(globalThis.__bookGuidanceWire.browser.test.sent.filter(item=>item.data.kind==='moonbook.guidance-selection.v1').map(item=>JSON.parse(item.data.payload)))
 
 ///|
-extern "js" fn guidance_wire_write(selection : String) -> @js.Promise =
+extern "js" fn guidance_wire_write(
+  selection : String,
+) -> @js.Promise[@js.Value] =
   #| async selection=>{const fs=await import('node:fs/promises'),s=globalThis.__bookGuidanceWire,env=globalThis.process.env;if(env.MOONBOOK_GUIDANCE_SELECTION)await fs.writeFile(env.MOONBOOK_GUIDANCE_SELECTION,selection);if(env.MOONBOOK_GUIDANCE_UI_REQUESTS)await fs.writeFile(env.MOONBOOK_GUIDANCE_UI_REQUESTS,JSON.stringify({journal_root:s.wire.journal_root,requests:s.requests},null,2));}
 
 ///|
-test "task guidance actual UI receives Proj bytes queries selects and returns only explicit advice" {
+async test "task guidance actual UI receives Proj bytes queries selects and returns only explicit advice" {
   book_test_async(async fn() {
     let text : String = guidance_wire_read().wait().cast()
     if text.is_empty() {
@@ -308,7 +310,7 @@ test "task guidance actual UI receives Proj bytes queries selects and returns on
       fail("Missing native selection")
     }
     let extended = fields.copy()
-    extended["private_memory"] = "must never leave Book".to_json()
+    extended["private_memory"] = Json("must never leave Book")
     let unsafe_response : Json = {
       "schema": "moonbook.outcome-lesson-operation.v1",
       "ok": true,
@@ -333,9 +335,8 @@ test "task guidance actual UI receives Proj bytes queries selects and returns on
     defer guidance_wire_restore()
     let original = lesson_workspace_fixture()
     let cell = Ref({ ..draft_test_model(), outcome_lessons: original, })
-    let scheduler : LiveTestScheduler = {
-      hooks: { url_request: None, url_changed: None, },
-    }
+    let (scheduler, close_host) = fixture_command_host()
+    defer close_host()
     fn dispatch(message : Msg) -> @rabbita.Cmd {
       let (command, next) = update(
         message => @cmd.custom_cmd(_ => ignore(dispatch(message))),
@@ -343,7 +344,7 @@ test "task guidance actual UI receives Proj bytes queries selects and returns on
         cell.val,
       )
       cell.val = next
-      @cmd.Scheduler::add(scheduler, command)
+      fixture_run_command(scheduler, command)
       @rabbita.none
     }
     ignore(dispatch(OutcomeLesson(TaskGuidance(Receive))))
@@ -403,7 +404,7 @@ test "task guidance actual UI receives Proj bytes queries selects and returns on
     )
     assert_eq(
       lesson_task_field(lesson_task_field(selection, "lesson"), "reference"),
-      reference.to_json(),
+      Json(reference),
     )
     assert_eq(
       lesson_task_field(lesson_task_field(selection, "lesson"), "guidance"),

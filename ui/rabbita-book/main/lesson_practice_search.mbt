@@ -2,7 +2,7 @@
 fn lesson_practice_search(
   session : LessonPracticeSession,
   query : String,
-) -> Array[(Int, Int)] {
+) -> Array[(Int32, Int32)] {
   let found = []
   if query.is_blank() {
     return found

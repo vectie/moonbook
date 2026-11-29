@@ -45,12 +45,12 @@ fn lesson_repair_context(state : OutcomeLessonWorkspace) -> Json {
       "record": ToJson::to_json(record),
       "current": lesson_nullable_reference_json(data.current),
       "head": lesson_nullable_reference_json(data.head),
-      "reviews": data.accepted_reviews.to_json(),
+      "reviews": Json(data.accepted_reviews),
       "request": state.request,
     },
     "lesson": lesson,
     "reference": ToJson::to_json(record.record),
-    "versions": data.versions.map(v => v.lesson.record.record_version).to_json(),
+    "versions": Json(data.versions.map(v => v.lesson.record.record_version)),
   }
 }
 

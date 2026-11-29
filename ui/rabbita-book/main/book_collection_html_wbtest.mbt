@@ -23,7 +23,6 @@ fn html_brief_fixture() -> BookCollectionState {
     items: [
       first,
       {
-        ..before.items[1],
         title: "Capacity counterevidence",
         note: "",
         page: {
@@ -70,7 +69,7 @@ test "HTML brief includes exact escaped full Unicode text and local navigation w
   let state = html_brief_fixture()
   let before = book_collection_archive(state)
   let html = book_collection_html(state)
-  assert_true(html.starts_with("<!doctype html>\n<html lang=\"en\">"))
+  assert_true(html.has_prefix("<!doctype html>\n<html lang=\"en\">"))
   assert_true(html.contains("<meta charset=\"utf-8\">"))
   assert_true(html.contains("default-src 'none'"))
   assert_true(html.contains("@media print"))
@@ -110,7 +109,6 @@ test "HTML empty and missing metadata are explicit including empty supplied labe
   assert_true(book_collection_reduce(empty, DownloadHtml).1.is_empty())
   let before = html_brief_fixture()
   let item = {
-    ..before.items[0],
     title: "",
     note: "",
     page: {
@@ -144,7 +142,6 @@ test "HTML preserves maximum collection text authoring and metadata budgets with
     title: "T".repeat(160),
     purpose: "海".repeat(4000),
     items: Array::makei(12, i => {
-      ..item,
       title: "t".repeat(16384),
       note: "n".repeat(4000),
       page: {
@@ -278,14 +275,14 @@ extern "js" fn html_brief_capture_start(fail_click : Bool) -> @js.Value =
 extern "js" fn html_brief_capture_finish(
   s : @js.Value,
   expected : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (s,expected) => {
   #|   try {for(const fn of s.timers)fn();const bytes=Buffer.from(await s.blob.arrayBuffer());return JSON.stringify({text:await s.blob.text(),mime:s.blob.type,filename:s.filename,size:s.blob.size,byteCount:bytes.length,bytesExact:bytes.equals(Buffer.from(expected,'utf8')),clicked:s.clicked,removed:s.removed,revoked:s.revoked});}
   #|   finally {globalThis.document=s.doc;URL.createObjectURL=s.create;URL.revokeObjectURL=s.revoke;globalThis.setTimeout=s.timer;}
   #| }
 
 ///|
-extern "js" fn html_brief_tick() -> @js.Promise =
+extern "js" fn html_brief_tick() -> @js.Promise[@js.Value] =
   #| async () => { await Promise.resolve(); await Promise.resolve(); }
 
 ///|
@@ -295,17 +292,16 @@ extern "js" fn html_brief_evidence(
   receipt : String,
   ui : String,
   markdown : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (archive,html,receipt,ui,markdown) => {const root=process.env.MOONBOOK_HTML_EVIDENCE;if(!root)return false;const fs=await import('node:fs/promises');for(const [name,data] of Object.entries({'collection.json':archive,'research-brief.html':html,'download-receipt.json':receipt,'authoring-panel.html':ui,'research-brief.md':markdown}))await fs.writeFile(root+'/'+name,data,'utf8');return true;}
 
 ///|
-test "production HTML effect downloads real UTF8 Blob and JSON fresh resume produces equivalent HTML" {
+async test "production HTML effect downloads real UTF8 Blob and JSON fresh resume produces equivalent HTML" {
   book_test_async(async fn() {
     let before = html_brief_fixture()
     let expected = book_collection_html(before)
-    let scheduler : LiveTestScheduler = {
-      hooks: { url_request: None, url_changed: None, },
-    }
+    let (scheduler, close_host) = fixture_command_host()
+    defer close_host()
     let cell = Ref(before)
     fn dispatch(msg : Msg) -> @rabbita.Cmd {
       guard msg is BookSearch(Collection(message)) else {
@@ -318,7 +314,7 @@ test "production HTML effect downloads real UTF8 Blob and JSON fresh resume prod
     guard book_collection_reduce(cell.val, DownloadHtml).1 is [effect] else {
       fail("HTML effect missing")
     }
-    @cmd.Scheduler::add(scheduler, book_search_effect(dispatch, effect))
+    fixture_run_command(scheduler, book_search_effect(dispatch, effect))
     ignore(html_brief_tick().wait())
     assert_true(
       cell.val.notice.unwrap().contains("HTML brief download requested"),
@@ -391,12 +387,11 @@ test "production HTML effect downloads real UTF8 Blob and JSON fresh resume prod
 }
 
 ///|
-test "production HTML failures preserve collection and delayed success cannot relabel an edited revision" {
+async test "production HTML failures preserve collection and delayed success cannot relabel an edited revision" {
   book_test_async(async fn() {
     let before = html_brief_fixture()
-    let scheduler : LiveTestScheduler = {
-      hooks: { url_request: None, url_changed: None, },
-    }
+    let (scheduler, close_host) = fixture_command_host()
+    defer close_host()
     let cell = Ref(before)
     fn dispatch(msg : Msg) -> @rabbita.Cmd {
       guard msg is BookSearch(Collection(message)) else {
@@ -411,7 +406,7 @@ test "production HTML failures preserve collection and delayed success cannot re
       guard book_collection_reduce(cell.val, DownloadHtml).1 is [effect] else {
         fail("HTML effect missing")
       }
-      @cmd.Scheduler::add(scheduler, book_search_effect(dispatch, effect))
+      fixture_run_command(scheduler, book_search_effect(dispatch, effect))
       cell.val = book_collection_reduce(
           cell.val,
           Note(before.items[0].page.citation, "Changed while exporting"),
@@ -431,7 +426,7 @@ test "production HTML failures preserve collection and delayed success cannot re
     guard book_collection_reduce(cell.val, DownloadHtml).1 is [effect] else {
       fail("HTML effect missing")
     }
-    @cmd.Scheduler::add(scheduler, book_search_effect(dispatch, effect))
+    fixture_run_command(scheduler, book_search_effect(dispatch, effect))
     ignore(html_brief_tick().wait())
     assert_true(cell.val.notice.unwrap().contains("HTML download unavailable"))
     assert_eq(

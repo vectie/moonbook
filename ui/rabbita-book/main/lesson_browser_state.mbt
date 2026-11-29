@@ -28,7 +28,7 @@ priv struct LessonBrowserResult {
 ///|
 priv struct LessonBrowserWorkspace {
   text : String
-  request : Int
+  request : Int32
   pending : Bool
   data : LessonBrowserResult?
   error : String?
@@ -39,7 +39,7 @@ priv struct LessonBrowserWorkspace {
 priv enum LessonBrowserMsg {
   Edit(String)
   Reload
-  Finished(Int, Json, Result[Json, String])
+  Finished(Int32, Json, Result[Json, String])
   OpenOriginal(BookkeeperRecordReference)
   OpenHistory(BookkeeperRecordReference)
   ReloadRecords
@@ -146,7 +146,7 @@ fn parse_lesson_browser_result(
 ///|
 fn lesson_browser_finished(
   state : LessonBrowserWorkspace,
-  request : Int,
+  request : Int32,
   query : Json,
   result : Result[Json, String],
 ) -> LessonBrowserWorkspace {

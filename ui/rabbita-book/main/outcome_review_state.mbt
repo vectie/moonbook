@@ -1,6 +1,6 @@
 ///|
 priv struct OutcomeReviewWorkspace {
-  request : Int
+  request : Int32
   pending : Bool
   refresh_queued : Bool
   operation : String
@@ -12,11 +12,11 @@ priv struct OutcomeReviewWorkspace {
 ///|
 priv enum OutcomeReviewMsg {
   PickOutcome
-  OutcomePicked(Int, Json, Result[String, String])
+  OutcomePicked(Int32, Json, Result[String, String])
   SaveOutcome
   ContinueOutcome(Json)
   RefreshOutcomes
-  OutcomeRead(Int, String, Json, Result[Json, String])
+  OutcomeRead(Int32, String, Json, Result[Json, String])
   OpenOutcomeReview(Json)
 }
 

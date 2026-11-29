@@ -30,7 +30,7 @@ fn book_search_decode_source(
   question : String,
   citation : String,
   descriptor : BookRetainedDescriptor,
-  results_page? : Int,
+  results_page? : Int32,
 ) -> Result[BookRetainedSource, String] {
   let response : BookRetainedResponse = try {
     let value = @json.parse(text)
@@ -65,9 +65,9 @@ fn book_search_decode_source(
 extern "js" fn book_search_verify_source(
   encoded : String,
   digest : String,
-  size : Int,
+  size : Int32,
   text : String?,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (encoded, digest, size, text) => {
   #|   const binary = atob(encoded);
   #|   if (binary.length !== size || btoa(binary) !== encoded) throw new Error('Invalid retained bytes');
@@ -91,20 +91,17 @@ async fn book_search_read_source(
   question : String,
   citation : String,
   descriptor : BookRetainedDescriptor,
-  results_page? : Int,
+  results_page? : Int32,
 ) -> Result[BookRetainedSource, String] noraise {
   let body : Map[String, Json] = {
-    "question": question.to_json(),
-    "citation": citation.to_json(),
-    "page_digest": descriptor.page_digest.to_json(),
+    "question": Json(question),
+    "citation": Json(citation),
+    "page_digest": Json(descriptor.page_digest),
   }
   if results_page is Some(page) {
-    body["page"] = page.to_json()
+    body["page"] = Json(page)
   }
-  let response = book_search_post(
-    "/api/book/query/retained-source",
-    body.to_json(),
-  )
+  let response = book_search_post("/api/book/query/retained-source", Json(body))
   let text = match response {
     Ok(text) => text
     Err(error) => return Err(error)
@@ -137,7 +134,7 @@ async fn book_search_read_source(
 extern "js" fn book_search_download_source(
   encoded : String,
   reference : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (encoded, reference) => {
   #|   const bytes = Uint8Array.from(atob(encoded), ch => ch.charCodeAt(0));
   #|   const blob = new Blob([bytes], {type:'application/octet-stream'});

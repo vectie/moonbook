@@ -26,7 +26,7 @@ fn snapshot_test_initial() -> Model {
 
 ///|
 fn snapshot_test_step(model : Model, message : Msg) -> Model {
-  let (emit, _) = @rabbita.cell_with_emit(model~, update~, view=render_page)
+  let emit = @cmd.Emit(_ => @rabbita.none)
   let (_, next) = update(emit, message, model)
   next
 }
@@ -34,7 +34,7 @@ fn snapshot_test_step(model : Model, message : Msg) -> Model {
 ///|
 fn snapshot_test_html(model : Model) -> String {
   book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_msg : Msg, old) { old },
       view=render_page,

@@ -259,18 +259,18 @@ fn lesson_revision_rehearsal_context(history : LessonHistoryWorkspace) -> Json {
       "record": ToJson::to_json(change.original),
       "current": lesson_nullable_reference_json(data.current),
       "head": lesson_nullable_reference_json(data.head),
-      "accepted_reviews": data.accepted_reviews.to_json(),
-      "reviews": accepted
-      .map(v => {
-        v.reviews
-        .map(review => {
-          "receipt": ToJson::to_json(review.receipt),
-          "reviewer": Json::string(review.reviewer.reviewer_id),
-          "summary": Json::string(review.summary),
-        })
-        .to_json()
-      })
-      .to_json(),
+      "accepted_reviews": Json(data.accepted_reviews),
+      "reviews": Json(
+        accepted.map(v => {
+          Json(
+            v.reviews.map(review => {
+              "receipt": ToJson::to_json(review.receipt),
+              "reviewer": Json::string(review.reviewer.reviewer_id),
+              "summary": Json::string(review.summary),
+            }),
+          )
+        }),
+      ),
       "fields": {
         "guidance": lesson_change_field(change, "guidance"),
         "reason": lesson_change_field(change, "reason"),
@@ -286,7 +286,7 @@ fn lesson_revision_rehearsal_transition(
   history : LessonHistoryWorkspace,
   pending : Bool,
   action : Json,
-  request_id? : Int = 0,
+  request_id~ : Int32 = 0,
 ) -> Json {
   let context = lesson_revision_rehearsal_context(history)
   let request : Json = {
@@ -309,11 +309,11 @@ fn lesson_revision_rehearsal_transition(
 fn lesson_revision_rehearsal_action(
   history : LessonHistoryWorkspace,
   kind : String,
-  field? : String = "",
-  value? : String = "",
-  case_id? : String = "",
-  case_kind? : String = "",
-  request_id? : Int = 0,
+  field~ : String = "",
+  value~ : String = "",
+  case_id~ : String = "",
+  case_kind~ : String = "",
+  request_id~ : Int32 = 0,
 ) -> Json {
   let draft = match history.change {
     Some(change) => change.revision_rehearsal

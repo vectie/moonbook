@@ -427,7 +427,7 @@ test "teaching brief actual rendered buttons add reorder save and restore throug
 }
 
 ///|
-test "teaching brief routed downloads preserve production Blob bytes and clean resources" {
+async test "teaching brief routed downloads preserve production Blob bytes and clean resources" {
   book_test_async(async fn() {
     for markdown in [false, true] {
       let cell = Ref(teaching_test_ready())
@@ -437,9 +437,8 @@ test "teaching brief routed downloads preserve production Blob bytes and clean r
       } else {
         ToJson::to_json(state.draft).stringify(indent=2) + "\n"
       }
-      let scheduler : LiveTestScheduler = {
-        hooks: { url_request: None, url_changed: None, },
-      }
+      let (scheduler, close_host) = fixture_command_host()
+      defer close_host()
       fn dispatch(message : Msg) -> @rabbita.Cmd {
         cell.val = snapshot_test_step(cell.val, message)
         @rabbita.none
@@ -454,7 +453,7 @@ test "teaching brief routed downloads preserve production Blob bytes and clean r
         ),
       )
       cell.val = next
-      @cmd.Scheduler::add(scheduler, command)
+      fixture_run_command(scheduler, command)
       ignore(html_brief_tick().wait())
       let receipt : String = html_brief_capture_finish(capture, expected)
         .wait()
@@ -513,13 +512,12 @@ test "teaching brief practical synthetic workflow emits portable teaching materi
 }
 
 ///|
-test "teaching brief reports failed downloads without losing authored work" {
+async test "teaching brief reports failed downloads without losing authored work" {
   book_test_async(async fn() {
     let cell = Ref(teaching_test_ready())
     let state = cell.val.outcome_lessons.teaching_brief
-    let scheduler : LiveTestScheduler = {
-      hooks: { url_request: None, url_changed: None, },
-    }
+    let (scheduler, close_host) = fixture_command_host()
+    defer close_host()
     fn dispatch(message : Msg) -> @rabbita.Cmd {
       cell.val = snapshot_test_step(cell.val, message)
       @rabbita.none
@@ -534,7 +532,7 @@ test "teaching brief reports failed downloads without losing authored work" {
       ),
     )
     cell.val = next
-    @cmd.Scheduler::add(scheduler, command)
+    fixture_run_command(scheduler, command)
     ignore(html_brief_tick().wait())
     let receipt : String = html_brief_capture_finish(
         capture,
@@ -571,7 +569,7 @@ test "teaching brief enforces twelve lesson envelope and rejects lossy Unicode" 
   })
   assert_true(
     lesson_teaching_decode(
-      ToJson::to_json({ ..draft, items: items[:12].to_array(), }).stringify(),
+      ToJson::to_json({ ..draft, items: items[:12].to_owned(), }).stringify(),
     )
     is Ok(_),
   )

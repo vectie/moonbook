@@ -1,4 +1,39 @@
 ///|
+let evolution_test_messages : Array[Msg] = []
+
+///|
+fn evolution_test_message(message : Msg) -> @rabbita.Cmd {
+  @cmd.custom_cmd(_ => evolution_test_messages.push(message))
+}
+
+///|
+extern "js" fn evolution_dom_click(label : String) -> Unit =
+  #| label => {
+  #|   const node = [...document.querySelectorAll('button')].find(n => n.textContent === label);
+  #|   if (!node) throw new Error('Rendered button not found: ' + label);
+  #|   if (node.disabled) throw new Error('Rendered button disabled: ' + label);
+  #|   node.click();
+  #| }
+
+///|
+// Exercise real DOM event dispatch and the public command scheduler.
+fn evolution_test_click(tree : @rabbita.Html, label : String) -> Msg {
+  evolution_test_messages.clear()
+  let close = fixture_command_dom_begin(
+    test_dom_loader(test_dom_package_path()),
+    id => @rabbita.new(() => @rabbita.Val::constant(tree)).mount(id),
+    () => (),
+  )
+  defer close()
+  evolution_dom_click(label)
+  fixture_command_flush()
+  guard evolution_test_messages.length() == 1 else {
+    abort("Expected one routed message")
+  }
+  evolution_test_messages[0]
+}
+
+///|
 fn evolution_test_model() -> Model {
   let ready = revision_rehearsal_test_step(
     retained_case_test_ready(),
@@ -87,27 +122,6 @@ fn evolution_test_selected() -> Model {
     Choose("target", data.versions[1].lesson.record),
   )
 }
-
-///|
-extern "js" fn evolution_test_message(message : Msg) -> @rabbita.Cmd =
-  #| message => ({message})
-
-///|
-/// Invokes the actual compiled Rabbita click handler; no browser is simulated.
-extern "js" fn evolution_test_click(
-  tree : @rabbita.Html,
-  label : String,
-) -> Msg =
-  #| (tree,label) => {
-  #|   const map=(m,k)=>m.entries.find(e=>e?.key===k)?.value;
-  #|   const walk=n=>[n,...(Array.isArray(n?._2?._0)?n._2._0.flatMap(walk):[])];
-  #|   const text=n=>n._1?((n._2?._0||[]).map(text).join('')):typeof n._0==='string'?n._0:'';
-  #|   const node=walk(tree).find(n=>n._0==='button'&&text(n)===label);
-  #|   if(!node)throw Error('Rendered button not found: '+label);
-  #|   const previous=globalThis.MouseEvent; globalThis.MouseEvent=class MouseEvent{};
-  #|   try { const messages=[]; map(node._1.handlers,'click')(new MouseEvent(),{self:null,method_table:{method_3:(_,cmd)=>messages.push(cmd.message)}});if(messages.length!==1)throw Error('Expected one routed message');return messages[0]; }
-  #|   finally { if(previous===undefined)delete globalThis.MouseEvent;else globalThis.MouseEvent=previous; }
-  #| }
 
 ///|
 test "evolution actual rendered choice swap and download callbacks route through the existing controller" {
@@ -265,7 +279,7 @@ test "evolution joins real stored rehearsal shapes exact scope and retained inpu
   )
   assert_false(report.stringify().contains("DO NOT EXPORT THIS PRIVATE FIELD"))
   assert_false(report.stringify().contains("authority_ref"))
-  assert_eq(lesson_task_field(report, "model_executed"), false.to_json())
+  assert_eq(lesson_task_field(report, "model_executed"), Json(false))
 }
 
 ///|
@@ -321,7 +335,7 @@ test "evolution compares rejected and pending alternatives without promoting the
     let report = lesson_evolution_selected(chosen.outcome_lessons).unwrap()
     let target = lesson_task_field(report, "target")
     assert_eq(lesson_task_text(target, "review_status"), expected)
-    assert_eq(lesson_task_field(target, "current_at_load"), false.to_json())
+    assert_eq(lesson_task_field(target, "current_at_load"), Json(false))
     assert_eq(
       chosen.outcome_lessons.history.data.unwrap().current,
       data.current,
@@ -456,7 +470,7 @@ test "evolution malformed retained report stays visible without inventing a case
     { ..original, lesson: broken, },
     data.current,
   ).unwrap()
-  assert_eq(lesson_task_field(capture, "cases"), ([] : Array[Json]).to_json())
+  assert_eq(lesson_task_field(capture, "cases"), Json(([] : Array[Json])))
   assert_true(
     lesson_task_text(capture, "cases_notice").contains("cannot be read"),
   )
@@ -495,7 +509,7 @@ test "evolution printable output and mounted history include learning content as
 }
 
 ///|
-test "evolution actual routed download effects preserve exact output and clean browser resources" {
+async test "evolution actual routed download effects preserve exact output and clean browser resources" {
   book_test_async(async fn() {
     for html in [false, true] {
       let cell = Ref(evolution_test_selected())
@@ -506,9 +520,8 @@ test "evolution actual routed download effects preserve exact output and clean b
       } else {
         report.stringify(indent=2) + "\n"
       }
-      let scheduler : LiveTestScheduler = {
-        hooks: { url_request: None, url_changed: None, },
-      }
+      let (scheduler, close_host) = fixture_command_host()
+      defer close_host()
       fn dispatch(message : Msg) -> @rabbita.Cmd {
         cell.val = snapshot_test_step(cell.val, message)
         @rabbita.none
@@ -521,7 +534,7 @@ test "evolution actual routed download effects preserve exact output and clean b
       )
       cell.val = pending
       assert_true(cell.val.outcome_lessons.evolution.downloading)
-      @cmd.Scheduler::add(scheduler, command)
+      fixture_run_command(scheduler, command)
       ignore(html_brief_tick().wait())
       let receipt : String = html_brief_capture_finish(capture, expected)
         .wait()
@@ -560,14 +573,13 @@ test "evolution actual routed download effects preserve exact output and clean b
 }
 
 ///|
-test "evolution download failure preserves pair and late completion cannot mask a new pair" {
+async test "evolution download failure preserves pair and late completion cannot mask a new pair" {
   book_test_async(async fn() {
     let cell = Ref(evolution_test_selected())
     let state = cell.val.outcome_lessons
     let report = lesson_evolution_selected(state).unwrap()
-    let scheduler : LiveTestScheduler = {
-      hooks: { url_request: None, url_changed: None, },
-    }
+    let (scheduler, close_host) = fixture_command_host()
+    defer close_host()
     fn dispatch(message : Msg) -> @rabbita.Cmd {
       cell.val = snapshot_test_step(cell.val, message)
       @rabbita.none
@@ -579,7 +591,7 @@ test "evolution download failure preserves pair and late completion cannot mask 
       Evolution(state.request, state.evolution.revision, Download(true)),
     )
     cell.val = pending
-    @cmd.Scheduler::add(scheduler, command)
+    fixture_run_command(scheduler, command)
     ignore(html_brief_tick().wait())
     let receipt : String = html_brief_capture_finish(
         capture,

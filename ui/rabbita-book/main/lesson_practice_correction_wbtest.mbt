@@ -383,7 +383,7 @@ test "practice task and original response stay fixed while new guidance output a
   )
   assert_true(
     book_test_render_component(
-      @rabbita.simple_cell(
+      test_pure_component(
         model=edited,
         update=fn(_message : Msg, old) { old },
         view=lesson_revision_rehearsal_view,
@@ -441,7 +441,7 @@ fn practice_correction_test_staged() -> Model raise {
       ),
       "ready",
     ),
-    true.to_json(),
+    Json(true),
   )
   let staged = revision_rehearsal_test_step(compared, "stage")
   snapshot_test_step(
@@ -572,8 +572,8 @@ test "resumed unverified workbook can prepare matching practice without gaining 
     resumed.outcome_lessons.teaching_brief.practice.session.unwrap(),
     0,
   )
-  assert_eq(lesson_task_field(source, "operator_reported"), true.to_json())
-  assert_eq(lesson_task_field(source, "model_executed"), false.to_json())
+  assert_eq(lesson_task_field(source, "operator_reported"), Json(true))
+  assert_eq(lesson_task_field(source, "model_executed"), Json(false))
   assert_eq(
     resumed.bookkeeper_store.unwrap().records.map(r => ToJson::to_json(r)),
     original.bookkeeper_store.unwrap().records.map(r => ToJson::to_json(r)),

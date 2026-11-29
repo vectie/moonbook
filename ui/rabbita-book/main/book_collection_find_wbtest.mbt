@@ -119,7 +119,7 @@ extern "js" fn find_write_evidence(
   html : String,
   restored : String,
   brief : String,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| async (before, html, restored, brief) => { const root=process.env.MOONBOOK_FIND_EVIDENCE;if(!root)return false;const fs=await import("node:fs/promises");for(const [name,data] of Object.entries({"collection.json":before,"matching-history.html":html,"recovered-collection.json":restored,"recovered-brief.md":brief}))await fs.writeFile(root+"/"+name,data);return true; }
 
 ///|
@@ -170,7 +170,7 @@ test "find scans the complete text budget and all 60 original positions" {
 }
 
 ///|
-test "find render restore real archive Blob reopen and brief retain unfiltered scope" {
+async test "find render restore real archive Blob reopen and brief retain unfiltered scope" {
   book_test_async(async fn() {
     let before = restore_fixture()
     let state = book_collection_reduce(

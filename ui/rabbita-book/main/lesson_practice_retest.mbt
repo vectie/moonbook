@@ -1,10 +1,10 @@
 ///|
 priv struct LessonPracticeRetest {
-  revision : Int
-  request : Int
-  round : Int
-  index : Int
-  target : Int
+  revision : Int32
+  request : Int32
+  round : Int32
+  index : Int32
+  target : Int32
   historical : LessonTeachingItem
   selected : LessonTeachingItem
 }
@@ -35,7 +35,7 @@ fn lesson_practice_retest_target(
   state : LessonTeachingBriefWorkspace,
   browser : LessonBrowserWorkspace,
   historical : LessonTeachingItem,
-) -> Int? {
+) -> Int32? {
   guard browser.request > state.recheck_after else { return None }
   state.draft.items.search_by(target => {
     lesson_practice_same_source_family(historical.snapshot, target.snapshot) &&
@@ -49,9 +49,9 @@ fn lesson_practice_retest_target(
 fn lesson_practice_retest_prepare(
   state : LessonTeachingBriefWorkspace,
   browser : LessonBrowserWorkspace,
-  request : Int,
-  round : Int,
-  index : Int,
+  request : Int32,
+  round : Int32,
+  index : Int32,
 ) -> LessonTeachingBriefWorkspace {
   guard request == browser.request &&
     state.practice.session is Some(session) &&

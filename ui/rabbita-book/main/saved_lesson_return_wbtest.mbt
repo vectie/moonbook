@@ -1,7 +1,7 @@
 ///|
 fn saved_return_test_entry(state~ : String = "retained") -> Json {
   let handoff = lesson_task_field(lesson_receiver_test_readback(), "handoff")
-  let reference = draft_test_record("saved").record.to_json()
+  let reference = Json(draft_test_record("saved").record)
   {
     "contract_version": "moonbook.saved-lesson-receipt.v1",
     "source_product": "moonbook",
@@ -83,13 +83,13 @@ test "saved lesson receipt requires exact task report and truthful state review 
   let retained = saved_return_test_entry()
   for
     (key, wrong) in [
-      ("state", "pending".to_json()),
+      ("state", Json("pending")),
       ("review", Json::null()),
       ("current", Json::null()),
-      ("task", draft_test_record("other").record.to_json()),
+      ("task", Json(draft_test_record("other").record)),
       ("report", Json::null()),
-      ("activation_authorized", true.to_json()),
-      ("cash", "received".to_json()),
+      ("activation_authorized", Json(true)),
+      ("cash", Json("received")),
     ] {
     assert_false(
       saved_lesson_receipt_valid(
@@ -101,7 +101,7 @@ test "saved lesson receipt requires exact task report and truthful state review 
   let legacy = saved_return_test_change(
     saved_return_test_change(retained, "current", Json::null()),
     "currentness",
-    "legacy_unselected".to_json(),
+    Json("legacy_unselected"),
   )
   assert_true(saved_lesson_receipt_valid(legacy, handoff))
 }
@@ -127,7 +127,7 @@ test "saved lesson selection is explicit reopened exactly and never substitutes 
   let missing = saved_lesson_return_received(
     initial,
     readback,
-    draft_test_record("other").record.to_json().stringify(),
+    Json(draft_test_record("other").record).stringify(),
     70,
   )
   assert_true(missing.selected is None)
@@ -135,7 +135,7 @@ test "saved lesson selection is explicit reopened exactly and never substitutes 
   let duplicate = saved_return_test_change(
     readback,
     "saved_lessons",
-    [saved_return_test_entry(), saved_return_test_entry()].to_json(),
+    Json([saved_return_test_entry(), saved_return_test_entry()]),
   )
   assert_true(saved_lesson_selected(duplicate, reopened.selected) is None)
   assert_true(
@@ -208,7 +208,7 @@ test "saved lesson return UI exposes honest statuses and explicit actions withou
     outcome_lessons: { ..lesson_workspace_fixture(), handoff: Some(readback), },
   }
   let html = book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_ : Msg, old) { old },
       view=saved_lesson_return_view,
@@ -244,7 +244,7 @@ extern "js" fn saved_return_test_closed(browser : LessonReceiverBrowser) =
   #| b=>b.opener.closed=true
 
 ///|
-test "Book return waits for exact opener origin nonce and payload acknowledgment and recovers timeout" {
+async test "Book return waits for exact opener origin nonce and payload acknowledgment and recovers timeout" {
   book_test_async(async fn() {
     let browser = lesson_receiver_test_browser()
     let promise = lesson_send_saved_receipt_on(browser, "exact-receipt")
@@ -279,15 +279,17 @@ test "Book return waits for exact opener origin nonce and payload acknowledgment
 }
 
 ///|
-extern "js" fn saved_return_native_fixture() -> @js.Promise =
+extern "js" fn saved_return_native_fixture() -> @js.Promise[@js.Value] =
   #| async()=>{const path=globalThis.process?.env?.MOONPROJ_LESSON_FIXTURE_OUTPUT;if(!path)return '';const fs=await import('node:fs/promises');return await fs.readFile(path+'.saved-retained.json','utf8');}
 
 ///|
-extern "js" fn saved_return_write_fixture(text : String) -> @js.Promise =
+extern "js" fn saved_return_write_fixture(
+  text : String,
+) -> @js.Promise[@js.Value] =
   #| async text=>{const fs=await import('node:fs/promises');await fs.writeFile(process.env.MOONPROJ_LESSON_FIXTURE_OUTPUT+'.saved-return-ui.json',text);}
 
 ///|
-test "actual native journal receipt enters Book UI decoder and explicit selected return wrapper" {
+async test "actual native journal receipt enters Book UI decoder and explicit selected return wrapper" {
   book_test_async(async fn() {
     let wire : String = saved_return_native_fixture().wait().cast()
     if wire.is_empty() {

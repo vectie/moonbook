@@ -1,5 +1,5 @@
 ///|
-fn live_test_store(sequence : Int) -> BookkeeperStoreSnapshot {
+fn live_test_store(sequence : Int32) -> BookkeeperStoreSnapshot {
   {
     contract_version: "moonbook.bookkeeper.store.v1",
     last_sequence: sequence,

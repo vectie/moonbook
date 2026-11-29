@@ -25,7 +25,7 @@ fn lesson_task_sources(value : Json) -> Array[Json] {
 ///|
 fn lesson_use_received_task(
   state : OutcomeLessonWorkspace,
-  index : Int,
+  index : Int32,
 ) -> OutcomeLessonWorkspace {
   guard !state.pending && state.handoff is Some(readback) else { return state }
   let handoff = lesson_task_field(readback, "handoff")
@@ -364,7 +364,7 @@ fn lesson_task_handoff_view(
 }
 
 ///|
-extern "js" fn lesson_pick_task_file() -> @js.Promise =
+extern "js" fn lesson_pick_task_file() -> @js.Promise[@js.Value] =
   #| () => new Promise(resolve => { const input=document.createElement('input'); input.type='file';input.accept='.json,application/json';let ended=false;const done=text=>{if(ended)return;ended=true;clearTimeout(timer);resolve(text);}; const timer=setTimeout(()=>done(''),120000);input.oncancel=()=>done('');input.onchange=async()=>{const file=input.files?.[0];if(!file||file.size>2097152){done('');return;}try{done(await file.text());}catch(_){done('');}};input.click(); })
 
 ///|
@@ -376,14 +376,14 @@ extern "js" fn lesson_receiver_browser() -> LessonReceiverBrowser =
   #| () => globalThis
 
 ///|
-fn lesson_receive_task() -> @js.Promise {
+fn lesson_receive_task() -> @js.Promise[@js.Value] {
   lesson_receive_task_on(lesson_receiver_browser())
 }
 
 ///|
 extern "js" fn lesson_receive_task_on(
   browser : LessonReceiverBrowser,
-) -> @js.Promise =
+) -> @js.Promise[@js.Value] =
   #| browser => new Promise(resolve => {
   #|   const params=new URLSearchParams(browser.location.search), nonce=params.get('proj_lesson_nonce'), source=params.get('proj_lesson_source');
   #|   let origin;try{const url=new URL(source);if(!['https:','http:'].includes(url.protocol)||url.origin!==source)throw Error();origin=url.origin;}catch(_){resolve('');return;}

@@ -85,7 +85,7 @@ fn browser_test_model(text~ : String = "", empty~ : Bool = false) -> Model {
 ///|
 fn browser_test_html(model : Model) -> String {
   book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_message : Msg, old) { old },
       view=lesson_browser_view,
@@ -97,7 +97,7 @@ fn browser_test_html(model : Model) -> String {
 test "reviewed lesson browser is visible before a task and outside technical disclosure" {
   let model = draft_test_model()
   let html = book_test_render_component(
-    @rabbita.simple_cell(
+    test_pure_component(
       model~,
       update=fn(_message : Msg, old) { old },
       view=bookkeeper_console,
@@ -393,9 +393,9 @@ test "browser response binds exact read-only query and validates accepted named 
   )
   for
     (key, value) in [
-      ("contract_version", "other".to_json()),
-      ("activation_authorized", true.to_json()),
-      ("external_side_effects_applied", true.to_json()),
+      ("contract_version", Json("other")),
+      ("activation_authorized", Json(true)),
+      ("external_side_effects_applied", Json(true)),
       ("lessons", ([{}] : Json)),
       ("exclusions", ([{}] : Json)),
     ] {
@@ -455,13 +455,13 @@ test "browser response binds exact read-only query and validates accepted named 
   let review = lesson_task_field(entry, "review")
   for
     (key, value) in [
-      ("disposition", "Reject".to_json()),
-      ("review_complete", false.to_json()),
-      ("reviewer_kind", "Agent".to_json()),
-      ("stage", "MoonCodeResult".to_json()),
+      ("disposition", Json("Reject")),
+      ("review_complete", Json(false)),
+      ("reviewer_kind", Json("Agent")),
+      ("stage", Json("MoonCodeResult")),
       ("subject", ToJson::to_json(history_test_record("1").record)),
-      ("side_effects_applied", true.to_json()),
-      ("issues", ["incomplete"].to_json()),
+      ("side_effects_applied", Json(true)),
+      ("issues", Json(["incomplete"])),
     ] {
     let bad = browser_test_set(
       entry,
@@ -478,11 +478,7 @@ test "browser response binds exact read-only query and validates accepted named 
     )
   }
   let reviewer = lesson_task_field(review, "reviewer")
-  for
-    (key, value) in [
-      ("reviewer_id", "".to_json()),
-      ("authorized", false.to_json()),
-    ] {
+  for (key, value) in [("reviewer_id", Json("")), ("authorized", Json(false))] {
     let bad_review = browser_test_set(
       review,
       "reviewer",
@@ -500,7 +496,7 @@ test "browser response binds exact read-only query and validates accepted named 
 }
 
 ///|
-test "browser transport uses only read-only browse endpoint without task metadata" {
+async test "browser transport uses only read-only browse endpoint without task metadata" {
   book_test_async(async fn() {
     let query = lesson_browser_query("  Customer-A 中文  ")
     let result = browser_test_result(text="  Customer-A 中文  ")

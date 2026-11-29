@@ -7,7 +7,7 @@ fn case_csv_test_text() -> String {
 fn case_csv_test_step(
   model : Model,
   kind : String,
-  value? : String = "",
+  value~ : String = "",
 ) -> Model {
   snapshot_test_step(
     model,
@@ -45,7 +45,7 @@ test "CSV teaching set renders exact preview and imports through ordinary save f
   assert_eq(lesson_task_text(intake, "text"), case_csv_test_text())
   assert_eq(
     lesson_task_field(lesson_task_field(intake, "preview"), "ready"),
-    true.to_json(),
+    Json(true),
   )
   let before = lesson_task_field(change.revision_rehearsal, "cases")
   guard before is Array(cases) else { panic() }

@@ -5,7 +5,7 @@ fn lesson_correction_draft_fields(change : LessonHistoryChange) -> Json {
     key in [
       "title", "version", "guidance", "reason", "applicability", "invalidation",
     ] {
-    fields[key] = lesson_change_field(change, key).to_json()
+    fields[key] = Json(lesson_change_field(change, key))
   }
   Json::object(fields)
 }
