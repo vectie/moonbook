@@ -325,8 +325,8 @@ pub async fn persist_result(
 ) -> PersistResultOutcome {
   let workspace = workspace_paths(root)
   let provider_result = reconcile_provider_result(root, workspace, result)
-  let normalized_result = materialize_research_envelope_result(
-    root, workspace, provider_result,
+  let normalized_result = require_watch_review(
+    materialize_research_envelope_result(root, workspace, provider_result),
   )
   let updated_pages : Array[String] = []
   let observations_relative = ensure_observations_page(workspace)
@@ -1518,13 +1518,14 @@ fn external_standing_watch_task_id(task_id : String) -> Bool {
 
 ///|
 fn standing_watch_prompt(goal : String) -> String {
-  "Load `skills/standing-watch/SKILL.md` before deciding. Treat this as a recurring book-local watch pass, not a one-off report. Compare the current wiki baseline, prior watch history, and available sources against the standing goal. Only update durable wiki pages when there is meaningful new evidence, contradiction, or synthesis value. If there is no meaningful delta, return a compact no-change result instead of inventing content.\n\nStanding goal:\n\{goal}\n\nYour summary must include these machine-readable lines exactly once:\nstanding_goal_decision: update | no_change | needs_review | failed\ndelta_score: 0-100\nnew_source_count: <integer>\nnext_check_hint: normal | slower | faster | review"
+  "Load `skills/standing-watch/SKILL.md` before deciding. Treat this as a recurring book-local watch pass, not a one-off report. Compare the current wiki baseline, prior watch history, and available sources against the standing goal. Only update durable wiki pages when there is meaningful new evidence, contradiction, or synthesis value. If there is no meaningful delta, return a compact no-change result instead of inventing content.\n\nStanding goal:\n\{goal}\n\nState what changed or why verification failed. When an exact baseline digest is available, include baseline_digest: sha256:<64 hex digits>. Your summary must include these machine-readable lines exactly once:\nstanding_goal_decision: update | no_change | needs_review | failed\ndelta_score: 0-100\nnew_source_count: <integer>\nnext_check_hint: normal | slower | faster | review"
 }
 
 ///|
 fn result_is_standing_watch(result : BookResult) -> Bool {
   let text = (result.result_id + "\n" + result.summary).to_lower()
   text.contains("standing-watch") ||
+  text.contains("standing-goal-decision") ||
   text.contains("standing_goal_decision") ||
   text.contains("next_check_hint")
 }
@@ -1561,65 +1562,6 @@ async fn append_standing_watch_history(
     "recurring watch decisions and deltas for long-running book upkeep",
   )
   relative
-}
-
-///|
-fn standing_watch_history_block(result : BookResult) -> String {
-  let decision = standing_watch_summary_field(
-    result.summary,
-    "standing_goal_decision",
-    "unknown",
-  )
-  let delta_score = standing_watch_summary_field(
-    result.summary,
-    "delta_score",
-    "unknown",
-  )
-  let new_source_count = standing_watch_summary_field(
-    result.summary,
-    "new_source_count",
-    "unknown",
-  )
-  let next_check_hint = standing_watch_summary_field(
-    result.summary,
-    "next_check_hint",
-    "normal",
-  )
-  let builder = StringBuilder()
-  builder.write_string("### \{result.result_id}\n\n")
-  builder.write_string("- Decision: `\{decision}`\n")
-  builder.write_string("- Delta score: `\{delta_score}`\n")
-  builder.write_string("- New source count: `\{new_source_count}`\n")
-  builder.write_string("- Next check hint: `\{next_check_hint}`\n")
-  builder.write_string("- Requires review: `\{result.requires_review}`\n")
-  builder.write_string("- Notify town: `\{result.notify_town}`\n")
-  if !result.artifacts.is_empty() {
-    builder.write_string("- Artifacts:\n")
-    for artifact in result.artifacts {
-      builder.write_string("  - `\{artifact}`\n")
-    }
-  }
-  builder.write_string("- Summary: \{clamp_excerpt(result.summary)}\n\n")
-  builder.to_string()
-}
-
-///|
-fn standing_watch_summary_field(
-  summary : String,
-  key : String,
-  fallback : String,
-) -> String {
-  let prefix = key + ":"
-  for raw in summary.split("\n") {
-    let mut line = raw.trim().to_owned()
-    if line.has_prefix("- ") {
-      line = line[2:].trim().to_owned()
-    }
-    if line.to_lower().has_prefix(prefix) {
-      return line[prefix.length():].trim().to_owned()
-    }
-  }
-  fallback
 }
 
 ///|
