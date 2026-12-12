@@ -3,6 +3,9 @@
 Start with the [product contract](PRODUCT_CONTRACT.md) for current maturity,
 Bookkeeper ownership, capability labels and release gates.
 
+- [Save a question and review an answer](QUESTION_TO_DECISION_PLAN.md)
+  covers private snapshots, explicit promotion and how to handle changed
+  quantities with incomplete dates.
 - [Which evidence would change this answer?](MOONBOOK_QUESTION_TO_DECISION.md)
   tests a real reading task on synthetic policies and proposes how to save a
   question, compare scoped changes and reuse a reviewed answer.

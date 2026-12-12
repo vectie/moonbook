@@ -365,19 +365,17 @@ Ingests one source into an existing wiki workspace:
 
 ### `moon run cmd/main -- wiki query [root] <question> [--save]`
 
-Queries the maintained wiki layer instead of raw files:
+Searches maintained pages. Prints ranked excerpts, citations and relevant
+decision context. With `--save` the command writes a private JSON capture
+under `.moonbook/questions/` and prints its path. A miss can be saved.
+Earlier query pages remain in place. Callers that previously relied on
+automatic promotion should submit an explicit proposal.
 
-1. scans markdown pages under `wiki/`
-2. ranks pages using simple keyword relevance
-3. prints a synthesized markdown answer with page citations
-4. with `--save`, writes the result to `wiki/queries/<slug>.md`
-5. with `--save`, also updates `wiki/synthesis/query-insights.md`
-6. with `--save`, also appends a condensed insight into `keeper/MEMORY.md`
-7. with `--save`, propagates `Query Signals` into cited entity/concept/source pages
-8. with `--save`, updates `wiki/synthesis/maintenance-plan.md`
-9. with `--save`, refreshes `wiki/synthesis/map.md`
-10. with `--save`, can queue a pending review item for promoting the answer into maintained wiki pages
-11. with `--save`, also updates `wiki/SUMMARY.md`, `wiki/index.md`, and `wiki/log.md`
+### `moonbook wiki questions <root> <request.json>`
+
+Use `list`, `save`, `recheck` or `propose` as the operation. See the
+[worked request](QUESTION_TO_DECISION_PLAN.md#cli-and-local-api).
+Only a confirmed proposal enters the review queue.
 
 ### `moon run cmd/main -- wiki review list [root]`
 
@@ -390,6 +388,9 @@ Lists pending review items with:
 
 ### `moon run cmd/main -- wiki review approve [root] <review-id> [--reason <text>]`
 
+For quantity comparisons, insert
+`--disposition <coexist|replace|unresolved> --condition "<public applicability>"`
+before the optional reason. Use an explicit root with these flags.
 Both actions accept an optional reason. The local review record retains it.
 For a claim, compare the incoming and prior editions before deciding.
 
@@ -399,7 +400,7 @@ Approves one pending review item:
 2. appends it to `wiki/reviews/approved.md`
 3. promotes the approved result back into synthesis pages or staged durable target pages
 4. for claim reviews, updates `wiki/synthesis/claims.md`
-5. for query reviews, updates `wiki/synthesis/overview.md` plus cited entity/concept/source pages
+5. for approved answer proposals, adds the reviewed text and references to the overview and Keeper memory
 6. updates linked evidence records when present
 7. refreshes `wiki/synthesis/map.md`
 8. refreshes `keeper/INSIGHTS.md`
@@ -580,7 +581,7 @@ Contains CLI dispatch. `main.mbt` stays small and routes subcommands to focused 
 
 ### `wiki/`
 
-Contains the first wiki-oriented subsystem. It currently handles workspace initialization, optional runtime extension scaffolding, one-source-at-a-time ingestion, wiki-first querying with optional saved query pages, review lifecycle commands, town-facing extension APIs, lint-style health checks, and shared internal helpers for workspace resolution plus maintenance-plan/review-page updates. Future deeper contradiction analysis should live here rather than inside the book driver or HTTP server packages.
+Contains the first wiki-oriented subsystem. It currently handles workspace initialization, optional runtime extension scaffolding, one-source-at-a-time ingestion, wiki-first querying with private captures, review lifecycle commands, town-facing extension APIs, lint-style health checks, and shared internal helpers for workspace resolution plus maintenance-plan/review-page updates. Future deeper contradiction analysis should live here rather than inside the book driver or HTTP server packages.
 
 Related architecture docs:
 
@@ -625,7 +626,9 @@ Current package organization:
 - `ingest_source_utils.mbt`
   source classification, source-signal detection, path normalization, slug, and link utilities
 - `query.mbt`
-  wiki-first ranking, answer synthesis, saved query pages, and query-signal propagation
+  wiki-first ranking and excerpt selection
+- `questions.mbt` and `question_review.mbt`
+  private captures, rechecks and evidence-bound proposals
 - `review.mbt`
   pending review listing plus approve/reject lifecycle actions
 - `lint.mbt`
@@ -721,7 +724,7 @@ Created by `moonbook wiki init`:
 - `wiki/sources/`
   durable source summary pages generated from raw material
 - `wiki/queries/`
-  saved query pages and durable analysis notes
+  earlier query pages and manually authored analysis notes
 - `wiki/entities/`
   maintained entity pages
 - `wiki/concepts/`
@@ -733,7 +736,7 @@ Created by `moonbook wiki init`:
 - `wiki/synthesis/maintenance-plan.md`
   queued multi-page maintenance actions produced by ingest, query, and review flows
 - `wiki/synthesis/query-insights.md`
-  durable insights captured from saved queries
+  earlier saved-query insights
 - `wiki/synthesis/map.md`
   coverage and maintenance view across entities, concepts, claims, and open loops
 - `wiki/synthesis/observations.md`

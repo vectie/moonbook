@@ -41,7 +41,7 @@ If the question appears to require a gap check, also inspect:
 Load these only when the top-level query flow is not enough:
 
 - `references/promotion-contract.md`
-  - use when deciding whether an answer belongs in `wiki/queries/` or should update another durable page
+  - use when deciding whether to propose a reviewed answer
 - `references/query-note-examples.md`
   - use when saved-query structure, citation style, or blocker phrasing needs a concrete model
 
@@ -65,7 +65,7 @@ When used through provider-task execution, return exactly one JSON object with:
 3. cite page paths
 4. preserve uncertainty and disagreement
 5. identify whether the answer has durable value
-6. if durable, recommend or create a query page under `wiki/queries/`
+6. For lasting value, prepare a scoped proposal with selected evidence and a next check. Leave publication to review.
 
 ## Success criteria
 
@@ -92,14 +92,15 @@ Do not promote when:
 - the evidence is too weak
 - the answer is only a chat reformulation of one page
 
-## Preferred durable targets
+## Saving and reusing an answer
 
-Use these targets by default:
-
-1. `wiki/queries/*.md` for answer-shaped durable notes
-2. `wiki/synthesis/overview.md` for cross-source synthesis improvements
-3. `wiki/concepts/*.md` when the answer clarifies a recurring concept
-4. `wiki/entities/*.md` when the answer updates one entity cleanly
+A requested `wiki query <root> "<question>" --save` records a private
+snapshot. Use `wiki questions <root> <request.json>` to list or recheck it.
+An explicit proposal includes the capture ID, selected citations, conclusion,
+scope, uncertainty and next check. Preview it before submission. Approval
+writes the reviewed answer in the synthesis overview and Keeper memory.
+Treat earlier query notes as context and inspect the original evidence.
+Never rewrite cited pages simply because they appeared in search.
 
 ## Citation rules
 
@@ -152,21 +153,9 @@ A good saved query note usually includes:
 ```json
 {
   "task_id": "goal-refresh-synthesis-analysis",
-  "summary": "Answered the current cross-project research question from maintained wiki pages and saved a durable note under wiki/queries/cross-project-research.md.",
-  "artifacts": [
-    "wiki/queries/cross-project-research.md",
-    "wiki/synthesis/query-insights.md",
-    "wiki/log.md"
-  ],
-  "memory_candidates": [
-    {
-      "kind": "finding",
-      "title": "MoonTown planning depends on MoonBook coverage quality",
-      "detail": "The saved query note explains that MoonTown can route work correctly, but answer quality still depends on MoonBook coverage and MoonClaw materialization quality.",
-      "durable": true,
-      "target_page": "wiki/synthesis/overview.md"
-    }
-  ],
+  "summary": "Compared routing and materialization evidence. The next check is a completed transfer against the same book revision. A reviewer can select the evidence before proposing an answer.",
+  "artifacts": [],
+  "memory_candidates": [],
   "requires_review": false,
   "notify_town": false
 }

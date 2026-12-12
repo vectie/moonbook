@@ -22,8 +22,11 @@ first. The HTTP `decisions` array is separate from the ranked excerpts.
 Links come from claim records and active [passage uses](PASSAGE_REVIEW.md).
 Missing edition links in older reviews, unrecorded uses and paraphrases can
 leave gaps. Run Search again after a change to refresh decision cards.
-The context brief and saved query retain the lexical answer. Review reasons
-stay in the local review record.
+The plain context brief retains the lexical answer. The separate
+[Saved questions panel](QUESTION_TO_DECISION_PLAN.md) keeps the reading
+and its decisions together. It supports a dated decision download and
+rechecking. Search can also show up to five reviewed answers for the same
+question, ignoring case. Review reasons stay in the local review record.
 
 ## What the result means
 
@@ -36,10 +39,10 @@ stay in the local review record.
   Book-relative path. Three results are returned per page, within a maximum
   window of 30 matches (ten pages). The UI reports the fresh matched count,
   accessible window and truncation; refine the question to reach other pages.
-- Excerpts are the native query's exact maintained metadata summary when one
-  exists, otherwise its selected matching line. They can be truncated to 220
-  UTF-16 code units plus `...`. An excerpt need not be an exact question match
-  when the native engine selects a maintained summary.
+- Source extracts favor lines matching more search terms. A maintained
+  summary or matching body line can also be used. A title-only match may
+  show the first body line. Excerpts can be truncated to 220 UTF-16 code
+  units plus `...`.
 - Search is not generated synthesis, semantic search, a factual review, or an
   acceptance decision. Page `status:` metadata is copied as informative,
   unverified text. An imported `accepted` or `verified` label makes no claim
@@ -60,8 +63,8 @@ stay in the local review record.
   browser permission and a secure context (localhost normally qualifies). A
   denied clipboard leaves results intact and offers download/selectable text.
 - Search and inspect write no query pages, source pages, keeper state, review
-  state, or Bookkeeper journal. The existing CLI `--save` capability remains
-  available separately; this UI never calls it.
+  state or Bookkeeper journal. An explicit save or proposal uses the separate
+  local questions endpoint.
 
 ## Startup
 

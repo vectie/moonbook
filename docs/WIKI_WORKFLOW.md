@@ -300,12 +300,11 @@ Current query behavior:
 - searches markdown pages under `wiki/`
 - ranks by lightweight keyword relevance
 - prints an answer with citations
-- with `--save`, writes a saved query page under `wiki/queries/`
-- updates `wiki/synthesis/query-insights.md`
-- writes a condensed insight into `keeper/MEMORY.md`
-- propagates `Query Signals` into cited pages
-- updates `wiki/synthesis/maintenance-plan.md`
-- can queue a review item for later promotion
+- with `--save`, captures one reading in `.moonbook/questions/`
+- supports explicit proposals with selected evidence via `wiki questions`
+
+See [saving and rechecking](QUESTION_TO_DECISION_PLAN.md) for examples.
+Existing query notes remain readable.
 
 ### 6. Extension API
 
@@ -367,7 +366,7 @@ Current review behavior:
 - moves items from `reviews/pending.md` to `reviews/approved.md`
 - for claim reviews, promotes changes into `synthesis/claims.md`
 - for query reviews, promotes changes into `synthesis/overview.md`
-- for approved query reviews, also promotes insights into cited entity/concept/source pages
+- for approved answer proposals, records the conclusion with scope and citations, leaving cited pages intact
 - for result reviews, promotes staged durable candidates into their target pages
 - updates linked evidence records with approved/rejected status
 - refreshes `synthesis/map.md`
@@ -412,7 +411,7 @@ The maintained wiki currently revolves around these page families:
 - `wiki/synthesis/maintenance-plan.md`
   queued follow-up work
 - `wiki/synthesis/query-insights.md`
-  durable saved-query insights
+  historical saved-query insights
 - `wiki/synthesis/observations.md`
   persisted worker results and promoted observations
 - `wiki/synthesis/map.md`
@@ -451,7 +450,7 @@ What it does well now:
 - persistent markdown workspace
 - source-to-related-page updates
 - reciprocal relationship maintenance across related pages
-- saved query filing
+- private question captures and explicit answer review
 - lightweight review lifecycle
 - bounded Keeper memory with lightweight self-maintenance signals
 - persisted-result evidence capture

@@ -15,7 +15,7 @@ Read:
 
 1. the answer itself
 2. cited pages
-3. `wiki/synthesis/query-insights.md`
+3. the saved snapshot and any current decision for this question
 4. target pages that may receive the promoted content
 
 ## Promotion criteria
@@ -35,13 +35,12 @@ Do not promote when the answer:
 
 ## Target selection
 
-Possible targets:
-
-- `wiki/queries/*.md`
-- `wiki/synthesis/overview.md`
-- `wiki/concepts/*.md`
-- `wiki/entities/*.md`
-- review queue when the answer is promising but risky
+Capture privately with `wiki query --save` only when requested. To propose an
+answer use `wiki questions <root> <request.json>` with operation `propose`,
+the capture ID, selected citations, conclusion, scope, uncertainty and next
+check. Review the preview before confirming. Approval updates the overview
+and Keeper memory. A correction to a cited instruction needs a separate
+passage review. Leave unanswered questions open.
 
 ## Anti-patterns
 

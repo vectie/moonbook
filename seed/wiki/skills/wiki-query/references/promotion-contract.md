@@ -18,21 +18,21 @@ Use this reference when deciding whether an answer should remain ephemeral or be
 - the answer depends on unstable speculation
 - the question was purely situational
 
-## Preferred targets
+## Save and propose separately
 
-- `wiki/queries/*.md` for reusable answer pages
-- `wiki/concepts/*.md` for recurring ideas clarified by the answer
-- `wiki/entities/*.md` for entity-specific corrections
-- `wiki/synthesis/overview.md` for cross-page improvements
+A private capture leaves the book unchanged. Recheck its evidence before
+submitting an explicit answer proposal. Approval adds the conclusion to
+the overview with its scope, uncertainty, next check and citations. Editing
+an instruction is a separate passage review.
 
-## Required saved-query sections
+## Proposal contents
 
 - question
-- answer summary
+- proposed conclusion and scope
 - cited pages
 - uncertainty
 - follow-ups
 
 ## Promotion blocker example
 
-If the answer is useful but under-supported, write a blocker memory candidate instead of a weak durable page.
+If the answer is useful but under-supported, keep it open and state the missing evidence.

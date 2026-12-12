@@ -2,6 +2,9 @@
 
 MoonBook product review · 12 December 2026 · tested at `329eed4`
 
+See [implementation and verification](QUESTION_TO_DECISION_PLAN.md) for
+the subsequent changes. This document preserves the pre-change observations.
+
 The [previous six phases](LIVING_BOOK_PLAN.md) made it possible to follow a
 reopened claim, repair shared citations and recognize a repeated check. The
 [field review](FIELD_REVIEW_2026_12_12.md) raised a more demanding question.

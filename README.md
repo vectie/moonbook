@@ -136,14 +136,10 @@ MoonBook is strongest when you want one local system to handle:
   - updates `synthesis/maintenance-plan.md`
   - queues low-confidence or contested items in `reviews/pending.md`
   - keeps `history/journey.md` compact and operator-readable as persisted work accumulates
-- 🔎 `wiki query` that:
-  - searches maintained wiki pages
-  - synthesizes answers with citations
-  - optionally saves query pages
-  - updates `synthesis/query-insights.md`
-  - propagates `Query Signals` into cited pages
-  - updates the maintenance plan
-  - can queue review items for promotion
+- 🔎 [Save a question and review an answer](docs/QUESTION_TO_DECISION_PLAN.md)
+  with `wiki query --save` or the local reader. Recheck captured evidence,
+  compare scoped changes and propose conclusions for review without rewriting
+  the cited pages.
 - [Check an instruction against newer evidence](docs/LIVING_BOOK_PLAN.md) from Search, including how to repair shared citations and verify watch receipts
 - [Passage review](docs/PASSAGE_REVIEW.md) in Search and Review or `wiki passages`
   traces exact quotations across editions, shows affected sentences and
