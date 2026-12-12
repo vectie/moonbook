@@ -3,6 +3,9 @@
 Start with the [product contract](PRODUCT_CONTRACT.md) for current maturity,
 Bookkeeper ownership, capability labels and release gates.
 
+- [Which evidence would change this answer?](MOONBOOK_QUESTION_TO_DECISION.md)
+  tests a real reading task on synthetic policies and proposes how to save a
+  question, compare scoped changes and reuse a reviewed answer.
 - [Can I still use this instruction?](MOONBOOK_NEXT_REVIEW.md) and
   [implementation results](LIVING_BOOK_PLAN.md) cover reopened claims,
   shared citations and [watch retries](WIKI_WORKFLOW.md#count-each-check-once).
