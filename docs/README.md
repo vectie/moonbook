@@ -3,6 +3,9 @@
 Start with the [product contract](PRODUCT_CONTRACT.md) for current maturity,
 Bookkeeper ownership, capability labels and release gates.
 
+- [Field review, 12 December 2026](FIELD_REVIEW_2026_12_12.md) and
+  [MoonBook improvement proposal](EVIDENCE_REVIEW_PROPOSAL.md) — observed
+  workflows, evidence gaps and proposed acceptance tests for source corrections.
 - [Generic product-outcome closure](BOOKKEEPER_OUTCOME_CLOSURE.md) — exact
   deliverable/result intake, deterministic Three-Gap assessment, named-human
   gates, non-activating MoonFlow handoff and capability-truth publication.
