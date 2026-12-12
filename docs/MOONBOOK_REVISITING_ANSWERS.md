@@ -2,6 +2,9 @@
 
 MoonBook product review · 12 December 2026 · tested at `498f6fc`
 
+See the [implementation and replay](REVISITING_ANSWERS_PLAN.md) for current
+behavior. The findings below describe the baseline.
+
 The [last release](QUESTION_TO_DECISION_PLAN.md) separated private reading
 from approval. The next question comes from the [field review](FIELD_REVIEW_2026_12_12.md).
 If a researcher changes one assumption, can they see which conclusion changes,

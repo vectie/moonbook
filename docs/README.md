@@ -3,6 +3,8 @@
 Start with the [product contract](PRODUCT_CONTRACT.md) for current maturity,
 Bookkeeper ownership, capability labels and release gates.
 
+- [Revisit a reviewed answer](REVISITING_ANSWERS_PLAN.md) covers evidence
+  that travels with the book, version history, comparisons and private outcomes.
 - [What changed since we made this decision?](MOONBOOK_REVISITING_ANSWERS.md)
   follows a staffing decision across two editions, a second approval and a
   book copy. It proposes how to revisit assumptions and record outcomes.

@@ -137,6 +137,9 @@ MoonBook is strongest when you want one local system to handle:
   - updates `synthesis/maintenance-plan.md`
   - queues low-confidence or contested items in `reviews/pending.md`
   - keeps `history/journey.md` compact and operator-readable as persisted work accumulates
+- [Revisit an answer](docs/REVISITING_ANSWERS_PLAN.md) when new evidence arrives.
+  Inspect the passage, compare assumptions and record what happened. A reviewer
+  decides whether earlier guidance still applies.
 - 🔎 [Save a question and review an answer](docs/QUESTION_TO_DECISION_PLAN.md)
   with `wiki query --save` or the local reader. Recheck captured evidence,
   compare scoped changes and propose conclusions for review without rewriting

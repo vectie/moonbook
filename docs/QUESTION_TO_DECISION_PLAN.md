@@ -51,7 +51,8 @@ new edition → compare claim → check cited instruction → preview shared edi
    saved separately. The old one keeps its original uncertainty.
 5. To share a decision, save the desired reading, expand **Share the dated
    decision snapshot**, inspect the text and download it. This includes the
-   question, capture time, public decisions, statuses and review references.
+   capture time, public decisions, statuses and review references. New
+   answers include their public title. Private search wording is omitted.
    The original lexical brief is still available separately.
 
 | Case | What the reviewer needs |
@@ -101,6 +102,9 @@ proposal or capture gets its own ID. Use `wiki review approve` or
 page revisions and claim context again before approval. An approved answer
 with changed evidence is labeled for rechecking. Search matches reviewed
 questions case-insensitively and shows up to five reviewed answers.
+When one already exists, supply `previous` and `relationship`.
+[Revisit a decision](REVISITING_ANSWERS_PLAN.md) explains version history,
+public wording, passage selection and the additional request types.
 
 For a **quantity claim** with evidence of a transition, the following
 example records coexistence. Use it only if the cited terms actually
@@ -129,8 +133,8 @@ External pages still require the [owner handoff](PASSAGE_REVIEW.md).
   decision reason field. Proposals and public conditions may be rendered,
   so keep private details out of them. Review the downloaded text before
   sending it elsewhere.
-- A recheck compares saved references and a fresh search. A new document
-  that neither matches nor changes a linked claim can be missed. A reviewed
+- A recheck compares saved references, a fresh search and possible next-check
+  matches in source pages. Different wording can still elude it. A reviewed
   answer is a local decision. Named lesson adoption and publication retain
   their separate requirements.
 

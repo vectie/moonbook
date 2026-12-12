@@ -26,7 +26,10 @@ The plain context brief retains the lexical answer. The separate
 [Saved questions panel](QUESTION_TO_DECISION_PLAN.md) keeps the reading
 and its decisions together. It supports a dated decision download and
 rechecking. Search can also show up to five reviewed answers for the same
-question, ignoring case. Review reasons stay in the local review record.
+question, ignoring case and trailing question marks, exclamation marks and
+periods. Choose **Compare versions** to inspect older guidance. A
+[recheck](REVISITING_ANSWERS_PLAN.md) looks for evidence beyond the search
+window and suggests related titles. Review reasons stay in the local review record.
 
 ## What the result means
 

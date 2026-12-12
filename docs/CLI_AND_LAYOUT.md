@@ -373,8 +373,10 @@ automatic promotion should submit an explicit proposal.
 
 ### `moonbook wiki questions <root> <request.json>`
 
-Use `list`, `save`, `recheck` or `propose` as the operation. See the
-[worked request](QUESTION_TO_DECISION_PLAN.md#cli-and-local-api).
+Use `list`, `save`, `recheck` or `propose` for a
+[saved reading](QUESTION_TO_DECISION_PLAN.md#cli-and-local-api).
+[Revisit a decision](REVISITING_ANSWERS_PLAN.md#requests) with `history`,
+`follow`, `investigate`, `dismiss`, `scenario`, `outcome` or `events`.
 Only a confirmed proposal enters the review queue.
 
 ### `moon run cmd/main -- wiki review list [root]`
@@ -628,7 +630,9 @@ Current package organization:
 - `query.mbt`
   wiki-first ranking and excerpt selection
 - `questions.mbt` and `question_review.mbt`
-  private captures, rechecks and evidence-bound proposals
+  private captures and evidence-bound proposals
+- `decision_evidence.mbt`, `decision_history.mbt`, `decision_recheck.mbt` and
+  `decision_outcome.mbt` verify passages, link versions and track observations
 - `review.mbt`
   pending review listing plus approve/reject lifecycle actions
 - `lint.mbt`
