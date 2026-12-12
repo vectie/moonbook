@@ -9,6 +9,10 @@ priv struct StructuredClaim {
 
 ///|
 fn StructuredClaim::id(self : StructuredClaim) -> String {
+  let key = self.subject + " :: " + self.predicate
+  if key.iter().any(c => c.to_int() > 127) {
+    return "claim-" + review_operator_digest(key)
+  }
   "\{slugify_title(self.subject)}::\{slugify_title(self.predicate)}"
 }
 
@@ -155,7 +159,7 @@ async fn ensure_claims_register(
   source_title : String,
   source_relative_page : String,
   claims : Array[StructuredClaim],
-) -> String {
+) -> (String, String) {
   let relative_page = "synthesis/claims.md"
   let page_path = moonbook_wiki_path(workspace.wiki_dir)
     .join(moonbook_wiki_path(relative_page))
@@ -164,17 +168,29 @@ async fn ensure_claims_register(
     "wiki/" + relative_page,
     "wiki/" + source_relative_page,
   )
-  let existing = if @fsx.exists(page_path) {
-    @fsx.read_file(page_path)
+  let prior = review_operator_page(@fs.realpath(workspace.root), relative_page)
+  let existing = if !prior.is_empty() {
+    prior
   } else {
     "# Claims Register\n\n" +
     "This page collects lightweight extracted claims from ingested sources.\n\n" +
     "## Claims\n\n" +
     "_None yet._\n"
   }
+  // Derive both records from the same pre-ingest register.
+  let contested = claims.filter(claim => claim_needs_review(existing, claim))
+  let review_page = ensure_claim_review_items(
+    workspace, source_title, source_relative_page, existing, contested,
+  )
   let mut updated = existing
   for claim in claims {
-    updated = upsert_claim_block(updated, claim, source_title, source_link)
+    updated = upsert_claim_block(
+      updated,
+      claim,
+      source_title,
+      source_link,
+      pending=contested.any(c => c.header() == claim.header()),
+    )
   }
   @fsx.write_to_file(page_path, updated, create=0o644)
   update_summary(workspace.summary_path, "Claims Register", relative_page)
@@ -187,7 +203,7 @@ async fn ensure_claims_register(
     relative_page,
     "lightweight extracted claims with confidence markers",
   )
-  relative_page
+  (relative_page, review_page)
 }
 
 ///|
@@ -195,14 +211,10 @@ async fn ensure_claim_review_items(
   workspace : Paths,
   source_title : String,
   source_relative_page : String,
-  claims : Array[StructuredClaim],
+  prior : String,
+  contested : Array[StructuredClaim],
 ) -> String {
-  let contested = contested_claims(
-    moonbook_wiki_path(workspace.wiki_dir)
-    .join(moonbook_wiki_path("synthesis/claims.md"))
-    .to_string(),
-    claims,
-  )
+  let canonical = @fs.realpath(workspace.root)
   if contested.is_empty() {
     return ""
   }
@@ -219,22 +231,32 @@ async fn ensure_claim_review_items(
   } else {
     "# Pending Review\n\n## Items\n\n_None yet._\n"
   }
-  let review_id = "claim-review-\{slugify_title(source_title)}"
-  let builder = StringBuilder()
-  builder.write_string("### Claim review | \{source_title}\n\n")
-  builder.write_string("- Review ID: `\{review_id}`\n")
-  builder.write_string("- Source page: [\{source_title}](\{source_link})\n")
-  builder.write_string("- Merge policy: `claim-resolution`\n")
-  builder.write_string("- Status: `pending`\n")
-  builder.write_string(
-    "- Reason: conflicting or uncertain claims need review\n",
-  )
-  builder.write_string("- Claims:\n")
+  let resolved = review_operator_page(canonical, "reviews/approved.md")
+  let mut updated = existing
   for claim in contested {
-    builder.write_string("  - \{claim.summary_line()}\n")
+    let old = opposite_header(claim).unwrap_or("")
+    let replace = old != "" && live_claim(prior, old)
+    let previous = if replace { old } else { "" }
+    let review_id = "claim-review-" +
+      review_operator_digest(claim.header() + "\n" + previous)
+    let marker = "- Review ID: `\{review_id}`"
+    if updated.contains(marker) || resolved.contains(marker) {
+      continue
+    }
+    let block = "### Claim review | \{source_title}\n\n" +
+      marker +
+      "\n" +
+      "- Source page: [\{source_title}](\{source_link})\n" +
+      "- Merge policy: `claim-resolution`\n" +
+      "- Status: `pending`\n" +
+      (if replace { "- Replaces on approval: `\{old}`\n" } else { "" }) +
+      "- Reason: conflicting or uncertain claim needs review\n" +
+      "- Claims:\n  - \{claim.summary_line()}\n\n"
+    updated = append_section_block(updated, "## Items", block)
   }
-  builder.write_string("\n")
-  let updated = append_section_block(existing, "## Items", builder.to_string())
+  if updated == existing {
+    return ""
+  }
   @fsx.write_to_file(page_path, updated, create=0o644)
   update_summary(workspace.summary_path, "Pending Review", relative_page)
   update_index_section(
@@ -574,8 +596,9 @@ fn upsert_claim_block(
   claim : StructuredClaim,
   source_title : String,
   source_link : String,
+  pending~ : Bool = false,
 ) -> String {
-  let header = "### \{claim.subject} :: \{claim.predicate}"
+  let header = claim.header()
   let source_entry = "  - [\{source_title}](\{source_link})"
   let related_pages = claim_related_pages(claim).join(", ")
   let base = if content.contains("_None yet._") {
@@ -583,7 +606,7 @@ fn upsert_claim_block(
   } else {
     content
   }
-  if !base.contains(header) {
+  if !lines_array(base).contains(header) {
     let block = header +
       "\n\n" +
       "- Claim ID: `\{claim.id()}`\n" +
@@ -592,7 +615,7 @@ fn upsert_claim_block(
       "- Kind: `\{claim.kind()}`\n" +
       "- Confidence: `\{claim.confidence}`\n" +
       "- Support: `1`\n" +
-      "- Status: `active`\n" +
+      (if pending { "- Status: `pending`\n" } else { "- Status: `active`\n" }) +
       "- Superseded by: `_None_`\n" +
       "- Related Pages: `\{related_pages}`\n" +
       "- Sources:\n" +
@@ -603,7 +626,8 @@ fn upsert_claim_block(
   let support_line = find_claim_field(base, header, "- Support: `").unwrap_or(
     "1",
   )
-  let increment = if base.contains(source_entry) { 0 } else { 1 }
+  let cited = claim_has_source(base, header, source_link)
+  let increment = if cited { 0 } else { 1 }
   let updated_support = parse_decimal_int(support_line) + increment
   let with_support = replace_claim_field(
     base,
@@ -627,7 +651,7 @@ fn upsert_claim_block(
     "- Related Pages: `",
     related_pages,
   )
-  if with_metadata.contains(source_entry) {
+  if cited {
     with_metadata
   } else {
     insert_claim_source_entry(with_metadata, header, source_entry)
@@ -647,29 +671,6 @@ fn claim_related_pages(claim : StructuredClaim) -> Array[String] {
     None => ()
   }
   pages
-}
-
-///|
-async fn contested_claims(
-  claims_page_path : String,
-  claims : Array[StructuredClaim],
-) -> Array[StructuredClaim] {
-  let existing = if @fsx.exists(claims_page_path) {
-    @fsx.read_file(claims_page_path)
-  } else {
-    ""
-  }
-  let contested : Array[StructuredClaim] = []
-  for claim in claims {
-    let pattern = "### \{claim.subject} :: "
-    if existing.contains(pattern) &&
-      !existing.contains("### \{claim.subject} :: \{claim.predicate}") {
-      contested.push(claim)
-    } else if claim.confidence == "low" {
-      contested.push(claim)
-    }
-  }
-  contested
 }
 
 ///|
@@ -940,116 +941,12 @@ fn extract_candidate_concepts(content : String) -> Array[String] {
 
 ///|
 fn extract_claim_statements(content : String) -> Array[String] {
-  let claims : Array[String] = []
-  for raw in content.split("\n") {
-    let line = strip_inline_markup(raw.trim().to_owned())
-    if line.is_empty() || line.has_prefix("#") || line.has_prefix("- ") {
-      continue
-    }
-    if likely_claim_line(line) && !claims.contains(line) {
-      claims.push(clamp_excerpt(line))
-      if claims.length() >= 5 {
-        break
-      }
-    }
-  }
-  claims
+  claim_candidates(content).map(candidate => candidate.0)
 }
 
 ///|
 fn extract_structured_claims(content : String) -> Array[StructuredClaim] {
-  let claims : Array[StructuredClaim] = []
-  for statement in extract_claim_statements(content) {
-    match parse_structured_claim(statement) {
-      Some(claim) =>
-        if !claims.map(claim_ => claim_.id()).contains(claim.id()) {
-          claims.push(claim)
-        }
-      None => ()
-    }
-  }
-  claims
-}
-
-///|
-fn parse_structured_claim(statement : String) -> StructuredClaim? {
-  let lowered = statement.to_lower()
-  match lowered.find(" integrates with ") {
-    Some(index) =>
-      Some({
-        subject: normalize_entity_name(statement[:index].trim().to_owned()),
-        predicate: normalize_claim_fragment(
-          statement[index + 17:].trim().to_owned(),
-        ),
-        confidence: "medium",
-      })
-    None =>
-      match lowered.find(" keeps ") {
-        Some(index) =>
-          Some({
-            subject: normalize_entity_name(statement[:index].trim().to_owned()),
-            predicate: "keeps " +
-            normalize_claim_fragment(statement[index + 7:].trim().to_owned()),
-            confidence: "low",
-          })
-        None =>
-          match lowered.find(" improves ") {
-            Some(index) =>
-              Some({
-                subject: normalize_entity_name(
-                  statement[:index].trim().to_owned(),
-                ),
-                predicate: "improves " +
-                normalize_claim_fragment(
-                  statement[index + 10:].trim().to_owned(),
-                ),
-                confidence: "low",
-              })
-            None =>
-              match lowered.find(" supports ") {
-                Some(index) =>
-                  Some({
-                    subject: normalize_entity_name(
-                      statement[:index].trim().to_owned(),
-                    ),
-                    predicate: "supports " +
-                    normalize_claim_fragment(
-                      statement[index + 10:].trim().to_owned(),
-                    ),
-                    confidence: "medium",
-                  })
-                None =>
-                  match lowered.find(" uses ") {
-                    Some(index) =>
-                      Some({
-                        subject: normalize_entity_name(
-                          statement[:index].trim().to_owned(),
-                        ),
-                        predicate: "uses " +
-                        normalize_claim_fragment(
-                          statement[index + 6:].trim().to_owned(),
-                        ),
-                        confidence: "medium",
-                      })
-                    None =>
-                      match lowered.find(" is ") {
-                        Some(index) =>
-                          Some({
-                            subject: normalize_entity_name(
-                              statement[:index].trim().to_owned(),
-                            ),
-                            predicate: normalize_claim_fragment(
-                              statement[index + 4:].trim().to_owned(),
-                            ),
-                            confidence: "medium",
-                          })
-                        None => None
-                      }
-                  }
-              }
-          }
-      }
-  }
+  claim_candidates(content).map(candidate => candidate.1)
 }
 
 ///|

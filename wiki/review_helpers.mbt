@@ -139,15 +139,8 @@ fn append_review_resolution(block : String, action : String) -> String {
 fn claim_summaries_from_review_block(block : String) -> Array[StructuredClaim] {
   let claims : Array[StructuredClaim] = []
   for raw in block.split("\n") {
-    let line = raw.trim().to_owned()
-    if !line.has_prefix("- ") && !line.has_prefix("  - ") {
-      continue
-    }
-    let entry = line
-      .strip_prefix("- ")
-      .unwrap_or(line.strip_prefix("  - ").unwrap_or(line))
-      .to_owned()
-    match parse_review_claim_summary(entry) {
+    guard raw.strip_prefix("  - ") is Some(summary) else { continue }
+    match parse_review_claim_summary(summary.to_owned()) {
       Some(claim) => claims.push(claim)
       None => ()
     }
@@ -159,8 +152,9 @@ fn claim_summaries_from_review_block(block : String) -> Array[StructuredClaim] {
 fn parse_review_claim_summary(line : String) -> StructuredClaim? {
   match line.find(" -> ") {
     Some(index) =>
-      match line.find(" [") {
-        Some(confidence_start) =>
+      match line.rev_find(" [") {
+        Some(confidence_start) if confidence_start > index + 4 &&
+          line.has_suffix("]") =>
           Some({
             subject: line[:index].trim().to_owned(),
             predicate: line[index + 4:confidence_start].trim().to_owned(),
@@ -168,7 +162,7 @@ fn parse_review_claim_summary(line : String) -> StructuredClaim? {
             .trim()
             .to_owned(),
           })
-        None => None
+        _ => None
       }
     None => None
   }
@@ -208,39 +202,21 @@ fn durable_candidates_from_review_block(
 fn supersede_conflicting_claims(
   claims_text : String,
   approved_claim : StructuredClaim,
+  selected : String,
 ) -> String {
-  let lines = lines_array(claims_text)
-  let rebuilt : Array[String] = []
-  let mut current_header = ""
-  let mut in_block = false
-  for line in lines {
-    if line.has_prefix("### ") {
-      current_header = line.to_string()
-      in_block = true
-      rebuilt.push(line)
-      continue
-    }
-    if in_block &&
-      line.has_prefix("- Status: `") &&
-      current_header.has_prefix("### \{approved_claim.subject} :: ") &&
-      current_header !=
-      "### \{approved_claim.subject} :: \{approved_claim.predicate}" {
-      rebuilt.push("- Status: `superseded`")
-      continue
-    }
-    if in_block &&
-      line.has_prefix("- Superseded by: `") &&
-      current_header.has_prefix("### \{approved_claim.subject} :: ") &&
-      current_header !=
-      "### \{approved_claim.subject} :: \{approved_claim.predicate}" {
-      rebuilt.push(
-        "- Superseded by: `\{approved_claim.subject} :: \{approved_claim.predicate}`",
-      )
-      continue
-    }
-    rebuilt.push(line)
+  guard opposite_header(approved_claim) == Some(selected) &&
+    live_claim(claims_text, selected) else {
+    return claims_text
   }
-  rebuilt.join("\n")
+  let changed = replace_claim_field(
+    claims_text, selected, "- Status: `", "superseded",
+  )
+  replace_claim_field(
+    changed,
+    selected,
+    "- Superseded by: `",
+    approved_claim.header()[4:].to_owned(),
+  )
 }
 
 ///|
@@ -279,25 +255,6 @@ test "parse review claim summary decodes structured line" {
   assert_eq(claim.subject, "MoonDesk")
   assert_eq(claim.predicate, "MoonClaw runtime")
   assert_eq(claim.confidence, "medium")
-}
-
-///|
-test "supersede conflicting claims updates old claim status" {
-  let content = "# Claims\n\n## Claims\n\n" +
-    "### Alpha :: red\n\n" +
-    "- Status: `active`\n" +
-    "- Superseded by: `_None_`\n\n" +
-    "### Alpha :: blue\n\n" +
-    "- Status: `active`\n" +
-    "- Superseded by: `_None_`\n"
-  let updated = supersede_conflicting_claims(content, {
-    subject: "Alpha",
-    predicate: "blue",
-    confidence: "high",
-  })
-  assert_true(updated.contains("### Alpha :: red"))
-  assert_true(updated.contains("- Status: `superseded`"))
-  assert_true(updated.contains("- Superseded by: `Alpha :: blue`"))
 }
 
 ///|

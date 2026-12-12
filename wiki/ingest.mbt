@@ -604,13 +604,10 @@ async fn enrich_ingest(
     ),
   )
   if !claims.is_empty() {
-    let claims_page = ensure_claims_register(
+    let (register, review_page) = ensure_claims_register(
       workspace, source_title, source_relative_page, claims,
     )
-    related_pages.push(claims_page)
-    let review_page = ensure_claim_review_items(
-      workspace, source_title, source_relative_page, claims,
-    )
+    related_pages.push(register)
     if !review_page.is_empty() {
       related_pages.push(review_page)
     }

@@ -1,0 +1,84 @@
+///|
+test "a second citation can support more than one claim" {
+  let a = parse_structured_claim("Atlas uses copper.").unwrap()
+  let b = parse_structured_claim("Atlas supports export.").unwrap()
+  let p = upsert_claim_block(
+    "# Register\n\n## Claims\n\n_None yet._\n", a, "A", "a.md",
+  )
+  let q = upsert_claim_block(p, b, "B", "b.md")
+  let r = upsert_claim_block(q, a, "B", "b.md")
+  assert_eq(find_claim_field(r, a.header(), "- Support: `"), Some("2"))
+  assert_eq(find_claim_field(r, b.header(), "- Support: `"), Some("1"))
+  assert_eq(upsert_claim_block(r, a, "B renamed", "b.md"), r)
+  assert_eq(supersede_conflicting_claims(r, b, a.header()), r)
+}
+
+///|
+test "retain scoped bilingual predicates and ignore notices" {
+  let claims = extract_structured_claims(
+    "Machine OCR is retained with its original photo locator.\n本次试点覆盖三家门店。\n本次试点覆盖三家门店。\n本次试点未覆盖北京门店。\nAtlas does not support 20 kg from July.\n“Atlas is closed.”\n",
+  )
+  assert_eq(claims.length(), 3)
+  assert_true(claims[0].id() != claims[1].id())
+  assert_eq(claims[0].subject, "本次试点")
+  assert_true(claims[1].predicate.contains("未覆盖"))
+  assert_true(claims[2].predicate.contains("not support 20 kg from July"))
+}
+
+///|
+async test "a scoped conflict queues once and preserves the other property after reopening" {
+  let root = @fs.tmpdir(prefix="book-claim-")
+  defer @fs.rmdir(root, recursive=true)
+  ignore(init_workspace(root))
+  let path = root + "/raw/atlas.md"
+  @fsx.write_to_file(
+    path,
+    "# Old\n\nAtlas is open.\nAtlas uses copper.\n",
+    create=0o644,
+  )
+  ignore(ingest_source(root, path))
+  assert_eq(list_pending_reviews(root).length(), 0)
+  let revised = root + "/raw/revised.md"
+  @fsx.write_to_file(revised, "# New\n\nAtlas is closed.\n", create=0o644)
+  ignore(ingest_source(root, revised))
+  ignore(ingest_source(root, revised))
+  let items = list_pending_reviews(root)
+  assert_eq(items.length(), 1)
+  let prior = @fsx.read_file(root + "/wiki/synthesis/claims.md")
+  assert_eq(
+    find_claim_field(prior, "### Atlas :: closed", "- Status: `"),
+    Some("pending"),
+  )
+  ignore(approve_review(root, items[0].review_id))
+  let content = @fsx.read_file(root + "/wiki/synthesis/claims.md")
+  for
+    (sentence, state) in [
+      ("Atlas is open.", "superseded"),
+      ("Atlas is closed.", "approved"),
+      ("Atlas uses copper.", "active"),
+    ] {
+    let header = parse_structured_claim(sentence).unwrap().header()
+    assert_eq(find_claim_field(content, header, "- Status: `"), Some(state))
+  }
+  assert_eq(list_pending_reviews(root).length(), 0)
+}
+
+///|
+test "lint recognizes pending summaries and resolved low confidence decisions" {
+  for status in ["rejected", "pending", "superseded"] {
+    let findings = review_queue_findings({
+      "wiki/synthesis/claims.md": "### Atlas :: improves speed\n- Confidence: `low`\n- Status: `\{status}`\n",
+      "wiki/reviews/pending.md": if status == "pending" {
+        "- Claims:\n  - Atlas -> improves speed [low]\n"
+      } else {
+        ""
+      },
+    })
+    assert_true(findings.is_empty())
+  }
+  assert_true(
+    extract_structured_claims(
+      "---\ntitle: Atlas is good\n---\n```\nAtlas is open.\n```\n> Atlas is open.",
+    ).is_empty(),
+  )
+}

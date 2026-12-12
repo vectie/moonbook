@@ -163,16 +163,6 @@ fn has_any_suffix(text : String, suffixes : Array[String]) -> Bool {
 }
 
 ///|
-fn likely_claim_line(line : String) -> Bool {
-  line.contains(" is ") ||
-  line.contains(" integrates with ") ||
-  line.contains(" uses ") ||
-  line.contains(" supports ") ||
-  line.contains(" improves ") ||
-  line.contains(" keeps ")
-}
-
-///|
 fn rank_phrase_counts(counts : Map[String, Int32]) -> Array[String] {
   let pairs : Array[(String, Int32)] = []
   for key, value in counts {

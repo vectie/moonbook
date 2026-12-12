@@ -523,20 +523,23 @@ fn review_queue_findings(contents : Map[String, String]) -> Array[LintFinding] {
   let findings : Array[LintFinding] = []
   let claims = contents.get("wiki/synthesis/claims.md").unwrap_or("")
   let pending = contents.get("wiki/reviews/pending.md").unwrap_or("")
+  let queued = claim_summaries_from_review_block(pending).map(claim => {
+    claim.header()
+  })
   let mut low_confidence_active = 0
   for block in claim_blocks(claims) {
     let confidence = claim_block_field(block, "- Confidence: `").unwrap_or("")
     let status = claim_block_field(block, "- Status: `").unwrap_or("active")
     if confidence == "low" &&
-      status != "approved" &&
-      !pending.contains(block[0]) {
+      (status == "active" || status == "pending") &&
+      !queued.contains(block[0]) {
       findings.push({
         kind: "unreviewed-low-confidence-claim",
         path: Some("wiki/synthesis/claims.md"),
         message: "low-confidence claim is not queued in `wiki/reviews/pending.md`: \{block[0]}",
       })
     }
-    if confidence == "low" && status == "active" {
+    if confidence == "low" && (status == "active" || status == "pending") {
       low_confidence_active += 1
     }
   }

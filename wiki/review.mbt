@@ -188,7 +188,7 @@ async fn maybe_apply_claim_review(
   let claims = claim_summaries_from_review_block(block.block)
   for claim in claims {
     let header = "### \{claim.subject} :: \{claim.predicate}"
-    if !claims_text.contains(header) {
+    if !lines_array(claims_text).contains(header) {
       continue
     }
     claims_text = replace_claim_field(
@@ -211,8 +211,9 @@ async fn maybe_apply_claim_review(
         "low"
       },
     )
-    if action == "approved" {
-      claims_text = supersede_conflicting_claims(claims_text, claim)
+    if action == "approved" &&
+      find_review_field(block.block, "- Replaces on approval: `") is Some(old) {
+      claims_text = supersede_conflicting_claims(claims_text, claim, old)
     }
   }
   @fsx.write_to_file(claims_path, claims_text, create=0o644)
