@@ -35,38 +35,34 @@ async fn claim_context(
   let history = parse_review_blocks(resolved)
   let output = answer_context(root, question, history)
   let reviews = (parse_review_blocks(pending) + history).filter(r => {
-      r.kind == "Claim review"
-    },
-  )
+    r.kind == "Claim review"
+  })
   if reviews.is_empty() {
     return output
   }
   let register = review_operator_page(root, "synthesis/claims.md")
+  let best = best_subject_score(register, terms)
   let uses = read_passages(root).dependencies() catch { _ => [] }
   // Index each confirmed use under the statements that cite its source.
   // This also connects an April instruction to an October challenge.
-  let uses_by_header : Map[String, Array[String]] = Map([])
+  let uses_by_header : Map[String, Array[PassageUse]] = Map([])
   let sources = claim_source_index(register)
   for use_ in uses {
     let quoted = parse_structured_claim(use_.source.excerpt)
     for heading in sources.get(use_.source.page).unwrap_or([]) {
       let header = "### " + heading
-      if quoted is Some(candidate) && candidate.header() != header {
+      if quoted.map(c => c.header()) != Some(header) {
         continue
       }
       let linked = uses_by_header.get(header).unwrap_or([])
-      if !linked.contains(use_.target.page) {
-        linked.push(use_.target.page)
-      }
+      linked.push(use_)
       uses_by_header[header] = linked
     }
   }
   for review in reviews {
     let status = review_status(review.block)
     let edition = find_review_field(review.block, "- Edition: `").unwrap_or("")
-    let prior = find_review_field(review.block, "- Replaces on approval: `").unwrap_or(
-      "",
-    )
+    let prior = comparison_header(review.block)
     let old = find_review_field(review.block, "- Prior edition: `").unwrap_or(
       "",
     )
@@ -75,17 +71,37 @@ async fn claim_context(
     }
     for claim in claim_summaries_from_review_block(review.block) {
       let affected : Array[String] = []
+      let instructions : Array[String] = []
+      let comparisons : Array[Json] = []
       for header in [claim.header(), prior] {
-        for page in uses_by_header.get(header).unwrap_or([]) {
+        for use_ in uses_by_header.get(header).unwrap_or([]) {
+          let page = use_.target.page
           if !affected.contains(page) {
             affected.push(page)
           }
+          let line = page + " · “" + use_.target.excerpt + "”"
+          if !instructions.contains(line) {
+            instructions.push(line)
+          }
+          if use_.source.page != edition {
+            comparisons.push({
+              "source": use_.source.page,
+              "edition": edition,
+              "id": use_.id,
+              "target": page,
+            })
+          }
         }
       }
+      if best > subject_score(claim.subject, terms) {
+        continue
+      }
       let statement = claim.subject + " · " + claim.predicate
+      let requested = terms.any(t => {
+        edition.to_lower().contains(t) || old.to_lower().contains(t)
+      })
       if !terms.any(t => statement.to_lower().contains(t)) &&
-        !hits.contains(edition) &&
-        !hits.contains(old) &&
+        !(requested && (hits.contains(edition) || hits.contains(old))) &&
         !affected.any(page => hits.contains(page)) {
         continue
       }
@@ -114,22 +130,29 @@ async fn claim_context(
         "\n" +
         label +
         (if source == "" { "" } else { " (" + source + ")" }) +
-        "\n" +
-        (if status == "pending" { "Awaiting review" } else { status }) +
-        " · " +
-        statement +
-        " (" +
-        edition +
-        ")" +
+        (if status == "approved" &&
+          current == claim.header() &&
+          source == edition {
+          ""
+        } else {
+          "\n" +
+          (if status == "pending" { "Awaiting review" } else { status }) +
+          " · " +
+          statement +
+          " (" +
+          edition +
+          ")"
+        }) +
         (if old != "" && old != source {
           "\nPrevious edition · " + old
         } else {
           ""
         }) +
+        quantity_context(review, status) +
         (if affected.is_empty() {
           ""
         } else {
-          "\nCheck linked pages · " + affected.join(", ")
+          "\nCheck cited instructions at capture · " + instructions.join("\n")
         })
       output.push({
         "summary": summary,
@@ -138,6 +161,14 @@ async fn claim_context(
         "edition": edition,
         "prior": old,
         "affected": affected,
+        "comparisons": comparisons,
+        "scope_open": find_review_field(review.block, "- Compare quantity: `")
+        is Some(_) &&
+        status != "rejected" &&
+        find_review_field(review.block, "- Quantity decision: `").unwrap_or(
+          "unresolved",
+        ) ==
+        "unresolved",
       })
       if output.length() == 20 {
         return output

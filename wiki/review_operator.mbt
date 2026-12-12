@@ -112,12 +112,14 @@ async fn review_operator_result(root : String, block : ReviewBlock) -> String {
       page
   }
   if block.kind.to_lower().contains("query") {
-    if find_review_field(block.block,"- Capture: `") is Some(id) {
-      let snapshot = read_question(root,id) catch { _ => return "Snapshot unavailable. Recheck before approval." }
+    if find_review_field(block.block, "- Capture: `") is Some(id) {
+      let snapshot = read_question(root, id) catch {
+        _ => return "Snapshot unavailable. Recheck before approval."
+      }
       let parts = ["Saved question · " + id, snapshot.answer]
       for path in review_citations(block.block) {
-        let page = query_page_text(root,path) catch { _ => "[Unavailable]" }
-        parts.push(path+"\n"+page)
+        let page = query_page_text(root, path) catch { _ => "[Unavailable]" }
+        parts.push(path + "\n" + page)
       }
       return parts.join("\n\n")
     }
@@ -384,7 +386,13 @@ async fn review_operator_dispatch(
   // decisions are serialized here; this does not lock concurrent CLI writers.
   let reason = review_operator_text(body, "reason")
   let outcome = if decision == "approve" {
-    approve_review(root, review_id, reason~)
+    approve_review(
+      root,
+      review_id,
+      reason~,
+      disposition=review_operator_text(body, "disposition"),
+      condition=review_operator_text(body, "condition"),
+    )
   } else {
     reject_review(root, review_id, reason~)
   }

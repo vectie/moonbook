@@ -208,6 +208,15 @@ fn supersede_conflicting_claims(
     live_claim(claims_text, selected) else {
     return claims_text
   }
+  retire_claim(claims_text, approved_claim, selected)
+}
+
+///|
+fn retire_claim(
+  claims_text : String,
+  approved_claim : StructuredClaim,
+  selected : String,
+) -> String {
   let changed = replace_claim_field(
     claims_text, selected, "- Status: `", "superseded",
   )

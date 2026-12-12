@@ -18,6 +18,7 @@ enum PassageAction {
   EditField(String, String)
   Capture(String, BookSearchPage, Int32, Int32)
   InspectUse(Json)
+  CompareUse(Json)
   Preview(String)
   Save(String)
   Received(Int32, Result[Json, String])
@@ -76,7 +77,25 @@ fn passage_reduce(
     let next = { ..state, pending: false, token: "", }
     return match result {
       Err(error) => ({ ..next, error: Some(error), }, [])
-      Ok(response) =>
+      Ok(response) => {
+        if state.fields.get("open_comparison") is Some(id) {
+          let fields = state.fields.copy()
+          fields.remove("open_comparison")
+          let ready = { ..next, fields, response, }
+          for row in passage_rows(response, "direct") {
+            let entry = passage_value(row, "entry")
+            if passage_text(entry, "id") == id {
+              return passage_reduce(ready, InspectUse(entry))
+            }
+          }
+          return (
+            {
+              ..ready,
+              error: Some("This citation changed. Select a current use below."),
+            },
+            [],
+          )
+        }
         (
           {
             ..next,
@@ -85,6 +104,7 @@ fn passage_reduce(
           },
           [],
         )
+      }
     }
   }
   if state.pending {
@@ -100,6 +120,13 @@ fn passage_reduce(
     response: Json::null(),
   }
   match action {
+    CompareUse(item) => {
+      let fresh = passage_initial()
+      fresh.fields["source"] = passage_text(item, "source")
+      fresh.fields["edition"] = passage_text(item, "edition")
+      fresh.fields["open_comparison"] = passage_text(item, "id")
+      passage_reduce({ ..fresh, sequence: state.sequence, }, Preview("impact"))
+    }
     Capture(key, page, start, end) => {
       if start < 0 || end <= start || end > page.content.length() {
         return (
@@ -214,6 +241,7 @@ fn passage_reduce(
         state.operation
       }
       let body = fields.copy()
+      body.remove("open_comparison")
       for key in ["excerpt", "sentence", "replacement", "new_excerpt"] {
         if (operation == "cite" && (key == "excerpt" || key == "sentence")) ||
           (operation == "repair" && key == "replacement") ||

@@ -43,8 +43,17 @@ pub async fn approve_review(
   root : String,
   review_id : String,
   reason~ : String = "",
+  disposition~ : String = "",
+  condition~ : String = "",
 ) -> ReviewActionResult {
-  apply_review_action(root, review_id, "approved", reason~)
+  apply_review_action(
+    root,
+    review_id,
+    "approved",
+    reason~,
+    disposition~,
+    condition~,
+  )
 }
 
 ///|
@@ -62,6 +71,8 @@ async fn apply_review_action(
   review_id : String,
   action : String,
   reason~ : String = "",
+  disposition~ : String = "",
+  condition~ : String = "",
 ) -> ReviewActionResult {
   let workspace = workspace_paths(root)
   let pending_relative = "reviews/pending.md"
@@ -89,13 +100,18 @@ async fn apply_review_action(
     Some(found) => found
     None => fail("review item not found: \{review_id}")
   }
-  if blocks.filter(b=>b.review_id == review_id).length() != 1 {
+  if blocks.filter(b => b.review_id == review_id).length() != 1 {
     fail("Ambiguous review ID. Inspect the pending records before deciding.")
   }
   if action == "approved" && block.kind == "Query review" {
     validate_question_review(workspace.root, block)
   }
   let remaining = remove_review_block(pending, block)
+  let block = if action == "approved" {
+    resolve_quantity(@fs.realpath(root), block, disposition, condition)
+  } else {
+    block
+  }
   @fsx.write_to_file(
     pending_path,
     normalize_review_page(remaining),
@@ -248,6 +264,12 @@ async fn maybe_apply_claim_review(
       find_review_field(block.block, "- Replaces on approval: `") is Some(old) {
       claims_text = supersede_conflicting_claims(claims_text, claim, old)
     }
+    if action == "approved" &&
+      find_review_field(block.block, "- Quantity decision: `") ==
+      Some("replace") &&
+      find_review_field(block.block, "- Compare quantity: `") is Some(old) {
+      claims_text = retire_claim(claims_text, claim, old)
+    }
   }
   @fsx.write_to_file(claims_path, claims_text, create=0o644)
   relative_page
@@ -270,13 +292,15 @@ async fn maybe_apply_query_review(
     return []
   }
   let insight = reviewed_answer_text(block)
-  if insight == "" || insight.has_prefix("Based on the maintained wiki pages at query time") || insight.has_prefix("No relevant wiki pages were found") {
+  if insight == "" ||
+    insight.has_prefix("Based on the maintained wiki pages at query time") ||
+    insight.has_prefix("No relevant wiki pages were found") {
     return []
   }
   let builder = StringBuilder()
   builder.write_string("### Reviewed answer | " + block.title + "\n\n")
   builder.write_string(insight + "\n\n")
-  if find_review_field(block.block,"- Query page: ") is Some(link) {
+  if find_review_field(block.block, "- Query page: ") is Some(link) {
     builder.write_string("- Original question: " + link + "\n")
   }
   for citation in review_citations(block.block) {

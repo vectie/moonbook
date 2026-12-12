@@ -328,14 +328,21 @@ fn decision_cards(
     }
     let pending = passage_text(decision, "status") == "pending"
     let id = passage_text(decision, "review_id")
-    let group = if pending { cards } else { history }
+    let urgent = pending ||
+      decision is { "scope_open": True, .. } ||
+      passage_text(decision, "status") == "recheck"
+    let group = if urgent || passage_text(decision, "capture") != "" {
+      cards
+    } else {
+      history
+    }
     group.push(
       @html.article(
         style=[
           "padding:14px",
           "border-radius:10px",
           "overflow-wrap:anywhere",
-          if pending {
+          if urgent {
             "background:#fff3cf"
           } else {
             "background:#f1f5f9"
@@ -355,6 +362,16 @@ fn decision_cards(
               "Read decision and evidence"
             },
           ),
+          ..passage_rows(decision, "comparisons").map(item => {
+            @html.button(
+              class="moonbook-secondary-action",
+              on_click=@cmd.custom_cmd(scheduler => {
+                scheduler.add(emit(WikiReview(Passage(CompareUse(item)))))
+                scroll_to_comparison()
+              }),
+              "Compare editions for " + passage_text(item, "target"),
+            )
+          }),
         ],
       ),
     )
@@ -378,3 +395,7 @@ fn decision_cards(
   }
   @html.div(style=["display:grid", "gap:8px"], cards)
 }
+
+///|
+extern "js" fn scroll_to_comparison() -> Unit =
+  #| () => document.getElementById("reviews")?.scrollIntoView?.()

@@ -55,8 +55,14 @@ fn wiki_review_detail_view(
     digest: detail.review_digest,
     decision: "approve",
     reason: "",
+    disposition: if detail.review_text.contains("\n- Compare quantity: `") {
+      "unresolved"
+    } else {
+      ""
+    },
+    condition: "",
   }
-  let reject = { ..approve, decision: "reject", }
+  let reject = { ..approve, decision: "reject", disposition: "", }
   let actions_disabled = !wiki_review_choice_is_current(state, approve)
   let actions : Array[@rabbita.Html] = if detail.can_resolve {
     [
@@ -145,6 +151,42 @@ fn wiki_review_detail_view(
                 style=["margin:0", "overflow-wrap:anywhere"],
                 "Confirm \{choice.decision} for exact review ID \{choice.review_id}? This saves a local Book decision for the displayed content digest. Original-task/goal acceptance remains unevaluated.",
               ),
+              if choice.disposition != "" {
+                @html.section(style=["display:grid", "gap:8px"], [
+                  @html.strong("How does this quantity apply?"),
+                  @html.p(
+                    "Approval alone keeps both rules and leaves the transition open. Check dates, units and exceptions in the notices.",
+                  ),
+                  @html.div(
+                    style=["display:flex", "flex-wrap:wrap", "gap:8px"],
+                    [
+                      ("unresolved", "Leave scope open"),
+                      ("coexist", "Keep both with conditions"),
+                      ("replace", "Replace prior rule"),
+                    ].map(pair => {
+                      @html.button(
+                        class="moonbook-secondary-action",
+                        on_click=emit(ScopeMode(pair.0)),
+                        (if choice.disposition == pair.0 { "✓ " } else { "" }) +
+                        pair.1,
+                      )
+                    }),
+                  ),
+                  @html.label([
+                    @html.span(
+                      "Public applicability or missing evidence · required to replace or distinguish rules",
+                    ),
+                    @html.textarea(
+                      value=choice.condition,
+                      on_input=v => emit(ScopeText(v)),
+                      style=["width:100%", "font:inherit"],
+                      "",
+                    ),
+                  ]),
+                ])
+              } else {
+                @html.div("")
+              },
               @html.label([
                 @html.span(
                   "Decision reason · saved in the Book review record (optional)",

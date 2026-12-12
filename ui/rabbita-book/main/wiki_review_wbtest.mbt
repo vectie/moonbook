@@ -53,7 +53,14 @@ fn wiki_review_test_ready() -> WikiReviewState {
 
 ///|
 fn wiki_review_test_choice(decision~ : String = "approve") -> WikiReviewChoice {
-  { review_id: "review-0", digest: "digest-review-0", decision, reason: "", }
+  {
+    review_id: "review-0",
+    digest: "digest-review-0",
+    decision,
+    reason: "",
+    disposition: "",
+    condition: "",
+  }
 }
 
 ///|

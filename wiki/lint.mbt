@@ -388,7 +388,9 @@ fn contradiction_findings(contents : Map[String, String]) -> Array[LintFinding] 
   let claims : Map[String, Array[Claim]] = Map([])
   for path in contents.keys() {
     // A saved search quotes the same evidence again.
-    if path.has_prefix("queries/") || path.contains("/queries/") { continue }
+    if path.has_prefix("queries/") || path.contains("/queries/") {
+      continue
+    }
     for claim in extract_claims(path, contents[path]) {
       let bucket = claims.get(claim.subject).unwrap_or([])
       bucket.push(claim)

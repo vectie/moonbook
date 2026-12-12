@@ -124,6 +124,10 @@ fn wiki_review_resolve_body(choice : WikiReviewChoice) -> Json {
     "expected_digest": choice.digest,
     "scope": "local-book-review",
   }
+  if choice.disposition != "" && body is Object(fields) {
+    fields["disposition"] = Json::string(choice.disposition)
+    fields["condition"] = Json::string(choice.condition)
+  }
   if choice.reason != "" && body is Object(fields) {
     fields["reason"] = Json::string(choice.reason)
   }

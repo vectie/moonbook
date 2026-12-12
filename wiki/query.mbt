@@ -39,10 +39,12 @@ pub async fn query_wiki(
   save~ : Bool = false,
 ) -> QueryResult {
   let result = query_wiki_page(root, question, 0).result
-  if !save { return result }
+  if !save {
+    return result
+  }
   let canonical = @fs.realpath(root)
   let (id, _) = remember_question(canonical, result, 0)
-  { ..result, saved_page: Some(question_path(canonical, id)) }
+  { ..result, saved_page: Some(question_path(canonical, id)), }
 }
 
 ///|
@@ -203,17 +205,25 @@ fn matching_excerpt(content : String, terms : Array[String]) -> String {
   // Source summaries describe the document as a whole. A query can instead
   // match a later paragraph or table, so show that extracted evidence first.
   match content.find("\n## Extract\n") {
-    Some(start) =>
+    Some(start) => {
+      let mut best = 0
+      let mut selected = ""
       for raw in content[start:].split("\n") {
         let line = raw.trim().to_owned()
         if line.is_empty() || line.has_prefix("#") || line.has_prefix("```") {
           continue
         }
         let lower = line.to_lower()
-        if terms.any(term => lower.contains(term)) {
-          return clamp_excerpt(strip_inline_markup(line))
+        let score = terms.filter(t => lower.contains(t)).length()
+        if score > best {
+          best = score
+          selected = line
         }
       }
+      if best > 0 {
+        return clamp_excerpt(strip_inline_markup(selected))
+      }
+    }
     None => ()
   }
   match metadata_summary_excerpt(content) {
@@ -226,7 +236,9 @@ fn matching_excerpt(content : String, terms : Array[String]) -> String {
     if line.is_empty() || line.has_prefix("#") || line.has_prefix("- Claim ID:") {
       continue
     }
-    if fallback == "" { fallback = line }
+    if fallback == "" {
+      fallback = line
+    }
     let lower = line.to_lower()
     for term in terms {
       if lower.contains(term) {
@@ -234,7 +246,15 @@ fn matching_excerpt(content : String, terms : Array[String]) -> String {
       }
     }
   }
-  clamp_excerpt(strip_inline_markup(if fallback == "" {first_nonempty_line(content)} else {fallback}))
+  clamp_excerpt(
+    strip_inline_markup(
+      if fallback == "" {
+        first_nonempty_line(content)
+      } else {
+        fallback
+      },
+    ),
+  )
 }
 
 ///|

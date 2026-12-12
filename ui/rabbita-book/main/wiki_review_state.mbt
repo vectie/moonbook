@@ -27,6 +27,8 @@ struct WikiReviewDetail {
 ///|
 #derive(Debug, Eq)
 struct WikiReviewChoice {
+  disposition : String
+  condition : String
   reason : String
   review_id : String
   digest : String
@@ -80,6 +82,8 @@ enum WikiReviewMsg {
   Select(String)
   InspectDecision(String)
   DecisionReason(String)
+  ScopeMode(String)
+  ScopeText(String)
   DetailLoaded(Int32, String, Result[WikiReviewDetail, String])
   Prepare(WikiReviewChoice)
   Cancel
@@ -175,7 +179,11 @@ fn wiki_review_choice_is_current(
   state : WikiReviewState,
   choice : WikiReviewChoice,
 ) -> Bool {
-  if state.pending is Some(_) ||
+  if (
+      ["coexist", "replace"].contains(choice.disposition) &&
+      choice.condition.trim().is_empty()
+    ) ||
+    state.pending is Some(_) ||
     state.detail_loading ||
     state.detail_error is Some(_) ||
     state.queue_loading ||

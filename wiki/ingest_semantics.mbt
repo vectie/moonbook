@@ -239,7 +239,11 @@ async fn ensure_claim_review_items(
   for claim in contested {
     let old = opposite_header(claim).unwrap_or("")
     let replace = old != "" && live_claim(prior, old)
-    let previous = if replace { old } else { "" }
+    let previous = if replace {
+      old
+    } else {
+      comparable_quantity(prior, claim).unwrap_or("")
+    }
     let edition = "wiki/" + source_relative_page
     let previous_source = claim_reference(prior, previous)
     let review_id = "claim-review-" +
@@ -263,6 +267,11 @@ async fn ensure_claim_review_items(
       "- Merge policy: `claim-resolution`\n" +
       "- Status: `pending`\n" +
       (if replace { "- Replaces on approval: `\{old}`\n" } else { "" }) +
+      (if !replace && previous != "" {
+        "- Compare quantity: `\{previous}`\n"
+      } else {
+        ""
+      }) +
       "- Reason: conflicting or uncertain claim needs review\n" +
       "- Claims:\n  - \{claim.summary_line()}\n\n"
     updated = append_section_block(updated, "## Items", block)

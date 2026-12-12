@@ -11,7 +11,7 @@ import {
 // Values
 pub async fn accept_goal(String, String, goal_id? : String?) -> BookGoalAcceptance
 
-pub async fn approve_review(String, String, reason? : String) -> ReviewActionResult
+pub async fn approve_review(String, String, reason? : String, disposition? : String, condition? : String) -> ReviewActionResult
 
 pub fn book_identity(String) -> String
 

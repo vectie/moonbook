@@ -95,6 +95,17 @@ fn wiki_review_reduce(
           )
       }
     }
+    ScopeMode(mode) | ScopeText(mode) => {
+      if state.confirmation is Some(choice) && state.pending is None {
+        let updated = if msg is ScopeMode(_) {
+          { ..choice, disposition: mode, }
+        } else {
+          { ..choice, condition: mode, }
+        }
+        return ({ ..state, confirmation: Some(updated), }, [])
+      }
+      (state, [])
+    }
     DecisionReason(reason) => {
       if state.confirmation is Some(choice) && state.pending is None {
         return ({ ..state, confirmation: Some({ ..choice, reason, }), }, [])
