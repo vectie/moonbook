@@ -40,8 +40,12 @@ async test "a scoped conflict queues once and preserves the other property after
   assert_eq(list_pending_reviews(root).length(), 0)
   let revised = root + "/raw/revised.md"
   @fsx.write_to_file(revised, "# New\n\nAtlas is closed.\n", create=0o644)
-  ignore(ingest_source(root, revised))
-  ignore(ingest_source(root, revised))
+  let first = ingest_source(root, revised)
+  let register = root + "/wiki/synthesis/claims.md"
+  let baseline = @fsx.read_file(register)
+  let repeat = ingest_source(root, revised)
+  assert_eq(first.page_path, repeat.page_path)
+  assert_eq(@fsx.read_file(register), baseline)
   let items = list_pending_reviews(root)
   assert_eq(items.length(), 1)
   let prior = @fsx.read_file(root + "/wiki/synthesis/claims.md")
@@ -81,4 +85,28 @@ test "lint recognizes pending summaries and resolved low confidence decisions" {
       "---\ntitle: Atlas is good\n---\n```\nAtlas is open.\n```\n> Atlas is open.",
     ).is_empty(),
   )
+}
+
+///|
+async test "reimport preserves edits and counts unchanged raw bytes only once" {
+  let root = @fs.tmpdir(prefix="book-replay-")
+  defer @fs.rmdir(root, recursive=true)
+  ignore(init_workspace(root))
+  let path = root + "/outside.md"
+  let content = "# Intake\n\nMachine OCR is retained with its original photo locator.\n本次试点覆盖三家门店。\n"
+  @fsx.write_to_file(path, content, create=0o644)
+  let first = ingest_source(root, path)
+  let notes = @fsx.read_file(first.page_path) + "\nMy notes\n"
+  @fsx.write_to_file(first.page_path, notes)
+  let again = ingest_source(root, path)
+  assert_eq(again.page_path, first.page_path)
+  assert_eq(again.raw_path, first.raw_path)
+  assert_eq(again.related_pages, first.related_pages)
+  assert_eq(@fsx.read_file(first.page_path), notes)
+  assert_eq(list_pending_reviews(root).length(), 1)
+  @fsx.write_to_file(path, content + "New edition\n")
+  let next = ingest_source(root, path)
+  assert_true(next.page_path != first.page_path)
+  assert_true(next.raw_path != first.raw_path)
+  assert_eq(@fsx.read_file(first.raw_path), content)
 }

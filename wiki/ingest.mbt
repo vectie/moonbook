@@ -21,6 +21,7 @@ priv struct IngestKeeperProposal {
   max_parallel_workers : Int32
   gather_lanes : Array[IngestGatherLane]
   source_path : String
+  source_digest : String
   source_page : String
   context_pages : Array[String]
   related_pages : Array[String]
@@ -116,11 +117,26 @@ pub async fn ingest_source(root : String, source_path : String) -> IngestResult 
   }
   let title = detect_source_title(stored_raw_path)
   let relative_raw = relative_to_root(stored_raw_path, workspace.root)
+  let base = suggest_source_slug(title, stored_raw_path)
+  let digest = "sha256:" +
+    @crypto.bytes_to_hex_string(
+      @crypto.sha256(@fsx.read_bytes(stored_raw_path)),
+    )
+  if prior_ingest(
+      workspace,
+      base,
+      relative_raw,
+      digest,
+      remote_source || !source_under_raw,
+    )
+    is Some(previous) {
+    return previous
+  }
   let slug = unique_source_slug(
     moonbook_wiki_path(workspace.wiki_dir)
     .join(moonbook_wiki_path("sources"))
     .to_string(),
-    suggest_source_slug(title, stored_raw_path),
+    base,
   )
   let relative_page = "sources/\{slug}.md"
   let page_path = moonbook_wiki_path(workspace.wiki_dir)
@@ -135,7 +151,7 @@ pub async fn ingest_source(root : String, source_path : String) -> IngestResult 
     workspace, title, relative_page, stored_raw_path,
   )
   let keeper_packet_path = emit_ingest_keeper_packet(
-    workspace, title, stored_raw_path, relative_page, related_pages,
+    workspace, title, stored_raw_path, relative_page, related_pages, digest,
   )
 
   update_summary(workspace.summary_path, title, relative_page)
@@ -165,6 +181,70 @@ pub async fn ingest_source(root : String, source_path : String) -> IngestResult 
     related_pages,
     keeper_packet_path,
   }
+}
+
+///|
+/// Reuse only an exact retained input with a surviving page and keeper packet.
+/// Legacy packets without the byte digest are insufficient proof of a replay.
+async fn prior_ingest(
+  workspace : Paths,
+  base : String,
+  relative_raw : String,
+  digest : String,
+  imported : Bool,
+) -> IngestResult? {
+  let dir = workspace.root + "/keeper/jobs"
+  if !@fs.exists(dir) {
+    return None
+  }
+  let prefix = "ingest-" + base
+  for file in @fs.readdir(dir, sort=true) {
+    if !(file == prefix + ".json" ||
+      (file.has_prefix(prefix + "-") && file.has_suffix(".json"))) {
+      continue
+    }
+    let packet = dir + "/" + file
+    if @fs.kind(packet, follow_symlink=false) != Regular {
+      continue
+    }
+    let data = @json.parse(@fsx.read_file(packet)) catch { _ => continue }
+    guard data
+      is {
+        "source_path": String(raw),
+        "source_digest": String(hash),
+        "title": String(title),
+        "source_page": String(page),
+        "related_pages": Array(related),
+        ..
+      } else {
+      continue
+    }
+    if raw != relative_raw ||
+      hash != digest ||
+      page != "wiki/sources/" + file[7:file.length() - 5].to_owned() + ".md" {
+      continue
+    }
+    let page_path = workspace.root + "/" + page
+    if !@fs.exists(page_path) ||
+      @fs.kind(page_path, follow_symlink=false) != Regular {
+      continue
+    }
+    let related_pages = []
+    for item in related {
+      if item is String(path) && path.has_prefix("wiki/") {
+        related_pages.push(path[5:].to_owned())
+      }
+    }
+    return Some({
+      page_path,
+      raw_path: workspace.root + "/" + relative_raw,
+      title,
+      imported,
+      related_pages,
+      keeper_packet_path: packet,
+    })
+  }
+  None
 }
 
 ///|
@@ -296,13 +376,24 @@ async fn import_source_file(raw_dir : String, source_path : String) -> String {
     .join(moonbook_wiki_path("imported"))
     .to_string()
   let basename = moonbook_wiki_path(source_path).basename().to_owned()
-  let destination = unique_import_path(imported_dir, basename)
-  @fsx.write_bytes(destination, @fsx.read_bytes(source_path), create=0o644)
+  let content = @fsx.read_bytes(source_path)
+  let destination = unique_import_path(
+    imported_dir,
+    basename,
+    reuse=Some(content),
+  )
+  if !@fsx.exists(destination) {
+    @fsx.write_bytes(destination, content, create=0o644)
+  }
   destination
 }
 
 ///|
-async fn unique_import_path(imported_dir : String, basename : String) -> String {
+async fn unique_import_path(
+  imported_dir : String,
+  basename : String,
+  reuse~ : Bytes? = None,
+) -> String {
   let ext = @pathx.ext(basename).to_owned()
   let stem = if ext.is_empty() {
     basename
@@ -320,6 +411,11 @@ async fn unique_import_path(imported_dir : String, basename : String) -> String 
       .join(moonbook_wiki_path(candidate_name))
       .to_string()
     if !@fsx.exists(candidate) {
+      return candidate
+    }
+    if reuse is Some(bytes) &&
+      @fs.kind(candidate, follow_symlink=false) == Regular &&
+      @fsx.read_bytes(candidate) == bytes {
       return candidate
     }
     index += 1
@@ -637,6 +733,7 @@ async fn emit_ingest_keeper_packet(
   stored_raw_path : String,
   source_relative_page : String,
   related_pages : Array[String],
+  source_digest : String,
 ) -> String {
   let jobs_dir = moonbook_wiki_path(workspace.root)
     .join(moonbook_wiki_path("keeper/jobs"))
@@ -657,6 +754,7 @@ async fn emit_ingest_keeper_packet(
     max_parallel_workers: 4,
     gather_lanes: ingest_gather_lanes(source_title, source_relative_page),
     source_path: relative_to_root(stored_raw_path, workspace.root),
+    source_digest,
     source_page: "wiki/" + source_relative_page,
     context_pages: ingest_packet_context_pages(source_relative_page),
     related_pages: related_pages.map(page => "wiki/" + page),
