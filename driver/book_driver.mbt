@@ -305,6 +305,33 @@ fn append_summary_items(
 }
 
 ///|
+/// The standard review chapter is also used for print, search, EPUB and
+/// book.json. Keep the local ledger intact and project public fields only.
+fn chapter_for_readers(path : String, text : String) -> String {
+  let normalized = @pathx.normalize(path)
+  if normalized != "wiki/reviews/approved.md" &&
+    !normalized.has_suffix("/wiki/reviews/approved.md") {
+    return text
+  }
+  text
+  .split("\n")
+  .filter(line => !line.has_prefix("- Decision reason: "))
+  .map(line => line.to_owned())
+  .to_array()
+  .join("\n")
+}
+
+///|
+test "standard review chapter omits local reasons and preserves public conditions" {
+  let content = "# Review\n- Decision reason: private\n- Applicability: June orders\n"
+  assert_eq(
+    chapter_for_readers("/book/wiki/reviews/approved.md", content),
+    "# Review\n- Applicability: June orders\n",
+  )
+  assert_eq(chapter_for_readers("wiki/concepts/approved.md", content), content)
+}
+
+///|
 fn load_chapter(
   link : @summary.Link,
   src_dir : String,
@@ -313,7 +340,10 @@ fn load_chapter(
   let chapter = match link.location {
     Some(location) => {
       let (disk_path, chapter_path) = resolve_chapter_paths(location, src_dir)
-      let content = strip_utf8_bom(@fs.read_file_to_string(disk_path))
+      let content = chapter_for_readers(
+        disk_path,
+        strip_utf8_bom(@fs.read_file_to_string(disk_path)),
+      )
       @core.chapter(
         link.name,
         content,
