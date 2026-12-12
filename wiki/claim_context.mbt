@@ -26,17 +26,20 @@ fn claim_reference(register : String, header : String) -> String {
 /// including evidence outside the result window. Never copy private reasons.
 async fn claim_context(
   root : String,
+  question : String,
   terms : Array[String],
   hits : Array[String],
 ) -> Array[Json] {
   let pending = review_operator_page(root, "reviews/pending.md")
   let resolved = review_operator_page(root, "reviews/approved.md")
-  let reviews = (parse_review_blocks(pending) + parse_review_blocks(resolved)).filter(r => {
+  let history = parse_review_blocks(resolved)
+  let output = answer_context(root, question, history)
+  let reviews = (parse_review_blocks(pending) + history).filter(r => {
       r.kind == "Claim review"
     },
   )
   if reviews.is_empty() {
-    return []
+    return output
   }
   let register = review_operator_page(root, "synthesis/claims.md")
   let uses = read_passages(root).dependencies() catch { _ => [] }
@@ -58,7 +61,6 @@ async fn claim_context(
       uses_by_header[header] = linked
     }
   }
-  let output : Array[Json] = []
   for review in reviews {
     let status = review_status(review.block)
     let edition = find_review_field(review.block, "- Edition: `").unwrap_or("")

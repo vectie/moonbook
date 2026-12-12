@@ -112,6 +112,15 @@ async fn review_operator_result(root : String, block : ReviewBlock) -> String {
       page
   }
   if block.kind.to_lower().contains("query") {
+    if find_review_field(block.block,"- Capture: `") is Some(id) {
+      let snapshot = read_question(root,id) catch { _ => return "Snapshot unavailable. Recheck before approval." }
+      let parts = ["Saved question · " + id, snapshot.answer]
+      for path in review_citations(block.block) {
+        let page = query_page_text(root,path) catch { _ => "[Unavailable]" }
+        parts.push(path+"\n"+page)
+      }
+      return parts.join("\n\n")
+    }
     let reference = find_review_field(block.block, "- Query page: ").unwrap_or(
       "",
     )
@@ -326,6 +335,9 @@ async fn review_operator_dispatch(
 ) -> (Int32, Json) {
   if method_ == "GET" && path == "/api/wiki/reviews/watch-status" {
     return (200, watch_status(root))
+  }
+  if method_ == "POST" && path == "/api/wiki/reviews/questions" {
+    return (200, question_dispatch(root, body))
   }
   if method_ == "POST" && path == "/api/wiki/reviews/passages" {
     return (200, passage_dispatch(root, body))

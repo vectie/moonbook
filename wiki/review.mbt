@@ -89,6 +89,12 @@ async fn apply_review_action(
     Some(found) => found
     None => fail("review item not found: \{review_id}")
   }
+  if blocks.filter(b=>b.review_id == review_id).length() != 1 {
+    fail("Ambiguous review ID. Inspect the pending records before deciding.")
+  }
+  if action == "approved" && block.kind == "Query review" {
+    validate_question_review(workspace.root, block)
+  }
   let remaining = remove_review_block(pending, block)
   @fsx.write_to_file(
     pending_path,
@@ -263,17 +269,20 @@ async fn maybe_apply_query_review(
   if !@fsx.exists(overview_path) {
     return []
   }
-  let query_page = find_review_field(block.block, "- Query page: [").unwrap_or(
-    "./queries/unknown.md",
-  )
-  let insight = find_review_field(block.block, "- Candidate insight: ").unwrap_or(
-    "No summary recorded.",
-  )
+  let insight = reviewed_answer_text(block)
+  if insight == "" || insight.has_prefix("Based on the maintained wiki pages at query time") || insight.has_prefix("No relevant wiki pages were found") {
+    return []
+  }
   let builder = StringBuilder()
-  builder.write_string("### Approved query insight | \{block.title}\n\n")
-  builder.write_string("- Review ID: `\{block.review_id}`\n")
-  builder.write_string("- Query page: \{query_page}\n")
-  builder.write_string("- Insight: \{insight}\n\n")
+  builder.write_string("### Reviewed answer | " + block.title + "\n\n")
+  builder.write_string(insight + "\n\n")
+  if find_review_field(block.block,"- Query page: ") is Some(link) {
+    builder.write_string("- Original question: " + link + "\n")
+  }
+  for citation in review_citations(block.block) {
+    builder.write_string("- Evidence: `" + citation + "`\n")
+  }
+  builder.write_string("- Review ID: `" + block.review_id + "`\n\n")
   let updated = append_section_block(
     @fsx.read_file(overview_path),
     "## Approved Insights",
@@ -281,38 +290,7 @@ async fn maybe_apply_query_review(
   )
   @fsx.write_to_file(overview_path, updated, create=0o644)
   ignore(keeper_capture_query_insight(workspace.root, block.title, insight))
-  let promoted : Array[String] = [relative_page]
-  for citation in review_citations(block.block) {
-    let page_relative = citation
-      .strip_prefix("wiki/")
-      .unwrap_or(citation)
-      .to_owned()
-    if !page_relative.has_prefix("entities/") &&
-      !page_relative.has_prefix("concepts/") &&
-      !page_relative.has_prefix("sources/") {
-      continue
-    }
-    let page_path = moonbook_wiki_path(workspace.wiki_dir)
-      .join(moonbook_wiki_path(page_relative))
-      .to_string()
-    if !@fsx.exists(page_path) {
-      continue
-    }
-    let query_link = relative_from_page(
-      "wiki/" + page_relative,
-      "wiki/" + query_page_relative(query_page),
-    )
-    let page_updated = append_list_entry(
-      @fsx.read_file(page_path),
-      "## Approved Insights",
-      "- [Query: \{block.title}](\{query_link}): \{insight}",
-    )
-    @fsx.write_to_file(page_path, page_updated, create=0o644)
-    if !promoted.contains(page_relative) {
-      promoted.push(page_relative)
-    }
-  }
-  promoted
+  [relative_page]
 }
 
 ///|
@@ -367,12 +345,4 @@ fn review_citations(block : String) -> Array[String] {
     citations.push(stripped.strip_suffix("`").unwrap_or(stripped).to_owned())
   }
   citations
-}
-
-///|
-fn query_page_relative(link_field : String) -> String {
-  match link_field.find("](./") {
-    Some(index) => link_field[index + 4:link_field.length() - 1].to_owned()
-    None => "queries/unknown.md"
-  }
 }

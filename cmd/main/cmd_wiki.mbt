@@ -15,7 +15,7 @@ async fn run_wiki(args : Array[String]) -> Unit {
       }
       println(report.stringify(indent=2))
     }
-    ["passages", root, request] => run_wiki_passages(root, request)
+    ["passages" | "questions" as resource, root, request] => run_wiki_request(resource,root,request)
     ["state", root] => run_wiki_state(root)
     ["state"] => run_wiki_state(".")
     ["projection", root] => run_wiki_projection(root)
@@ -50,7 +50,7 @@ async fn run_wiki(args : Array[String]) -> Unit {
     ["init"] => run_wiki_init(".")
     _ =>
       println(
-        "moonbook wiki usage: moonbook wiki init [root]\nmoonbook wiki watch-status <root>\nmoonbook wiki passages <root> <request.json>\nmoonbook wiki enable <extension> [root]\nmoonbook wiki ingest [root] <source>\nmoonbook wiki import-ris [root] <library.ris>\nmoonbook wiki import-bibtex [root] <library.bib>\nmoonbook wiki import-csl-json [root] <library.json>\nmoonbook wiki export-pages <root> <citation>... [--json]\nmoonbook wiki compare-pages [root] <before-citation> <after-citation> [--json]\nmoonbook wiki query [root] <question> [--save]\nmoonbook wiki state [root]\nmoonbook wiki projection [root] (fill missing local site outputs; preserve existing files)\nmoonbook wiki bundle [root]\nmoonbook wiki graph [root]\nmoonbook wiki lint [root]\nmoonbook wiki readiness [root] [--revision <revision>]\nmoonbook wiki review list [root]\nmoonbook wiki review approve [root] <review-id> [--reason <text>]\nmoonbook wiki review reject [root] <review-id> [--reason <text>]\nmoonbook wiki keeper submit [root] <packet.json> [--confirm] [--inline] [--home <dir>] [--cwd <dir>] [--moonclaw <dir>] [--latest]\nmoonbook wiki extension accept [root] <goal>\nmoonbook wiki extension tasks [root] <goal>\nmoonbook wiki extension context [root] <goal> [--task <task-id>]\nmoonbook wiki extension persist [root] <result.json>\nmoonbook wiki extension summary [root]\nmoonbook wiki extension health [root]",
+        "moonbook wiki usage: moonbook wiki init [root]\nmoonbook wiki watch-status <root>\nmoonbook wiki questions <root> <request.json>\nmoonbook wiki passages <root> <request.json>\nmoonbook wiki enable <extension> [root]\nmoonbook wiki ingest [root] <source>\nmoonbook wiki import-ris [root] <library.ris>\nmoonbook wiki import-bibtex [root] <library.bib>\nmoonbook wiki import-csl-json [root] <library.json>\nmoonbook wiki export-pages <root> <citation>... [--json]\nmoonbook wiki compare-pages [root] <before-citation> <after-citation> [--json]\nmoonbook wiki query [root] <question> [--save]\nmoonbook wiki state [root]\nmoonbook wiki projection [root] (fill missing local site outputs; preserve existing files)\nmoonbook wiki bundle [root]\nmoonbook wiki graph [root]\nmoonbook wiki lint [root]\nmoonbook wiki readiness [root] [--revision <revision>]\nmoonbook wiki review list [root]\nmoonbook wiki review approve [root] <review-id> [--reason <text>]\nmoonbook wiki review reject [root] <review-id> [--reason <text>]\nmoonbook wiki keeper submit [root] <packet.json> [--confirm] [--inline] [--home <dir>] [--cwd <dir>] [--moonclaw <dir>] [--latest]\nmoonbook wiki extension accept [root] <goal>\nmoonbook wiki extension tasks [root] <goal>\nmoonbook wiki extension context [root] <goal> [--task <task-id>]\nmoonbook wiki extension persist [root] <result.json>\nmoonbook wiki extension summary [root]\nmoonbook wiki extension health [root]",
       )
   }
 }
@@ -140,7 +140,7 @@ async fn run_wiki_query(args : Array[String]) -> Unit {
   }
   println(result.answer)
   match result.saved_page {
-    Some(path) => println("saved query page: \{path}")
+    Some(path) => println("saved question: \{path}")
     None => ()
   }
 }
@@ -260,18 +260,18 @@ async fn run_wiki_review_action(
     @wiki.approve_review(root, review_id, reason~) catch {
       error => {
         println("moonbook wiki review failed: \{error}")
-        return
+        @os.exit(1)
       }
     }
   } else {
     @wiki.reject_review(root, review_id, reason~) catch {
       error => {
         println("moonbook wiki review failed: \{error}")
-        return
+        @os.exit(1)
       }
     }
   }
-  println("\{action}d review \{result.review_id}")
+  println("\{result.action} review \{result.review_id}")
   for page in result.promoted_pages {
     println("updated: wiki/\{page}")
   }
