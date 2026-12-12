@@ -259,6 +259,17 @@ Persists a machine-readable worker result back into the book:
 9. records standing-watch decisions in `wiki/history/standing-watch.md` when the result summary carries `standing_goal_decision`
 10. appends a persist event to `wiki/log.md`
 
+For a no-change watch without review, MoonBook records the observation,
+history, evidence and event and skips the remaining maintenance steps.
+Retry a completed watch with the original top-level `run_id` and payload.
+A conflicting payload exits with an error.
+
+### `moonbook wiki watch-status <root>`
+
+Read the current baseline digest, receipt count, last attempt, last matching
+check and last durable change. See [watch receipts](WIKI_WORKFLOW.md#count-each-check-once)
+for the producer contract and exact meanings.
+
 ### `moon run cmd/main -- wiki extension catalog [root]`
 
 Prints a JSON catalog record aligned with the current `moontown` persisted book-provider boundary:
@@ -377,7 +388,10 @@ Lists pending review items with:
 - status
 - title
 
-### `moon run cmd/main -- wiki review approve [root] <review-id>`
+### `moon run cmd/main -- wiki review approve [root] <review-id> [--reason <text>]`
+
+Both actions accept an optional reason. The local review record retains it.
+For a claim, compare the incoming and prior editions before deciding.
 
 Approves one pending review item:
 
@@ -392,7 +406,7 @@ Approves one pending review item:
 9. updates `wiki/synthesis/maintenance-plan.md`
 10. appends a review event to `wiki/log.md`
 
-### `moon run cmd/main -- wiki review reject [root] <review-id>`
+### `moon run cmd/main -- wiki review reject [root] <review-id> [--reason <text>]`
 
 Rejects one pending review item:
 

@@ -2,13 +2,28 @@
 
 The existing Rabbita operator at `/apps/moonbook/` has a **Search this Book**
 panel directly below its overview. Enter a question, search, inspect a ranked
-maintained page, and copy or download a plain-text context brief. This panel is
-separate from the reviewed-lesson browser and all review/acceptance workflows.
+maintained page, and copy or download a plain-text context brief. Reading results makes no decisions. A linked review opens separately.
 
 To compare evidence across several questions, inspect a result and choose
 **Collect inspected page**. The [Research collection](RESEARCH_COLLECTION.md)
 keeps selected snapshots and researcher notes in this tab, supports ordering
 and removal, and exports a single Markdown brief. Download before reloading.
+
+## Can I rely on this instruction?
+
+For example, a route guide still cites April's opening notice. July's closure
+was approved, and October reports reopening. Search for the route guide.
+Read the pending challenge and the last reviewed position, then open the
+review to compare both maintained sources and the register. Expand decision
+history for July. The imported date alone cannot decide what applies.
+
+Search and CLI `wiki query` add up to 20 relevant claim decisions, pending
+first. The HTTP `decisions` array is separate from the ranked excerpts.
+Links come from claim records and active [passage uses](PASSAGE_REVIEW.md).
+Missing edition links in older reviews, unrecorded uses and paraphrases can
+leave gaps. Run Search again after a change to refresh decision cards.
+The context brief and saved query retain the lexical answer. Review reasons
+stay in the local review record.
 
 ## What the result means
 

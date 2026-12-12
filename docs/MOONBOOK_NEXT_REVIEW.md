@@ -7,8 +7,9 @@ when the author had already selected the right passages. The next test starts
 one step earlier. **Can a reader discover that an instruction they rely on
 may be wrong, without knowing which source changed or which review to open?**
 
-This is a proposal for the existing local book. The examples below use
-synthetic files. No installed collection was migrated or measured.
+This records the baseline before the [six implementation phases](LIVING_BOOK_PLAN.md).
+The observations and proposed changes below refer to that revision.
+The examples use synthetic files. No installed collection was migrated or measured.
 
 ## What the reader should see
 

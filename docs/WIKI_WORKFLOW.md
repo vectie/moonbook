@@ -198,12 +198,61 @@ The compatibility parser accepts the original four fields and hyphenated
 spellings. Once any detailed accounting field is supplied, all five counts
 and `book_changed` are required. Invalid fields, duplicates and inconsistent
 failed or no-change reports generate a review with a diagnostic. A supplied
-`baseline_digest` must have SHA-256 syntax and is recorded as reported.
-A legacy check without a digest shows an unreported baseline. Original
-summaries remain in observations. Missing runs still require the caller's
-expected schedule to identify.
+`baseline_digest` must have SHA-256 syntax. A mismatch queues review.
+Original summaries remain in observations. Detecting a missing run still
+requires the caller's expected schedule.
+
+#### Count each check once
+
+1. Read `moonbook wiki watch-status <root>` before inspecting sources.
+   Include its exact digest as a single `baseline_digest: sha256:…` line in
+   the summary. An omitted digest leaves the check unverified.
+2. Give the result a distinct top-level `run_id` per check. With an envelope
+   put it on the outer object. The fallback is the decoded result ID, which
+   may come from `task_id`. Reuse a run ID only for a delivery retry.
+3. Run `moonbook wiki extension persist <root> <result.json>`. The same book,
+   run and normalized result plus lifecycle proof return the stored outcome.
+   Different content for an existing run fails. Reconcile the difference
+   before recording a genuinely new attempt.
+4. Read status again, use **Check history and baseline** in the local review
+   panel or GET `/api/wiki/reviews/watch-status`.
+
+The `moonbook.watch-status.v1` response counts completed receipts. Each time
+is expressed in milliseconds since the Unix epoch. Empty rows are null.
+
+| Field | When it advances |
+| --- | --- |
+| `last_attempt` | A new result is persisted, including a reported failure |
+| `last_verified` | The reported baseline matches the local book and an update or no-change result needs no review |
+| `last_knowledge_change` | An update without a review queue changes the local baseline during persistence |
+
+Verification checks which book revision the producer used. The reviewer
+still evaluates the outside evidence. The digest covers sorted paths and
+content hashes of searchable durable source, entity, concept, method and
+synthesis pages. It excludes evidence and observations, generated maps and
+maintenance files, planning, queries, history and review records.
+
+An ordinary no-change check records an observation, history entry, observed
+evidence and event. It skips memory promotion and maintenance refresh.
+Watch events use `moonbook.watch-event.v1`. A recorded check emits
+`watch_recorded` with `accepted=false`, a queued review emits
+`review_required`, and an update without a queue emits `knowledge_accepted`.
+Use the change field to tell whether persisted content changed. The general
+executable event contract stays unchanged.
+
+The book keeps private receipts in `.moonbook/watch/receipts.json`.
+Older history is preserved without inventing receipts. Files are written
+before the receipt is replaced. If interrupted mid-write, inspect history
+and evidence before resubmitting. Retry protection covers completed writes.
 
 ### 4. Ingest Sources
+
+A fresh edition can challenge a reviewed answer even when its wording
+matches a superseded or rejected claim. Reimporting the same source does
+not open a second challenge. [Search](SEARCH_THIS_BOOK.md) shows the
+current position and the open challenge. Inspect the cited editions before
+approving or rejecting. Use `--reason "…"` after the review ID to record
+why this edition applies or why it was rejected.
 
 Ordinary file ingestion records the retained path and byte digest in the
 keeper packet. An exact replay with a surviving packet and page reuses the
