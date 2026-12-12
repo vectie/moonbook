@@ -149,8 +149,10 @@ fn opposite_header(claim : StructuredClaim) -> String? {
 
 ///|
 fn claim_needs_review(prior : String, claim : StructuredClaim) -> Bool {
-  if lines_array(prior).contains(claim.header()) {
-    return false
+  match find_claim_field(prior, claim.header(), "- Status: `") {
+    Some("superseded" | "rejected") => return true
+    Some(_) => return false
+    None => ()
   }
   if opposite_header(claim) is Some(old) && live_claim(prior, old) {
     return true

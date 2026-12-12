@@ -46,15 +46,21 @@ pub async fn query_wiki_page(
       selected.push(matches[index])
     }
   }
+  let decisions = claim_context(
+    workspace.root,
+    terms,
+    selected.map(i => i.relative_path),
+  )
   {
     result: {
+      decisions,
       question,
       answer: if selected.is_empty() && !matches.is_empty() {
         "No excerpts on this results page in the current scan; other pages still match."
       } else if selected.is_empty() {
         no_results_answer(question)
       } else {
-        answer_text(question, selected)
+        claim_context_answer(decisions, answer_text(question, selected))
       },
       citations: selected.map(item => item.relative_path),
       saved_page: None,

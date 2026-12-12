@@ -170,6 +170,16 @@ Prefer source pages or raw artifacts over free-floating claims in the summary.
 
 Return exactly one JSON object when used through a provider task.
 
+Before inspecting sources, run `moonbook wiki watch-status <root>` when
+available. Copy its `baseline_digest` into a single summary line of the form
+`baseline_digest: sha256:…`. Omit it if unavailable. Never calculate a
+substitute from the prompt or refresh a stale digest after the check.
+
+Use a distinct top-level `run_id` for each scheduled check when the caller
+supports it. Preserve that ID and the result on delivery retries. If the
+caller supplies only a task ID, it must be unique per check. A reused ID
+with changed content needs reconciliation.
+
 Required keys:
 
 - `task_id`

@@ -16,5 +16,18 @@ pub async fn persist_result_payload(
     return @json.from_json(@native_wenyu_import.persist(root, payload))
   }
   let decoded = decode_book_result_payload_with_metadata(payload)
+  if result_is_standing_watch(decoded.result) {
+    let run = review_operator_text(payload, "run_id")
+    return persist_watch(
+      root,
+      decoded.result,
+      if run == "" {
+        decoded.result.result_id
+      } else {
+        run
+      },
+      decoded.lifecycle_proof,
+    )
+  }
   persist_result(root, decoded.result, lifecycle_proof=decoded.lifecycle_proof)
 }

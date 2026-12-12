@@ -42,16 +42,18 @@ pub async fn list_pending_reviews(root : String) -> Array[ReviewItem] {
 pub async fn approve_review(
   root : String,
   review_id : String,
+  reason~ : String = "",
 ) -> ReviewActionResult {
-  apply_review_action(root, review_id, "approved")
+  apply_review_action(root, review_id, "approved", reason~)
 }
 
 ///|
 pub async fn reject_review(
   root : String,
   review_id : String,
+  reason~ : String = "",
 ) -> ReviewActionResult {
-  apply_review_action(root, review_id, "rejected")
+  apply_review_action(root, review_id, "rejected", reason~)
 }
 
 ///|
@@ -59,6 +61,7 @@ async fn apply_review_action(
   root : String,
   review_id : String,
   action : String,
+  reason~ : String = "",
 ) -> ReviewActionResult {
   let workspace = workspace_paths(root)
   let pending_relative = "reviews/pending.md"
@@ -98,7 +101,17 @@ async fn apply_review_action(
   } else {
     approved_review_text()
   }
-  let finalized_block = finalize_review_block(block, action)
+  let rationale = reason
+    .trim()
+    .to_owned()
+    .replace_all(old="\n", new=" ")
+    .replace_all(old="\r", new=" ")
+  let finalized_block = finalize_review_block(block, action) +
+    (if rationale == "" {
+      ""
+    } else {
+      "- Decision reason: " + rationale + "\n"
+    })
   let updated_approved = append_section_block(
     existing_approved, "## Items", finalized_block,
   )
@@ -189,6 +202,20 @@ async fn maybe_apply_claim_review(
   for claim in claims {
     let header = "### \{claim.subject} :: \{claim.predicate}"
     if !lines_array(claims_text).contains(header) {
+      continue
+    }
+    if action == "approved" {
+      claims_text = replace_claim_field(
+        claims_text, header, "- Superseded by: `", "_None_",
+      )
+      if find_review_field(block.block, "- Edition: `") is Some(edition) {
+        claims_text = replace_or_append_claim_field(
+          claims_text, header, "- Decision source: `", edition,
+        )
+      }
+    } else if live_claim(claims_text, header) &&
+      find_claim_field(claims_text, header, "- Status: `") == Some("approved") {
+      // Rejecting an additional observation cannot revoke a prior approval.
       continue
     }
     claims_text = replace_claim_field(

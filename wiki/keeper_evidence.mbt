@@ -33,15 +33,24 @@ async fn ensure_evidence_page(workspace : Paths) -> String {
 async fn append_result_evidence(
   workspace : Paths,
   result : BookResult,
+  watch~ : WatchAttempt? = None,
 ) -> String {
   let relative = ensure_evidence_page(workspace)
   let absolute = moonbook_wiki_path(workspace.wiki_dir)
     .join(moonbook_wiki_path(relative))
     .to_string()
   let current = @fsx.read_file(absolute)
-  let evidence_id = "EV-\{slugify_title(result.result_id)}-\{@async.now().to_int()}"
+  let evidence_id = if watch is Some(attempt) {
+    "EV-watch-" + attempt.key
+  } else {
+    "EV-\{slugify_title(result.result_id)}-\{@async.now().to_int()}"
+  }
   let builder = StringBuilder()
-  let status = if result.requires_review {
+  let status = if watch is Some(attempt) &&
+    attempt.decision == "no_change" &&
+    !result.requires_review {
+    "observed"
+  } else if result.requires_review {
     "pending-review"
   } else {
     "accepted"

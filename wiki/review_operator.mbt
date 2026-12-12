@@ -86,7 +86,16 @@ fn review_operator_unique_section(
 ///|
 async fn review_operator_result(root : String, block : ReviewBlock) -> String {
   if block.kind.to_lower().contains("claim") {
-    return review_operator_page(root, "synthesis/claims.md")
+    let parts = []
+    for key in ["- Prior edition: `", "- Edition: `"] {
+      if find_review_field(block.block, key) is Some(page) &&
+        page.has_prefix("wiki/sources/") {
+        let text = query_page_text(root, page) catch { _ => "[Unavailable]" }
+        parts.push(page + "\n" + text)
+      }
+    }
+    parts.push(review_operator_page(root, "synthesis/claims.md"))
+    return parts.join("\n\n")
   }
   if block.kind.to_lower().contains("result") {
     let page = review_operator_page(root, "synthesis/observations.md")
@@ -315,6 +324,9 @@ async fn review_operator_dispatch(
   path : String,
   body : Json,
 ) -> (Int32, Json) {
+  if method_ == "GET" && path == "/api/wiki/reviews/watch-status" {
+    return (200, watch_status(root))
+  }
   if method_ == "POST" && path == "/api/wiki/reviews/passages" {
     return (200, passage_dispatch(root, body))
   }
@@ -358,10 +370,11 @@ async fn review_operator_dispatch(
   }
   // Calls the same explicit manual action as the supported CLI. Browser
   // decisions are serialized here; this does not lock concurrent CLI writers.
+  let reason = review_operator_text(body, "reason")
   let outcome = if decision == "approve" {
-    approve_review(root, review_id)
+    approve_review(root, review_id, reason~)
   } else {
-    reject_review(root, review_id)
+    reject_review(root, review_id, reason~)
   }
   let readback = review_operator_detail(root, review_id)
   if review_operator_text(readback, "status") !=

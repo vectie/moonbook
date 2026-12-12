@@ -84,10 +84,15 @@ async fn passage_impact(
     index[entry.source.page] = uses
   }
   for entry in index.get(from).unwrap_or([]) {
-    let positions = passage_locations(revised, entry.source.excerpt)
+    let start = passage_search_start(to, revised, entry.source.excerpt)
+    let offset = revised[:start].split("\n").count() - 1
+    let positions = passage_locations(
+      revised[start:].to_owned(),
+      entry.source.excerpt,
+    ).map(line => line + offset)
     let status = if positions.is_empty() {
       "changed"
-    } else if positions.length() > 1 {
+    } else if positions.length() > 1 && entry.source.revision != revised_digest {
       "ambiguous"
     } else if entry.source.revision == revised_digest {
       "unchanged"
@@ -124,6 +129,11 @@ async fn passage_impact(
     }
   }
   {
+    "suggestions": claim_source_index(
+      review_operator_page(root, "synthesis/claims.md"),
+    )
+    .get(from)
+    .unwrap_or([]),
     "before_revision": original_digest,
     "after_revision": revised_digest,
     "before": from,

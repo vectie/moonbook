@@ -150,6 +150,7 @@ pub async fn book_search_http_response(
         "schema": "moonbook.search.v1",
         "ok": true,
         "question": result.question,
+        "decisions": result.decisions,
         "excerpts": result.excerpts,
         "brief": match window {
           Some(window) => @wiki.query_window_context_brief(window)

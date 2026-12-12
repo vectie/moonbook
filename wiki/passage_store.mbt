@@ -1,6 +1,7 @@
 ///|
 #derive(ToJson, FromJson)
 priv struct PassageAnchor {
+  offset : Int32?
   page : String
   excerpt : String
   line : Int32
@@ -56,7 +57,9 @@ fn PassageLedger::dependencies(self : PassageLedger) -> Array[PassageUse] {
   let latest : Map[String, PassageUse] = Map([])
   for event in self.events {
     let entry = event.entry
-    if entry.expected_return == "" {
+    if ["unresolved", "retired"].contains(entry.action) {
+      latest.remove(entry.id)
+    } else if entry.expected_return == "" {
       latest[entry.id] = entry
     }
   }
@@ -90,26 +93,13 @@ async fn read_passages(root : String) -> PassageLedger {
   if @fs.kind(file, follow_symlink=false) != Regular {
     passage_problem("Invalid passage history file")
   }
-  let ledger : PassageLedger = @json.from_json(
-    @json.parse(@fsx.read_file(file)),
-  )
+  let data = @json.parse(@fsx.read_file(file))
+  // A missing v1 offset decodes as None and requires a unique match.
+  let ledger : PassageLedger = @json.from_json(data)
   if ledger.schema != empty.schema || ledger.book != empty.book {
     passage_problem("Check this Book's passage history version and identity")
   }
   ledger
-}
-
-///|
-async fn replace_passage_file(path : String, content : String) -> Unit {
-  let tmp = path + ".tmp-" + @async.now().to_string()
-  @fs.write_file(
-    tmp,
-    @utf8.encode(content),
-    create_mode=@fs.CreateNew,
-    permission=0o600,
-  )
-  defer @fs.remove(tmp, allow_missing=true)
-  @fsx.atomic_replace(tmp, path)
 }
 
 ///|
@@ -121,6 +111,7 @@ async fn save_passage_event(
   entry : PassageUse,
   token : String,
   versions : Map[String, String],
+  peers : Array[PassageUse],
 ) -> Unit {
   let dir = root + "/.moonbook"
   @fs.mkdir(dir, permission=0o700, allow_exist=true)
@@ -160,22 +151,28 @@ async fn save_passage_event(
   }
   let timestamp = @async.now().to_string()
   current.events.push({ entry, token, timestamp, })
+  if entry.action == "confirmed" {
+    for peer in peers {
+      current.events.push({ entry: peer, token, timestamp, })
+    }
+  }
   let path = dir + "/passages.json"
   // Persist the exact proposal first. Interrupted edits remain recoverable
   // through the same exact-return check used for external corrections.
-  replace_passage_file(path, ToJson::to_json(current).stringify(indent=2))
+  replace_local_text(path, ToJson::to_json(current).stringify(indent=2))
   if entry.action == "revise" {
-    let changed = target
-      .replace(old=entry.target.excerpt, new=entry.replacement)
-      .to_string()
+    let changed = replace_selected(target, entry.target, entry.replacement)
     if query_page_text(root, entry.target.page) != target {
       passage_problem(
         "Target changed before revision. Check the pending proposal.",
       )
     }
-    replace_passage_file(root + "/" + entry.target.page, changed)
+    replace_local_text(root + "/" + entry.target.page, changed)
     let applied = confirm_passage(root, entry)
     current.events.push({ entry: applied, token, timestamp, })
-    replace_passage_file(path, ToJson::to_json(current).stringify(indent=2))
+    for peer in peers {
+      current.events.push({ entry: peer, token, timestamp, })
+    }
+    replace_local_text(path, ToJson::to_json(current).stringify(indent=2))
   }
 }

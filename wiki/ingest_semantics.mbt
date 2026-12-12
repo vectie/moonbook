@@ -178,7 +178,10 @@ async fn ensure_claims_register(
     "_None yet._\n"
   }
   // Derive both records from the same pre-ingest register.
-  let contested = claims.filter(claim => claim_needs_review(existing, claim))
+  let contested = claims.filter(claim => {
+    claim_needs_review(existing, claim) &&
+    !claim_has_source(existing, claim.header(), source_link)
+  })
   let review_page = ensure_claim_review_items(
     workspace, source_title, source_relative_page, existing, contested,
   )
@@ -237,8 +240,12 @@ async fn ensure_claim_review_items(
     let old = opposite_header(claim).unwrap_or("")
     let replace = old != "" && live_claim(prior, old)
     let previous = if replace { old } else { "" }
+    let edition = "wiki/" + source_relative_page
+    let previous_source = claim_reference(prior, previous)
     let review_id = "claim-review-" +
-      review_operator_digest(claim.header() + "\n" + previous)
+      review_operator_digest(
+        ToJson::to_json([claim.header(), previous, edition]).stringify(),
+      )
     let marker = "- Review ID: `\{review_id}`"
     if updated.contains(marker) || resolved.contains(marker) {
       continue
@@ -247,6 +254,12 @@ async fn ensure_claim_review_items(
       marker +
       "\n" +
       "- Source page: [\{source_title}](\{source_link})\n" +
+      "- Edition: `\{edition}`\n" +
+      (if previous_source == "" {
+        ""
+      } else {
+        "- Prior edition: `\{previous_source}`\n"
+      }) +
       "- Merge policy: `claim-resolution`\n" +
       "- Status: `pending`\n" +
       (if replace { "- Replaces on approval: `\{old}`\n" } else { "" }) +

@@ -9,21 +9,6 @@ priv struct WatchDecision {
 }
 
 ///|
-fn watch_number(value : String, maximum : Int64) -> Bool {
-  if value.is_empty() || value.length() > 10 {
-    return false
-  }
-  let mut n = 0L
-  for c in value {
-    if c < '0' || c > '9' {
-      return false
-    }
-    n = n * 10L + (c.to_int() - 48).to_int64()
-  }
-  n <= maximum
-}
-
-///|
 /// The compatibility boundary for producers that still send Markdown summaries.
 fn parse_watch_decision(summary : String) -> WatchDecision {
   let accounting = [
@@ -69,10 +54,10 @@ fn parse_watch_decision(summary : String) -> WatchDecision {
   if !["update", "no_change", "needs_review", "failed"].contains(decision) {
     issues.push("missing or invalid decision")
   }
-  if !watch_number(score, 100L) {
+  if !decimal_in_range(score, 100L) {
     issues.push("expected delta_score 0–100")
   }
-  if !watch_number(count, 2147483647L) {
+  if !decimal_in_range(count, 2147483647L) {
     issues.push("expected nonnegative new_source_count")
   }
   if !["normal", "slower", "faster", "review"].contains(hint) {
@@ -82,7 +67,7 @@ fn parse_watch_decision(summary : String) -> WatchDecision {
   if fields.contains("book_changed") ||
     accounting.any(key => fields.contains(key)) {
     for key in accounting {
-      if !watch_number(fields.get(key).unwrap_or(""), 2147483647L) {
+      if !decimal_in_range(fields.get(key).unwrap_or(""), 2147483647L) {
         issues.push("missing or invalid " + key)
       }
     }

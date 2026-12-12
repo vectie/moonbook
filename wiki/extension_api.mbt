@@ -323,6 +323,19 @@ pub async fn persist_result(
   result : BookResult,
   lifecycle_proof~ : ExecutableBookLifecycleProof? = None,
 ) -> PersistResultOutcome {
+  if result_is_standing_watch(result) {
+    return persist_watch(root, result, result.result_id, lifecycle_proof)
+  }
+  persist_book_result(root, result, lifecycle_proof, None)
+}
+
+///|
+async fn persist_book_result(
+  root : String,
+  result : BookResult,
+  lifecycle_proof : ExecutableBookLifecycleProof?,
+  watch : WatchAttempt?,
+) -> PersistResultOutcome {
   let workspace = workspace_paths(root)
   let provider_result = reconcile_provider_result(root, workspace, result)
   let normalized_result = require_watch_review(
@@ -340,13 +353,15 @@ pub async fn persist_result(
   @fsx.write_to_file(observations_path, observations, create=0o644)
   if result_is_standing_watch(normalized_result) {
     let watch_relative = append_standing_watch_history(
-      workspace, normalized_result,
+      workspace,
+      normalized_result,
+      watch~,
     )
     if !updated_pages.contains(watch_relative) {
       updated_pages.push(watch_relative)
     }
   }
-  let evidence_id = append_result_evidence(workspace, normalized_result)
+  let evidence_id = append_result_evidence(workspace, normalized_result, watch~)
   let evidence_relative = evidence_relative_page()
   if !updated_pages.contains(evidence_relative) {
     updated_pages.push(evidence_relative)
@@ -439,12 +454,17 @@ pub async fn persist_result(
   } else {
     None
   }
-  let executable_event = normalized_result.to_executable_book_event(
+  let base_event = normalized_result.to_executable_book_event(
     book_id=book_identity(root),
     evidence_id=Some(evidence_id),
     review_path~,
     lifecycle_proof~,
   )
+  let executable_event = if watch is Some(attempt) {
+    watch_event(base_event, attempt)
+  } else {
+    base_event
+  }
   let (executable_event_path, latest_executable_event_path) = write_executable_book_event(
     workspace, executable_event,
   )
@@ -1518,7 +1538,7 @@ fn external_standing_watch_task_id(task_id : String) -> Bool {
 
 ///|
 fn standing_watch_prompt(goal : String) -> String {
-  "Load `skills/standing-watch/SKILL.md` before deciding. Treat this as a recurring book-local watch pass, not a one-off report. Compare the current wiki baseline, prior watch history, and available sources against the standing goal. Only update durable wiki pages when there is meaningful new evidence, contradiction, or synthesis value. If there is no meaningful delta, return a compact no-change result instead of inventing content.\n\nStanding goal:\n\{goal}\n\nState what changed or why verification failed. When an exact baseline digest is available, include baseline_digest: sha256:<64 hex digits>. Your summary must include these machine-readable lines exactly once:\nstanding_goal_decision: update | no_change | needs_review | failed\ndelta_score: 0-100\nnew_source_count: <integer>\nnext_check_hint: normal | slower | faster | review"
+  "Load `skills/standing-watch/SKILL.md` before deciding. Treat this as a recurring book-local watch pass, not a one-off report. Compare the current wiki baseline, prior watch history, and available sources against the standing goal. Only update durable wiki pages when there is meaningful new evidence, contradiction, or synthesis value. If there is no meaningful delta, return a compact no-change result instead of inventing content.\n\nStanding goal:\n\{goal}\n\nState what changed or why verification failed. Read the Book baseline with moonbook wiki watch-status <root> before checking. Include its baseline_digest unchanged and use a distinct run_id for each new check. Keep the same run_id when retrying. Your summary must include these machine-readable lines exactly once:\nstanding_goal_decision: update | no_change | needs_review | failed\ndelta_score: 0-100\nnew_source_count: <integer>\nnext_check_hint: normal | slower | faster | review"
 }
 
 ///|
@@ -1534,6 +1554,7 @@ fn result_is_standing_watch(result : BookResult) -> Bool {
 async fn append_standing_watch_history(
   workspace : Paths,
   result : BookResult,
+  watch~ : WatchAttempt? = None,
 ) -> String {
   let relative = "history/standing-watch.md"
   let dir = moonbook_wiki_path(workspace.wiki_dir)
@@ -1548,7 +1569,12 @@ async fn append_standing_watch_history(
   } else {
     "# Standing Watch\n\nThis page stores MoonBook-owned decisions for recurring 24/7 topic checks. The AI decides whether a check found meaningful new information; MoonBook records the decision, evidence paths, and review state.\n\n## Decisions\n\n_None yet._\n"
   }
-  let block = standing_watch_history_block(result)
+  let block = standing_watch_history_block(result) +
+    (if watch is Some(attempt) {
+      "- Baseline check: `\{attempt.verification}`\n- Check receipt: `\{attempt.key}`\n\n"
+    } else {
+      ""
+    })
   let updated = append_section_block(current, "## Decisions", block)
   @fsx.write_to_file(absolute, updated, create=0o644)
   update_summary(workspace.summary_path, "Standing Watch", relative)

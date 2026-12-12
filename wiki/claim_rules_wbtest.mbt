@@ -110,3 +110,76 @@ async test "reimport preserves edits and counts unchanged raw bytes only once" {
   assert_true(next.raw_path != first.raw_path)
   assert_eq(@fsx.read_file(first.raw_path), content)
 }
+
+///|
+async test "a returned claim has its own review and keeps both earlier decisions" {
+  let root = @fs.tmpdir(prefix="book-return-")
+  defer @fs.rmdir(root, recursive=true)
+  ignore(init_workspace(root))
+  for
+    (month, word) in [
+      ("April", "open"),
+      ("July", "closed"),
+      ("October", "open"),
+      ("November", "open"),
+    ] {
+    let path = root + "/raw/" + month + ".md"
+    @fsx.write_to_file(
+      path,
+      "# " + month + "\n\nAtlas is " + word + ".\n",
+      create=0o644,
+    )
+    ignore(ingest_source(root, path))
+    ignore(ingest_source(root, path))
+    if month == "April" {
+      @fsx.write_to_file(
+        root + "/wiki/concepts/route.md",
+        "# Route\n\nVisit Atlas today.\n",
+        create=0o644,
+      )
+      ignore(
+        passage_test_commit(root, {
+          "operation": "cite",
+          "source": "wiki/sources/april.md",
+          "excerpt": "Atlas is open.",
+          "target": "wiki/concepts/route.md",
+          "sentence": "Visit Atlas today.",
+          "owner": "local",
+          "relation": "supports",
+          "kind": "inference",
+          "scope": "Weekday",
+        }),
+      )
+      continue
+    }
+    let pending = list_pending_reviews(root)
+    assert_eq(pending.length(), 1)
+    let id = pending[0].review_id
+    if month == "October" {
+      let result = query_wiki(root, "Atlas")
+      assert_true(
+        query_wiki(root, "route").answer.contains("sources/october.md"),
+      )
+      assert_true(result.answer.contains("Reviewed · Atlas · closed"))
+      assert_true(result.answer.contains("sources/october.md"))
+      assert_true(result.answer.contains("sources/july.md"))
+      assert_eq(result.excerpts.length(), 3)
+      assert_true(query_wiki_page(root, "Atlas", 0).result.answer.contains(id))
+      ignore(reject_review(root, id, reason="Different location"))
+    } else {
+      ignore(approve_review(root, id, reason=month + " terms"))
+    }
+  }
+  let history = @fsx.read_file(root + "/wiki/reviews/approved.md")
+  assert_eq(parse_review_blocks(history).length(), 3)
+  assert_true(history.contains("Different location"))
+  let register = @fsx.read_file(root + "/wiki/synthesis/claims.md")
+  assert_eq(
+    find_claim_field(register, "### Atlas :: open", "- Superseded by: `"),
+    Some("_None_"),
+  )
+  assert_true(
+    query_wiki(root, "Atlas").answer.contains("Reviewed · Atlas · open"),
+  )
+  assert_true(list_pending_reviews(root).is_empty())
+}

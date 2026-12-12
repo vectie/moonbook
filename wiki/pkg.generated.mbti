@@ -11,7 +11,7 @@ import {
 // Values
 pub async fn accept_goal(String, String, goal_id? : String?) -> BookGoalAcceptance
 
-pub async fn approve_review(String, String) -> ReviewActionResult
+pub async fn approve_review(String, String, reason? : String) -> ReviewActionResult
 
 pub fn book_identity(String) -> String
 
@@ -153,7 +153,7 @@ pub fn reflect_on_flow_outcome(FlowOutcomeObservation) -> BookkeeperReflection r
 
 pub fn reflect_on_observation(BookkeeperObservation) -> BookkeeperReflection
 
-pub async fn reject_review(String, String) -> ReviewActionResult
+pub async fn reject_review(String, String, reason? : String) -> ReviewActionResult
 
 pub async fn report_health(String) -> BookHealthReport
 
@@ -178,6 +178,8 @@ pub fn supported_extensions() -> Array[String]
 pub async fn sync_skill(String, String) -> SkillSyncResult
 
 pub fn unattended_budget_reservations(Int32) -> Int32
+
+pub async fn watch_status(String) -> @json.Json
 
 pub fn wiki_readiness_accepted(@json.Json) -> Bool
 
@@ -912,6 +914,7 @@ pub struct QueryPaging {
 
 #derive(@debug.Debug, @json.ToJson)
 pub struct QueryResult {
+  decisions : Array[@json.Json]
   question : String
   answer : String
   citations : Array[String]

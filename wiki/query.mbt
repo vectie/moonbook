@@ -1,6 +1,7 @@
 ///|
 #derive(Debug, ToJson)
 pub struct QueryResult {
+  decisions : Array[Json]
   question : String
   answer : String
   citations : Array[String]
@@ -66,6 +67,7 @@ pub async fn query_wiki(
     return {
       question,
       answer,
+      decisions: [],
       citations: [],
       saved_page,
       related_pages,
@@ -74,6 +76,7 @@ pub async fn query_wiki(
   }
   let answer = answer_text(question, selected)
   let citations = selected.map(match_ => match_.relative_path)
+  let decisions = claim_context(workspace.root, terms, citations)
   let saved = if save {
     Some(save_query_answer(workspace, question, answer, citations))
   } else {
@@ -89,7 +92,8 @@ pub async fn query_wiki(
   }
   {
     question,
-    answer,
+    answer: claim_context_answer(decisions, answer),
+    decisions,
     citations,
     saved_page,
     related_pages,

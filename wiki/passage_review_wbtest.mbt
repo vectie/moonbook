@@ -250,3 +250,131 @@ async test "keep is bound to both editions and only the chosen scope" {
   )
   assert_eq(query_page_text(root, a), "14 days\nArchive")
 }
+
+///|
+async test "capture a repeated imported quotation and reattach a shared use after one edit" {
+  let root = @fs.realpath(@fs.tmpdir(prefix="book-peers-"))
+  defer @fs.rmdir(root, recursive=true)
+  ignore(init_workspace(root))
+  let a = "wiki/sources/april.md"
+  let b = "wiki/sources/october.md"
+  let c = "wiki/concepts/route.md"
+  let sentence = "Visit Atlas."
+  let quote = "Atlas is open."
+  for name in ["April", "October"] {
+    let raw = root + "/raw/" + name + ".md"
+    @fsx.write_to_file(raw, "# " + name + "\n\n" + quote + "\n", create=0o644)
+    ignore(ingest_source(root, raw))
+  }
+  let content = "# Route\n\nVisit Atlas.\nVisit Atlas.\n"
+  @fsx.write_to_file(root + "/" + c, content, create=0o644)
+  let impact = passage_test_request(root, {
+    "operation": "impact",
+    "source": a,
+    "edition": b,
+  })
+  assert_true(
+    impact
+    is {
+      "suggestions": Array([String("Atlas :: open")]),
+      "direct": Array([]),
+      ..
+    },
+  )
+  let start = content.rev_find(sentence).unwrap().to_string()
+  let ids = []
+  for
+    (source, scope) in [
+      (a, "weekday"),
+      (b, "weekend"),
+      (b, "staff"),
+      (a, "guest"),
+    ] {
+    let body : Json = {
+      "operation": "cite",
+      "source": source,
+      "target": c,
+      "sentence": sentence,
+      "excerpt": quote,
+      "scope": scope,
+      "owner": "local",
+      "kind": "inference",
+      "relation": "supports",
+      "sentence_offset": start,
+      "sentence_snapshot": content,
+    }
+    guard body is Object(fields) else { fail("body") }
+    fields["sentence_snapshot"] = Json::string("stale")
+    ignore(passage_test_request(root, body, status=409))
+    fields["sentence_snapshot"] = Json::string(content)
+    let preview = passage_test_commit(root, body)
+    guard preview is { "preview": { "id": String(id), .. }, .. } else {
+      fail("preview")
+    }
+    ids.push(id)
+  }
+  let update : Json = {
+    "operation": "revise",
+    "id": ids[0],
+    "reason": "Weekend rules differ",
+    "edition": b,
+    "new_excerpt": quote,
+    "replacement": "Call Atlas.",
+  }
+  guard update is Object(fields) else { fail("request") }
+  fields["peer_" + ids[2]] = Json::string("retain")
+  fields["peer_" + ids[3]] = Json::string("retire")
+  let choice = passage_test_commit(root, update)
+  assert_true(choice is { "peers": Array([_, _, _]), .. })
+  assert_eq(query_page_text(root, c), "# Route\n\nVisit Atlas.\nCall Atlas.\n")
+  let ledger = read_passages(root)
+  assert_eq(ledger.dependencies().length(), 2)
+  assert_true(ledger.dependencies().all(e => e.target.excerpt == "Call Atlas."))
+  assert_true(ledger.current().any(e => e.action == "unresolved"))
+  assert_true(ledger.current().any(e => e.action == "retired"))
+  assert_eq(ledger.events[1].entry.target.excerpt, sentence)
+  ignore(
+    passage_test_commit(root, {
+      "operation": "repair",
+      "id": ids[1],
+      "replacement": "Call Atlas.",
+      "reason": "Confirmed by phone",
+    }),
+  )
+  assert_eq(read_passages(root).dependencies().length(), 3)
+  @fsx.write_to_file(root + "/" + c, "Edited outside MoonBook.\n")
+  ignore(
+    passage_test_commit(root, {
+      "operation": "repair",
+      "id": ids[1],
+      "replacement": "Edited outside MoonBook.",
+      "reason": "Checked updated text",
+    }),
+  )
+  assert_true(
+    read_passages(root)
+    .dependencies()
+    .any(e => e.target.excerpt == "Edited outside MoonBook."),
+  )
+}
+
+///|
+test "original v1 anchors without offsets remain readable and require unique text" {
+  let legacy : Json = {
+    "page": "wiki/concepts/route.md",
+    "excerpt": "Go.",
+    "line": 1,
+    "digest": "legacy",
+    "revision": "legacy",
+  }
+  let anchor : PassageAnchor = @json.from_json(legacy)
+  assert_eq(anchor.offset, None)
+  assert_eq(current_passage(anchor, "Go.").offset, Some(0))
+  let refused = try {
+    ignore(current_passage(anchor, "Go. Go."))
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(refused)
+}
