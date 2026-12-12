@@ -4,6 +4,11 @@
 ///|
 pub async fn summarize_state(root : String) -> BookStateSummary {
   refresh_workspace_projections(root)
+  read_book_summary(root)
+}
+
+///|
+async fn read_book_summary(root : String) -> BookStateSummary {
   let workspace = workspace_paths(root)
   let pages = collect_markdown_pages(workspace.wiki_dir)
   let pending = list_pending_reviews(root)
@@ -46,6 +51,11 @@ pub async fn summarize_state(root : String) -> BookStateSummary {
 ///|
 pub async fn report_health(root : String) -> BookHealthReport {
   refresh_workspace_projections(root)
+  read_book_health(root)
+}
+
+///|
+async fn read_book_health(root : String) -> BookHealthReport {
   let workspace = workspace_paths(root)
   let pending = list_pending_reviews(root)
   let claims_path = moonbook_wiki_path(workspace.wiki_dir)

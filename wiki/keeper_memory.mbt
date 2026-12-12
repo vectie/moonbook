@@ -50,11 +50,10 @@ async fn ensure_keeper_files(root : String) -> Unit {
 ///|
 async fn keeper_snapshot(root : String) -> KeeperSnapshot {
   let paths = keeper_paths(root)
-  ensure_keeper_files(root)
   {
-    active_memory: keeper_entries(@fsx.read_file(paths.memory_path)),
-    user_memory: keeper_entries(@fsx.read_file(paths.user_path)),
-    working_memory: keeper_entries(@fsx.read_file(paths.working_path)),
+    active_memory: keeper_entries(read_if_exists(paths.memory_path)),
+    user_memory: keeper_entries(read_if_exists(paths.user_path)),
+    working_memory: keeper_entries(read_if_exists(paths.working_path)),
   }
 }
 

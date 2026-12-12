@@ -33,8 +33,8 @@ fn escape_metadata_value(value : String) -> String {
 ///|
 pub async fn generate_knowledge_bundle(root : String) -> KnowledgeBundle {
   let workspace = workspace_paths(root)
-  let summary = summarize_state(root)
-  let health = report_health(root)
+  let summary = read_book_summary(root)
+  let health = read_book_health(root)
   let pages = collect_knowledge_pages(workspace)
   let graph = build_knowledge_graph(pages)
   {
@@ -171,7 +171,9 @@ fn knowledge_page_record(
   let links = extract_knowledge_links(relative, body)
   let content_digest = executable_sha256(content)
   let provenance = links.filter(link => link.has_prefix("wiki/sources/"))
-  if query_retained_reference(relative, content) is Some(raw) { provenance.push(raw) }
+  if query_retained_reference(relative, content) is Some(raw) {
+    provenance.push(raw)
+  }
   {
     path: relative,
     moonbook_type,
@@ -486,11 +488,16 @@ async test "knowledge bundle metadata fails closed for unauthenticated sources" 
   @async.sleep(20)
   let second = generate_knowledge_bundle(root)
   assert_eq(@fsx.read_file(path), original)
-  let page = first.pages.iter().find_first(p => p.path == "wiki/sources/private-transcript.md").unwrap()
+  let page = first.pages
+    .iter()
+    .find_first(p => p.path == "wiki/sources/private-transcript.md")
+    .unwrap()
   assert_eq(page.review_status, "pending-review")
   assert_eq(page.source_quality, "provisional")
   assert_true(page.provenance_refs.is_empty())
-  assert_true(second.pages.any(p => p.path == page.path && p.revision == page.revision))
+  assert_true(
+    second.pages.any(p => p.path == page.path && p.revision == page.revision),
+  )
 }
 
 ///|
