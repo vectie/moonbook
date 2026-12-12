@@ -313,6 +313,17 @@ Writes the native MoonBook knowledge package for the current wiki workspace:
 The contract is `moonbook.knowledge_bundle.v1`. It is a MoonBook-native product
 contract for suite consumers.
 
+Bundle generation reads authored pages without rewriting them. A page's
+revision is the SHA-256 of the complete file. Export time may vary. A
+declared review label alone cannot establish an acceptance receipt.
+
+### `moonbook wiki passages <root> <request.json>`
+
+[Review a source change](PASSAGE_REVIEW.md) shows the request and response
+sequence for exact citations, impact, scoped edits and external proposals.
+Read-only requests need no setup. Each decision needs a preview and explicit
+confirmation. The local record lives under `.moonbook/passages.json`.
+
 ### `moon run cmd/main -- wiki graph [root]`
 
 Prints only the current `KnowledgeGraph` JSON for quick inspection and suite

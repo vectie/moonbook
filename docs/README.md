@@ -3,6 +3,9 @@
 Start with the [product contract](PRODUCT_CONTRACT.md) for current maturity,
 Bookkeeper ownership, capability labels and release gates.
 
+- [Review a source change](PASSAGE_REVIEW.md) and
+  [phased implementation record](EVIDENCE_REVIEW_PLAN.md) — trace exact
+  citations from one edition to the next and verify scoped corrections.
 - [Field review, 12 December 2026](FIELD_REVIEW_2026_12_12.md) and
   [MoonBook improvement proposal](EVIDENCE_REVIEW_PROPOSAL.md) — observed
   workflows, evidence gaps and proposed acceptance tests for source corrections.

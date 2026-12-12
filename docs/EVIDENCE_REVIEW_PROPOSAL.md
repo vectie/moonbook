@@ -2,7 +2,9 @@
 
 Product proposal · 12 December 2026 · based on the
 [field review](FIELD_REVIEW_2026_12_12.md) and MoonBook `3b8cead`.
-The workflow and acceptance criteria below describe proposed behavior.
+This document preserves the proposal and observations at that revision.
+See the [implementation record](EVIDENCE_REVIEW_PLAN.md) and
+[operator guide](PASSAGE_REVIEW.md) for current behavior and limitations.
 
 ## The product bet
 

@@ -144,6 +144,9 @@ MoonBook is strongest when you want one local system to handle:
   - propagates `Query Signals` into cited pages
   - updates the maintenance plan
   - can queue review items for promotion
+- [Passage review](docs/PASSAGE_REVIEW.md) in Search and Review or `wiki passages`
+  traces exact quotations across editions, shows affected sentences and
+  records local corrections, owner proposals and reasons.
 - ✅ `wiki review` that:
   - lists pending review items
   - approves or rejects them

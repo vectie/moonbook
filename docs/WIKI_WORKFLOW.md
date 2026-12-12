@@ -14,6 +14,7 @@ Current commands:
 - `moonbook wiki query`
 - `moonbook wiki extension`
 - `moonbook wiki review`
+- [`moonbook wiki passages`](PASSAGE_REVIEW.md)
 - `moonbook wiki lint`
 
 Local meeting and interview exports in `.vtt` or `.srt` can use the ordinary
@@ -193,7 +194,32 @@ Current standing-watch behavior:
 - leaves current-source discovery and quality judgment to the LLM skill, while keeping deterministic bookkeeping in MoonBook code
 - asks the skill to apply imagination, curiosity, judgement, and taste to source selection while still grounding every promoted change in inspected evidence
 
+The compatibility parser accepts the original four fields and hyphenated
+spellings. Once any detailed accounting field is supplied, all five counts
+and `book_changed` are required. Invalid fields, duplicates and inconsistent
+failed or no-change reports generate a review with a diagnostic. A supplied
+`baseline_digest` must have SHA-256 syntax and is recorded as reported.
+A legacy check without a digest shows an unreported baseline. Original
+summaries remain in observations. Missing runs still require the caller's
+expected schedule to identify.
+
 ### 4. Ingest Sources
+
+Ordinary file ingestion records the retained path and byte digest in the
+keeper packet. An exact replay with a surviving packet and page reuses the
+page and preserves local edits. Distinct editions get separate pages. This
+does not infer identities for older packets lacking a digest or migrate
+specialized transcript, email and bibliography imports.
+
+Claim intake considers up to 64 distinct lexical candidates per source. It
+skips recognized notices, headers, fenced code and quoted lines. English and
+Chinese cues preserve negation in supported patterns. Use
+[passage review](PASSAGE_REVIEW.md) for text the extractor misses. The
+register counts cited source pages per claim. Independent corroboration
+requires a separate judgment. A conflicting or uncertain new claim stays
+pending. Only approval of an explicitly paired inverse can retire that
+particular earlier claim. Older review items without a selected inverse
+leave other claims intact.
 
 ```bash
 moon run cmd/main -- wiki ingest ./research-wiki ./raw/article.md
