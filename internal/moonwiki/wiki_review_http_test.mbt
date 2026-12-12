@@ -63,3 +63,31 @@ async test "wiki review host owns root rejects cross-site forms and leaves Bookk
   assert_true(detail.stringify().contains("visible exact content"))
   assert_eq(@fs.read_file(root + "/wiki/reviews/pending.md").text(), pending)
 }
+
+///|
+async test "passage history belongs to the local Book and opens without writing" {
+  let root = @fs.tmpdir(prefix="book-passages-http-")
+  defer @fs.rmdir(root, recursive=true)
+  ignore(@wiki.init_workspace(root))
+  let route = "/api/wiki/reviews/passages"
+  let (status, body) = @moonwiki.wiki_review_http_response(
+    root,
+    "POST",
+    route,
+    { "content-type": "application/json" },
+    "{\"operation\":\"history\"}",
+  )
+  assert_eq(status, 200)
+  assert_true(body is { "events": Array([]), "current": Array([]), .. })
+  assert_false(@fs.exists(root + "/.moonbook/passages.json"))
+  assert_eq(
+    @moonwiki.wiki_review_http_response(
+      root,
+      "POST",
+      route,
+      { "content-type": "application/json", "sec-fetch-site": "cross-site" },
+      "{}",
+    ).0,
+    403,
+  )
+}

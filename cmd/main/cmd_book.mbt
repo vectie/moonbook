@@ -364,6 +364,7 @@ fn print_usage() -> Unit {
   println("moonbook wiki import-ris [root] <library.ris>")
   println("moonbook wiki import-bibtex [root] <library.bib>")
   println("moonbook wiki import-csl-json [root] <library.json>")
+  println("moonbook wiki passages <root> <request.json>")
   println(
     "moonbook wiki compare-pages [root] <before-citation> <after-citation> [--json]",
   )

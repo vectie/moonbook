@@ -85,6 +85,9 @@ fn review_operator_unique_section(
 
 ///|
 async fn review_operator_result(root : String, block : ReviewBlock) -> String {
+  if block.kind.to_lower().contains("claim") {
+    return review_operator_page(root, "synthesis/claims.md")
+  }
   if block.kind.to_lower().contains("result") {
     let page = review_operator_page(root, "synthesis/observations.md")
     if page.is_empty() {
@@ -312,6 +315,9 @@ async fn review_operator_dispatch(
   path : String,
   body : Json,
 ) -> (Int32, Json) {
+  if method_ == "POST" && path == "/api/wiki/reviews/passages" {
+    return (200, passage_dispatch(root, body))
+  }
   if method_ == "GET" && path == "/api/wiki/reviews" {
     return (200, review_operator_queue(root))
   }
