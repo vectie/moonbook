@@ -99,7 +99,11 @@ async fn propose_answer(
   } else {
     relation
   }
-  let title = answer_line(snapshot.question)
+  let title = if review_operator_text(body, "public_question") == "" {
+    answer_line(snapshot.question)
+  } else {
+    proposal_field(body, "public_question")
+  }
   let decision = if previous == "" {
     "decision-" + review_operator_digest(decision_title(title))
   } else {
@@ -127,7 +131,7 @@ async fn propose_answer(
   }
   let (review, block) = question_proposal(
     id,
-    answer_line(snapshot.question),
+    title,
     citations,
     proposal_field(body, "conclusion"),
     proposal_field(body, "scope"),
@@ -146,7 +150,11 @@ async fn propose_answer(
   if expected == "" {
     return {
       "expected_digest": review,
-      "preview": block + "\n" + record_preview(record),
+      "preview": block[:block
+      .find("\n- Decision record:")
+      .unwrap_or(block.length())].to_owned() +
+      "\n\n" +
+      record_preview(record),
       "id": id,
     }
   }
@@ -216,7 +224,10 @@ async fn validate_question_review(root : String, block : ReviewBlock) -> Unit {
     }
   }
   guard valid_proposal_key(block) &&
-    block.title == answer_line(snapshot.question) &&
+    (
+      decision_record(block) is Some(_) ||
+      block.title == answer_line(snapshot.question)
+    ) &&
     !citations.is_empty() &&
     changed_evidence(root, snapshot, citations).is_empty() else {
     raise ReviewOperatorFailure::Rejected(
@@ -329,6 +340,7 @@ async fn answer_context(
       "review_id": review.review_id,
       "capture": id,
       "decision": decision_family(review),
+      "public_question": review.title,
       "previous": record.map(r => r.previous).unwrap_or(""),
       "relationship": record.map(r => r.relationship).unwrap_or("legacy"),
       "scope": find_review_field(review.block, "- Applies when: ").unwrap_or(""),
@@ -342,6 +354,16 @@ async fn answer_context(
     })
     if answers.length() >= 5 {
       break
+    }
+  }
+  if answers.length() > 1 {
+    for answer in answers {
+      if answer is Object(fields) {
+        fields["summary"] = Json::string(
+          "Which conditions apply? Confirm the scope before using this answer.\n" +
+          review_operator_text(answer, "summary"),
+        )
+      }
     }
   }
   answers

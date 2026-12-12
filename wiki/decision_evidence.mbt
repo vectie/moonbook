@@ -86,6 +86,7 @@ fn decision_quote(body : String, terms : Array[String]) -> String {
     if line == "" ||
       line.has_prefix("#") ||
       line.has_prefix("```") ||
+      line.has_prefix("- Source page:") ||
       line == "_None yet._" ||
       line.length() > 2048 {
       continue
@@ -131,7 +132,7 @@ async fn select_decision_passages(
         ". For a generated answer cite the original source.",
       )
     }
-    passages.push({ page, revision: executable_sha256(text), quote, context, })
+    passages.push({ page, revision: snapshot.revisions[page], quote, context, })
   }
   passages
 }
@@ -170,6 +171,9 @@ fn record_preview(record : DecisionRecord) -> String {
   ]
   for pin in record.passages {
     parts.push(pin.page + "\n" + pin.quote + "\n" + pin.revision)
+  }
+  for claim in record.claims {
+    parts.push("Claim · " + claim)
   }
   parts.join("\n\n")
 }

@@ -22,6 +22,7 @@ async fn remember_question(
   root : String,
   result : QueryResult,
   page : Int32,
+  additional~ : (String, String)? = None,
 ) -> (String, QuestionSnapshot) {
   let parent = root + "/.moonbook"
   let dir = parent + "/questions"
@@ -34,6 +35,9 @@ async fn remember_question(
   write_if_missing(dir + "/.gitignore", "*\n")
   let revisions : Map[String, String] = Map([])
   let paths = result.citations.copy()
+  if additional is Some((path, _)) && !paths.contains(path) {
+    paths.push(path)
+  }
   for item in result.decisions {
     if item is { "capture": String(_), "affected": Array(rows), .. } {
       for row in rows {
@@ -59,7 +63,12 @@ async fn remember_question(
     question: result.question,
     page,
     captured_at: @async.now().to_string(),
-    answer: result.answer,
+    answer: result.answer +
+    (if additional is Some((path, quote)) {
+      "\n\nSelected for investigation · " + path + "\n" + quote
+    } else {
+      ""
+    }),
     decisions: result.decisions,
     excerpts: result.excerpts.map(e => ToJson::to_json(e)),
     revisions,
@@ -121,6 +130,7 @@ async fn question_dispatch(root : String, body : Json) -> Json {
   match review_operator_text(body, "operation") {
     "history" =>
       decision_history(
+        root,
         parse_review_blocks(review_operator_page(root, "reviews/approved.md")),
         review_operator_text(body, "review_id"),
       )
@@ -173,26 +183,22 @@ async fn question_dispatch(root : String, body : Json) -> Json {
       let (key, snapshot) = remember_question(root, window.result, index)
       { "id": key, "snapshot": snapshot, "saved": true }
     }
-    "recheck" => {
-      let snapshot = read_question(root, id)
-      let fresh = query_wiki_page(root, snapshot.question, snapshot.page).result
-      let changed = changed_evidence(
-        root,
-        snapshot,
-        snapshot.revisions.keys().to_array(),
-      )
+    "recheck" => revisit_reading(root, id)
+    "dismiss" | "investigate" | "follow" as action =>
+      follow_candidate(root, body, action)
+    "scenario" => decision_scenario(root, body, false)
+    "outcome" => decision_scenario(root, body, true)
+    "events" =>
       {
-        "id": id,
-        "snapshot": snapshot,
-        "now": fresh.answer,
-        "changed": changed,
-        "decisions_changed": fresh.decisions != snapshot.decisions,
+        "events": read_decision_events(
+          root,
+          selected_answer(root, body).review_id,
+        ),
       }
-    }
     "propose" => propose_answer(root, id, read_question(root, id), body)
     _ =>
       raise ReviewOperatorFailure::Rejected(
-        400, "Choose save, list, recheck or propose",
+        400, "Unsupported question operation",
       )
   }
 }

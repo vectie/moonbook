@@ -89,10 +89,11 @@ fn decision_label(record : DecisionRecord) -> String {
 }
 
 ///|
-fn decision_history(
+async fn decision_history(
+  root : String,
   history : Array[ReviewBlock],
   review_id : String,
-) -> Json raise {
+) -> Json {
   guard history.filter(b => approved_answer(b) && b.review_id == review_id)
     is [selected] else {
     raise ReviewOperatorFailure::Rejected(404, "Select a reviewed answer")
@@ -108,6 +109,7 @@ fn decision_history(
     versions.push({
       "review_id": item.review_id,
       "question": item.title,
+      "outcomes": observed_outcomes(read_decision_events(root, item.review_id)),
       "answer": reviewed_answer_text(item),
       "citations": review_citations(item.block),
       "superseded": replaced.contains(item.review_id),

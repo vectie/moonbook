@@ -315,7 +315,10 @@ fn chapter_for_readers(path : String, text : String) -> String {
   }
   text
   .split("\n")
-  .filter(line => !line.has_prefix("- Decision reason: "))
+  .filter(line => {
+    !line.has_prefix("- Decision reason: ") &&
+    !line.has_prefix("- Decision record: ")
+  })
   .map(line => line.to_owned())
   .to_array()
   .join("\n")
@@ -323,7 +326,7 @@ fn chapter_for_readers(path : String, text : String) -> String {
 
 ///|
 test "standard review chapter omits local reasons and preserves public conditions" {
-  let content = "# Review\n- Decision reason: private\n- Applicability: June orders\n"
+  let content = "# Review\n- Decision reason: private\n- Decision record: `machine data`\n- Applicability: June orders\n"
   assert_eq(
     chapter_for_readers("/book/wiki/reviews/approved.md", content),
     "# Review\n- Applicability: June orders\n",

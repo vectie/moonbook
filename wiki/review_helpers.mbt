@@ -127,7 +127,7 @@ fn replace_or_append_review_field(
 
 ///|
 fn append_review_resolution(block : String, action : String) -> String {
-  let resolution = "- Resolution: `\{action}` at `\{@async.now().to_int()}`"
+  let resolution = "- Resolution: `\{action}` at `\{@async.now()}`"
   if block.contains(resolution) {
     block
   } else {
