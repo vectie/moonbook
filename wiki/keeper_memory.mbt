@@ -95,18 +95,43 @@ async fn keeper_sync_result(
 ///|
 async fn keeper_capture_query_insight(
   root : String,
-  question : String,
+  block : ReviewBlock,
   insight : String,
 ) -> String {
   let paths = keeper_paths(root)
   ensure_keeper_files(root)
-  ignore(
-    keeper_append_entry(
-      paths.memory_path,
-      "- Query insight | \{question}: \{keeper_compact_text(insight)}",
-      12,
-      1800,
-    ),
+  let key = "- Decision " + block.review_id
+  let mut entries = keeper_entries(@fsx.read_file(paths.memory_path))
+  if decision_record(block) is Some(record) && record.relationship == "revise" {
+    entries = entries.filter(entry => {
+      keeper_entry_key(entry) != "Decision " + record.previous
+    })
+  }
+  let scope = find_review_field(block.block, "- Applies when: ").unwrap_or("")
+  let check = find_review_field(block.block, "- Next check: ").unwrap_or("")
+  let detail = answer_line(
+    if scope == "" {
+      insight
+    } else {
+      scope + " · Check " + check
+    },
+  )
+  let reference = key + ": " + keeper_compact_text(block.title) + " · "
+  let line = reference +
+    (if detail.length() > 280 {
+      "See scope and next check in reviews/approved.md"
+    } else {
+      detail
+    })
+  let title = keeper_title_for_path(paths.memory_path)
+  let description = keeper_description_for_path(paths.memory_path)
+  let bounded = keeper_bounded_entries(
+    entries, line, 12, 1800, title, description,
+  )
+  @fsx.write_to_file(
+    paths.memory_path,
+    render_keeper_file(title, description, bounded),
+    create=0o644,
   )
   "keeper/MEMORY.md"
 }
@@ -366,8 +391,8 @@ fn keeper_policy_text() -> String {
 ///|
 fn keeper_compact_text(text : String) -> String {
   let normalized = text
-    .replace(old="\n", new=" ")
-    .replace(old="\r", new=" ")
+    .replace_all(old="\n", new=" ")
+    .replace_all(old="\r", new=" ")
     .trim()
     .to_owned()
   if normalized.length() > 180 {

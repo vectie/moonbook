@@ -119,6 +119,11 @@ async fn changed_evidence(
 async fn question_dispatch(root : String, body : Json) -> Json {
   let id = review_operator_text(body, "id")
   match review_operator_text(body, "operation") {
+    "history" =>
+      decision_history(
+        parse_review_blocks(review_operator_page(root, "reviews/approved.md")),
+        review_operator_text(body, "review_id"),
+      )
     "list" => {
       let dir = root + "/.moonbook/questions"
       let items : Array[Json] = []

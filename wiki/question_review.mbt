@@ -28,6 +28,7 @@ fn question_proposal(
   scope : String,
   uncertainty : String,
   check : String,
+  proof~ : String = "",
 ) -> (String, String) {
   let fields = "- Capture: `" +
     id +
@@ -46,7 +47,8 @@ fn question_proposal(
     "\n" +
     "- Next check: " +
     check +
-    "\n"
+    "\n" +
+    (if proof == "" { "" } else { "- Decision record: `" + proof + "`\n" })
   let review = "query-review-" + review_operator_digest(title + "\n" + fields)
   (
     review,
@@ -87,6 +89,42 @@ async fn propose_answer(
     }
   }
   citations.sort()
+  let history = parse_review_blocks(
+    review_operator_page(root, "reviews/approved.md"),
+  )
+  let previous = review_operator_text(body, "previous")
+  let relation = review_operator_text(body, "relationship")
+  let relationship = if relation == "" && previous == "" {
+    "new"
+  } else {
+    relation
+  }
+  let title = answer_line(snapshot.question)
+  let decision = if previous == "" {
+    "decision-" + review_operator_digest(decision_title(title))
+  } else {
+    history
+    .filter(b => b.review_id == previous)
+    .get(0)
+    .map(decision_family)
+    .unwrap_or("")
+  }
+  let passages = select_decision_passages(root, snapshot, citations, body)
+  let selected_claims = claim_decisions(
+    root,
+    query_terms(title),
+    citations,
+    parse_review_blocks(review_operator_page(root, "reviews/pending.md")) +
+    history,
+  )
+  let record : DecisionRecord = {
+    schema: "moonbook.decision.v1",
+    decision,
+    previous,
+    relationship,
+    passages,
+    claims: decision_claims(selected_claims),
+  }
   let (review, block) = question_proposal(
     id,
     answer_line(snapshot.question),
@@ -95,6 +133,7 @@ async fn propose_answer(
     proposal_field(body, "scope"),
     proposal_field(body, "uncertainty"),
     proposal_field(body, "next_check"),
+    proof=decision_json(record),
   )
   let pending = review_operator_page(root, "reviews/pending.md")
   for page in [pending, review_operator_page(root, "reviews/approved.md")] {
@@ -105,7 +144,11 @@ async fn propose_answer(
   validate_question_review(root, build_review_block(block))
   let expected = review_operator_text(body, "expected_digest")
   if expected == "" {
-    return { "expected_digest": review, "preview": block, "id": id }
+    return {
+      "expected_digest": review,
+      "preview": block + "\n" + record_preview(record),
+      "id": id,
+    }
   }
   guard expected == review && pending.contains("## Items") else {
     raise ReviewOperatorFailure::Rejected(
@@ -144,16 +187,35 @@ async fn validate_question_review(root : String, block : ReviewBlock) -> Unit {
       409, "The decision context changed. Save a fresh reading before proposing or approving this answer.",
     )
   }
-  let (key, _) = question_proposal(
-    id,
-    answer_line(snapshot.question),
-    citations,
-    find_review_field(block.block, "- Candidate insight: ").unwrap_or(""),
-    find_review_field(block.block, "- Applies when: ").unwrap_or(""),
-    find_review_field(block.block, "- Uncertainty: ").unwrap_or(""),
-    find_review_field(block.block, "- Next check: ").unwrap_or(""),
-  )
-  guard block.review_id == key &&
+  if decision_record(block) is Some(record) {
+    let history = parse_review_blocks(
+      review_operator_page(root, "reviews/approved.md"),
+    )
+    guard decision_lineage(
+        history,
+        block.title,
+        record.previous,
+        record.relationship,
+      ) ==
+      record.decision &&
+      record.passages.map(pin => pin.page) == citations &&
+      record.passages.all(pin => {
+        snapshot.revisions.get(pin.page) == Some(pin.revision)
+      }) &&
+      decision_issue(
+        root,
+        block,
+        record,
+        parse_review_blocks(review_operator_page(root, "reviews/pending.md")) +
+        history,
+      ) ==
+      "" else {
+      raise ReviewOperatorFailure::Rejected(
+        409, "Recheck the selected evidence and current answer.",
+      )
+    }
+  }
+  guard valid_proposal_key(block) &&
     block.title == answer_line(snapshot.question) &&
     !citations.is_empty() &&
     changed_evidence(root, snapshot, citations).is_empty() else {
@@ -161,6 +223,24 @@ async fn validate_question_review(root : String, block : ReviewBlock) -> Unit {
       409, "Proposal or evidence changed. Recheck the saved question before approval.",
     )
   }
+}
+
+///|
+fn valid_proposal_key(block : ReviewBlock) -> Bool {
+  guard find_review_field(block.block, "- Capture: `") is Some(id) else {
+    return false
+  }
+  let (key, _) = question_proposal(
+    id,
+    block.title,
+    review_citations(block.block),
+    find_review_field(block.block, "- Candidate insight: ").unwrap_or(""),
+    find_review_field(block.block, "- Applies when: ").unwrap_or(""),
+    find_review_field(block.block, "- Uncertainty: ").unwrap_or(""),
+    find_review_field(block.block, "- Next check: ").unwrap_or(""),
+    proof=find_review_field(block.block, "- Decision record: `").unwrap_or(""),
+  )
+  block.review_id == key
 }
 
 ///|
@@ -190,26 +270,51 @@ async fn answer_context(
   reviews : Array[ReviewBlock],
 ) -> Array[Json] {
   let answers : Array[Json] = []
+  let replaced = replaced_answers(reviews)
+  let records = parse_review_blocks(
+      review_operator_page(root, "reviews/pending.md"),
+    ) +
+    reviews
+  let families : Set[String] = Set([])
   for review in reviews {
-    guard review.kind == "Query review" &&
+    if approved_answer(review) &&
+      decision_title(review.title) == decision_title(question) {
+      families.insert(decision_family(review))
+    }
+  }
+  for review in reviews {
+    guard !replaced.contains(review.review_id) &&
+      review.kind == "Query review" &&
       review_status(review.block) == "approved" &&
-      review.title.to_lower() == answer_line(question).to_lower() &&
+      families.contains(decision_family(review)) &&
       find_review_field(review.block, "- Capture: `") is Some(id) else {
       continue
     }
     let citations = review_citations(review.block)
-    let stale = try {
-      validate_question_review(root, review)
-      false
-    } catch {
-      _ => true
+    let record = decision_record(review)
+    let issue = match record {
+      Some(data) => decision_issue(root, review, data, records)
+      None =>
+        try {
+          ignore(read_question(root, id))
+          try {
+            validate_question_review(root, review)
+            ""
+          } catch {
+            _ => "Legacy evidence changed"
+          }
+        } catch {
+          _ => "Legacy private capture unavailable"
+        }
     }
+    let stale = issue != ""
     let label = if stale {
-      "Recheck changed decisions or unavailable evidence"
+      "Recheck changed evidence · " + issue
     } else {
       "Reviewed answer"
     }
     let summary = label +
+      (if record is Some(data) { " · " + decision_label(data) } else { "" }) +
       "\n" +
       reviewed_answer_text(review) +
       "\nEvidence · " +
@@ -223,6 +328,14 @@ async fn answer_context(
       },
       "review_id": review.review_id,
       "capture": id,
+      "decision": decision_family(review),
+      "previous": record.map(r => r.previous).unwrap_or(""),
+      "relationship": record.map(r => r.relationship).unwrap_or("legacy"),
+      "scope": find_review_field(review.block, "- Applies when: ").unwrap_or(""),
+      "next_check": find_review_field(review.block, "- Next check: ").unwrap_or(
+        "",
+      ),
+      "issue": issue,
       "affected": citations,
       "edition": "",
       "prior": "",

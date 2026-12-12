@@ -291,6 +291,10 @@ async fn maybe_apply_query_review(
   }
   let builder = StringBuilder()
   builder.write_string("### Reviewed answer | " + block.title + "\n\n")
+  let record = decision_record(block)
+  if record is Some(data) {
+    builder.write_string(decision_label(data) + " · " + data.decision + "\n\n")
+  }
   builder.write_string(insight + "\n\n")
   if find_review_field(block.block, "- Query page: ") is Some(link) {
     builder.write_string("- Original question: " + link + "\n")
@@ -299,13 +303,18 @@ async fn maybe_apply_query_review(
     builder.write_string("- Evidence: `" + citation + "`\n")
   }
   builder.write_string("- Review ID: `" + block.review_id + "`\n\n")
+  let content = @fsx.read_file(overview_path)
   let updated = append_section_block(
-    @fsx.read_file(overview_path),
+    if record is Some(data) && data.relationship == "revise" {
+      remove_prior_answer(content, data.previous)
+    } else {
+      content
+    },
     "## Approved Insights",
     builder.to_string(),
   )
   @fsx.write_to_file(overview_path, updated, create=0o644)
-  ignore(keeper_capture_query_insight(workspace.root, block.title, insight))
+  ignore(keeper_capture_query_insight(workspace.root, block, insight))
   [relative_page]
 }
 

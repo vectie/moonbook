@@ -113,10 +113,33 @@ async fn review_operator_result(root : String, block : ReviewBlock) -> String {
   }
   if block.kind.to_lower().contains("query") {
     if find_review_field(block.block, "- Capture: `") is Some(id) {
-      let snapshot = read_question(root, id) catch {
-        _ => return "Snapshot unavailable. Recheck before approval."
+      let parts = match decision_record(block) {
+        Some(record) => {
+          let preview = [record_preview(record)]
+          if record.previous != "" {
+            for
+              prior in parse_review_blocks(
+                review_operator_page(root, "reviews/approved.md"),
+              ) {
+              if prior.review_id == record.previous {
+                preview.push(
+                  "Prior answer · " +
+                  prior.title +
+                  "\n" +
+                  reviewed_answer_text(prior),
+                )
+              }
+            }
+          }
+          preview
+        }
+        None => {
+          let snapshot = read_question(root, id) catch {
+            _ => return "Legacy snapshot unavailable."
+          }
+          ["Saved question · " + id, snapshot.answer]
+        }
       }
-      let parts = ["Saved question · " + id, snapshot.answer]
       for path in review_citations(block.block) {
         let page = query_page_text(root, path) catch { _ => "[Unavailable]" }
         parts.push(path + "\n" + page)
