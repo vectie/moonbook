@@ -19,6 +19,7 @@ enum PassageAction {
   Capture(String, BookSearchPage, Int32, Int32)
   InspectUse(Json)
   CompareUse(Json)
+  OutcomeFor(Json, String)
   Preview(String)
   Save(String)
   Received(Int32, Result[Json, String])
@@ -120,6 +121,14 @@ fn passage_reduce(
     response: Json::null(),
   }
   match action {
+    OutcomeFor(entry, note) => {
+      let ready = passage_reduce(
+          { ..passage_initial(), sequence: state.sequence, },
+          InspectUse(entry),
+        ).0
+      ready.fields["reason"] = note
+      passage_reduce(ready, Preview("outcome"))
+    }
     CompareUse(item) => {
       let fresh = passage_initial()
       fresh.fields["source"] = passage_text(item, "source")

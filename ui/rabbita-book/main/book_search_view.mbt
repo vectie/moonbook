@@ -329,6 +329,7 @@ fn decision_cards(
     let pending = passage_text(decision, "status") == "pending"
     let id = passage_text(decision, "review_id")
     let urgent = pending ||
+      passage_text(decision, "relationship") == "unresolved" ||
       decision is { "scope_open": True, .. } ||
       passage_text(decision, "status") == "recheck"
     let group = if urgent || passage_text(decision, "capture") != "" {
@@ -362,6 +363,20 @@ fn decision_cards(
               "Read decision and evidence"
             },
           ),
+          ..if passage_text(decision, "capture") != "" {
+            [
+              @html.button(
+                class="moonbook-secondary-action",
+                on_click=@cmd.custom_cmd(scheduler => {
+                  scheduler.add(emit(WikiReview(Question(History(id)))))
+                  scroll_to_answers()
+                }),
+                "Compare versions",
+              ),
+            ]
+          } else {
+            []
+          },
           ..passage_rows(decision, "comparisons").map(item => {
             @html.button(
               class="moonbook-secondary-action",
@@ -399,3 +414,7 @@ fn decision_cards(
 ///|
 extern "js" fn scroll_to_comparison() -> Unit =
   #| () => document.getElementById("reviews")?.scrollIntoView?.()
+
+///|
+extern "js" fn scroll_to_answers() -> Unit =
+  #| () => document.getElementById("saved-questions")?.scrollIntoView?.({block:"start"})

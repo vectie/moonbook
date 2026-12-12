@@ -16,6 +16,9 @@ enum QuestionMsg {
   Remember(BookSearchResult)
   Browse
   Recheck(String)
+  History(String)
+  Candidate(String, Json)
+  Compare(String, String)
   Draft(String, String)
   Cite(String)
   Propose(String)
@@ -47,6 +50,34 @@ fn question_reduce(
     let next = { ..state, busy: false, }
     return match result {
       Err(error) => ({ ..next, error: Some(error), }, [])
+      Ok(response) if response is { "recorded": String(_), .. } =>
+        question_reduce(next, Recheck(passage_text(state.record, "id")))
+      Ok(response) if response
+        is { "selected": Object(_), "snapshot": Object(_), .. } => {
+        let item = passage_value(response, "selected")
+        let page = passage_text(item, "page")
+        let fresh = {
+          ..question_initial(),
+          sequence,
+          record: response,
+          citations: [page],
+        }
+        fresh.fields["previous"] = passage_text(item, "review_id")
+        fresh.fields["quote_" + page] = passage_text(item, "quote")
+        (fresh, [])
+      }
+      Ok(response) if response is { "saved": True, "outcomes": Array(data), .. } => {
+        let key = state.fields.get("previous").unwrap_or("")
+        let others = passage_rows(state.record, "outcomes").filter(row => {
+          passage_text(row, "review_id") != key
+        })
+        if state.record is Object(fields) {
+          let record = fields.copy()
+          record["outcomes"] = Json::array(data + others)
+          return ({ ..next, record: Json::object(record), response, }, [])
+        }
+        ({ ..next, response, }, [])
+      }
       Ok(response) if response is { "snapshot": Object(_), .. } =>
         if passage_text(state.record, "id") == passage_text(response, "id") {
           ({ ..next, record: response, }, [])
@@ -62,6 +93,36 @@ fn question_reduce(
   let next = { ..state, error: None, response: Json::null(), }
   let body : Json = match msg {
     Browse => { "operation": "list" }
+    History(key) => { "operation": "history", "review_id": key }
+    Candidate(op, row) =>
+      {
+        "operation": op,
+        "review_id": passage_text(row, "review_id"),
+        "candidate": passage_text(row, "candidate"),
+      }
+    Compare(op, token) => {
+      if token != "" &&
+        (
+          token != passage_text(state.response, "expected_digest") ||
+          !(state.response is { "preview": Object(_), .. })
+        ) {
+        return (state, [])
+      }
+      let fields : Map[String, Json] = Map([])
+      for
+        key in [
+          "base", "rate", "alternative", "alternative_rate", "assumption", "observed_count",
+          "observed", "observation",
+        ] {
+        fields[key] = Json::string(state.fields.get(key).unwrap_or(""))
+      }
+      fields["operation"] = Json::string(op)
+      fields["review_id"] = Json::string(
+        state.fields.get("previous").unwrap_or(""),
+      )
+      fields["expected_digest"] = Json::string(token)
+      Json::object(fields)
+    }
     Recheck(id) => { "operation": "recheck", "id": id }
     Remember(result) =>
       {
@@ -73,6 +134,9 @@ fn question_reduce(
       }
     Draft(key, text) => {
       let fields = state.fields.copy()
+      if key == "previous" {
+        fields.remove("relationship")
+      }
       fields[key] = text
       return ({ ..next, fields, }, [])
     }
@@ -88,9 +152,20 @@ fn question_reduce(
         return (state, [])
       }
       let fields : Map[String, Json] = Map([])
-      for key, value in state.fields {
-        fields[key] = Json::string(value)
+      for
+        key in [
+          "public_question", "conclusion", "scope", "uncertainty", "next_check",
+          "previous", "relationship",
+        ] {
+        fields[key] = Json::string(state.fields.get(key).unwrap_or(""))
       }
+      let quotes : Map[String, Json] = Map([])
+      for page in state.citations {
+        if state.fields.get("quote_" + page) is Some(value) {
+          quotes[page] = Json::string(value)
+        }
+      }
+      fields["quotes"] = Json::object(quotes)
       fields["id"] = Json::string(passage_text(state.record, "id"))
       fields["operation"] = Json::string("propose")
       fields["citations"] = ToJson::to_json(state.citations)
@@ -110,7 +185,7 @@ fn question_brief(snapshot : Json) -> String {
   let lines = [
     "MoonBook · Decision snapshot",
     watch_time(passage_text(snapshot, "captured_at")),
-    passage_text(snapshot, "question"),
+    "Public decisions at capture",
   ]
   for item in passage_rows(snapshot, "decisions") {
     let summary = if passage_text(item, "capture") != "" {
@@ -122,6 +197,11 @@ fn question_brief(snapshot : Json) -> String {
       lines.push(
         passage_text(item, "status") +
         " · " +
+        (if passage_text(item, "public_question") != "" {
+          passage_text(item, "public_question") + "\n"
+        } else {
+          ""
+        }) +
         summary +
         "\nReview · " +
         passage_text(item, "review_id"),

@@ -68,7 +68,9 @@ test "a saved question can be rechecked without copying private notes into a dat
     brief.contains("pending") && brief.contains("Check the effective date"),
   )
   assert_false(
-    brief.contains("private note") || brief.contains("Private historical"),
+    brief.contains("Lunar") ||
+    brief.contains("private note") ||
+    brief.contains("Private historical"),
   )
 }
 
@@ -141,5 +143,153 @@ test "a shared change opens the exact citation and a scoped approval requires pu
       "disposition": String("replace"),
       ..
     },
+  )
+}
+
+///|
+test "follow preserves the exact quote, separates observation fields and requires a fresh outcome preview" {
+  let row : Json = {
+    "page": "wiki/sources/june.md",
+    "review_id": "may",
+    "quote": "Additional coach assigned",
+    "candidate": "chosen",
+  }
+  let pending = question_reduce(question_initial(), Candidate("follow", row)).0
+  let ready = question_reduce(
+      pending,
+      Answered(
+        pending.sequence,
+        Ok({ "selected": row, "id": "june", "snapshot": {} }),
+      ),
+    ).0
+  let choice = question_reduce(ready, Draft("relationship", "coexist")).0
+  let noted = question_reduce(choice, Draft("observation", "Private memo")).0
+  guard question_reduce(noted, Propose("")).1 is [QuestionRequest(_, body)] else {
+    fail("request")
+  }
+  assert_true(
+    body
+    is {
+      "previous": String("may"),
+      "relationship": String("coexist"),
+      "quotes": {
+        "wiki/sources/june.md": String("Additional coach assigned"),
+        ..
+      },
+      ..
+    },
+  )
+  assert_false(body.stringify().contains("Private memo"))
+  let preview = question_reduce(noted, Compare("outcome", "")).0
+  let confirmed = question_reduce(
+      preview,
+      Answered(
+        preview.sequence,
+        Ok({ "preview": { "action": "outcome" }, "expected_digest": "proof" }),
+      ),
+    ).0
+  assert_true(
+    question_reduce(confirmed, Compare("outcome", "proof")).1
+    is [
+      QuestionRequest(
+        _,
+        {
+          "observation": String("Private memo"),
+          "review_id": String("may"),
+          ..
+        },
+      ),
+    ],
+  )
+  let edited = question_reduce(confirmed, Draft("rate", "3")).0
+  assert_true(question_reduce(edited, Compare("outcome", "proof")).1.is_empty())
+  assert_true(
+    question_reduce(edited, Draft("previous", "other")).0.fields.get(
+      "relationship",
+    )
+    is None,
+  )
+}
+
+///|
+test "reconsideration shows uncertain evidence, versions and the optional passage review" {
+  let row : Json = {
+    "page": "wiki/sources/june.md",
+    "review_id": "may",
+    "quote": "Draft assignment",
+    "kind": "Provisional wording",
+    "matched": ["assignment"],
+  }
+  let entry : Json = {
+    "id": "use",
+    "source": { "page": "wiki/sources/may.md", "excerpt": "Eight teams" },
+    "target": { "page": "wiki/concepts/trial.md", "excerpt": "Two mentors" },
+  }
+  let ready : QuestionPanel = {
+    ..question_initial(),
+    record: {
+      "id": "saved",
+      "snapshot": {
+        "question": "Harbor",
+        "revisions": { "wiki/sources/may.md": "hash" },
+      },
+      "candidates": [row],
+      "current_decisions": [
+        { "capture": "c", "review_id": "may", "summary": "Keep at eight" },
+      ],
+      "linked_uses": { "may": [entry] },
+      "outcomes": [
+        {
+          "review_id": "may",
+          "time": "1797081667295",
+          "observation": "Observed six teams",
+        },
+      ],
+    },
+    response: {
+      "versions": [
+        {
+          "superseded": true,
+          "answer": "May answer",
+          "evidence": "Two mentors",
+          "resolution": "approved at 1797081667295",
+        },
+      ],
+    },
+    fields: Map([("previous", "may")]),
+  }
+  let html = book_test_render_component(
+    test_pure_component(model=ready, update=fn(_msg : Msg, old) { old }, view=fn(
+      emit,
+      model,
+    ) {
+      question_panel(emit, model, search_test_ready())
+    }),
+  )
+  for
+    label in [
+      "Provisional wording", "Draft assignment", "Investigate further", "Earlier answer",
+      "May answer", "Compare without saving", "Keep both", "Preview passage outcome",
+      "Observed six teams",
+    ] {
+    assert_true(html.contains(label))
+  }
+  let (_, effects) = passage_reduce(
+    passage_initial(),
+    OutcomeFor(entry, "Observed six teams"),
+  )
+  assert_true(
+    effects
+    is [
+      PassageRequest(
+        _,
+        {
+          "operation": String("outcome"),
+          "id": String("use"),
+          "reason": String("Observed six teams"),
+          ..
+        },
+      ),
+    ],
   )
 }

@@ -50,6 +50,7 @@ fn question_panel(
       )
     }
   }
+  sections.append(version_cards(state.response))
   if id != "" {
     sections.push(
       @html.h3(
@@ -111,8 +112,17 @@ fn question_panel(
         ]),
       )
     }
+    sections.append(question_matches(state, button))
+    sections.append(decision_tools(emit, state, button))
     let brief = question_brief(snapshot)
     if brief != "" {
+      if state.record is { "attention_required": True, .. } {
+        sections.push(
+          wiki_review_notice(
+            "Review the changes above before sharing. This download keeps the historical answer.",
+          ),
+        )
+      }
       sections.push(
         @html.details([
           @html.summary("Share the dated decision snapshot"),
@@ -134,10 +144,45 @@ fn question_panel(
         @html.p(
           "Choose supporting pages and write the wording others may read. Approval adds this answer to the overview and Keeper memory.",
         ),
+        question_field(
+          emit, state, "public_question", "Public question (blank uses the saved question above)",
+        ),
+        ..if state.fields.get("previous").unwrap_or("") != "" {
+          [
+            @html.strong("How does this relate to the selected answer?"),
+            ..[
+              ("revise", "Replace it"),
+              ("coexist", "Keep both under different conditions"),
+              ("unresolved", "Leave the relationship unresolved"),
+            ].map(pair => {
+              button(
+                (if state.fields.get("relationship") == Some(pair.0) {
+                  "✓ "
+                } else {
+                  ""
+                }) +
+                pair.1,
+                Draft("relationship", pair.0),
+              )
+            }),
+          ]
+        } else {
+          []
+        },
         ..pages.map(page => {
           button(
             (if state.citations.contains(page) { "✓ " } else { "+ " }) + page,
             Cite(page),
+          )
+        }),
+        ..state.citations.map(page => {
+          question_field(
+            emit,
+            state,
+            "quote_" + page,
+            "Exact passage from " +
+            page +
+            " (blank suggests a passage in preview)",
           )
         }),
         ..[
@@ -145,21 +190,7 @@ fn question_panel(
           ("scope", "When does it apply?"),
           ("uncertainty", "What remains uncertain?"),
           ("next_check", "Which evidence would change the answer?"),
-        ].map(pair => {
-          @html.label([
-            @html.span(pair.1),
-            @html.textarea(
-              value=state.fields.get(pair.0).unwrap_or(""),
-              disabled=state.busy,
-              on_input=value => send(Draft(pair.0, value)),
-              rows=2,
-              style=[
-                "width:100%", "box-sizing:border-box", "font:inherit", "padding:8px",
-              ],
-              "",
-            ),
-          ])
-        }),
+        ].map(pair => question_field(emit, state, pair.0, pair.1)),
         button("Preview answer and evidence", Propose("")),
       ]
       if state.response
@@ -198,6 +229,7 @@ fn question_panel(
     }
   }
   @html.section(
+    id="saved-questions",
     style=panel_style() +
       [
         "padding:20px", "display:grid", "gap:12px", "min-width:0", "overflow-wrap:anywhere",
