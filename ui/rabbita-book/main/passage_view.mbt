@@ -69,6 +69,47 @@ fn passage_results(
 ) -> @rabbita.Html {
   let response = state.response
   let children : Array[@rabbita.Html] = []
+  if response is { "schema": String("moonbook.watch-status.v1"), .. } {
+    children.push(
+      @html.h4(
+        "Checks recorded in this Book · " +
+        passage_value(response, "checks").stringify(),
+      ),
+    )
+    for
+      (key, title) in [
+        ("last_attempt", "Last attempt"),
+        ("last_verified", "Last check against a matching baseline"),
+        ("last_knowledge_change", "Last update that changed maintained content"),
+      ] {
+      let item = passage_value(response, key)
+      children.push(
+        @html.div([
+          @html.strong(title),
+          @html.p(
+            if item is Null {
+              "No record"
+            } else {
+              watch_time(passage_text(item, "time")) +
+              " · " +
+              passage_text(item, "decision") +
+              " · baseline " +
+              passage_text(item, "verification")
+            },
+          ),
+        ]),
+      )
+    }
+    children.push(
+      wiki_review_text(
+        "Current baseline digest",
+        passage_text(response, "baseline_digest"),
+      ),
+    )
+  }
+  if response is { "captured": String(words), "page": String(path), .. } {
+    children.push(wiki_review_text("Selection from " + path, words))
+  }
   if response is { "preview": entry, .. } {
     if response is { "prior": Object(old), .. } {
       children.push(
@@ -88,16 +129,87 @@ fn passage_results(
         selectable=false,
       ),
     )
+    let peers = passage_rows(response, "peers")
+    if !peers.is_empty() {
+      children.push(@html.h4("Other citations for this sentence"))
+      if state.operation == "propose" {
+        children.push(
+          wiki_review_notice(
+            "Decide how to handle the other citations when the proposed page returns.",
+          ),
+        )
+      } else {
+        children.push(
+          wiki_review_notice(
+            "Choose which evidence still applies. Unresolved citations remain in history for repair.",
+          ),
+        )
+      }
+      for peer in peers {
+        let key = "peer_" + passage_text(peer, "id")
+        let source = passage_value(peer, "source")
+        children.push(
+          @html.article(
+            style=[
+              "padding:12px", "background:#f1f5f9", "display:grid", "gap:8px",
+            ],
+            [
+              @html.strong(
+                passage_text(peer, "scope") +
+                " · " +
+                passage_text(peer, "relation"),
+              ),
+              @html.small(passage_text(source, "page")),
+              @html.p(passage_text(source, "excerpt")),
+              if state.operation == "propose" {
+                @html.div("")
+              } else {
+                @html.div(
+                  style=["display:flex", "gap:6px", "flex-wrap:wrap"],
+                  [
+                    ..[
+                      ("unresolved", "Leave for repair"),
+                      ("retain", "Retain on new wording"),
+                      ("retire", "Retire citation"),
+                    ].map(pair => {
+                      @html.button(
+                        class="moonbook-secondary-action",
+                        on_click=emit(Passage(EditField(key, pair.0))),
+                        (if state.fields.get(key).unwrap_or("unresolved") ==
+                          pair.0 {
+                          "✓ "
+                        } else {
+                          ""
+                        }) +
+                        pair.1,
+                      )
+                    }),
+                  ],
+                )
+              },
+            ],
+          ),
+        )
+      }
+    }
     children.push(
-      @html.button(
-        class="moonbook-primary-action",
-        on_click=emit(Passage(Save(state.token))),
-        if state.operation == "revise" {
-          "Confirm and edit this Book page"
-        } else {
-          "Confirm and save locally"
-        },
-      ),
+      if state.token == "" {
+        @html.button(
+          class="moonbook-primary-action",
+          on_click=emit(Passage(Preview(state.operation))),
+          "Preview updated choices",
+        )
+      } else {
+        @html.button(
+          class="moonbook-primary-action",
+          on_click=emit(Passage(Save(state.token))),
+          if state.operation == "revise" {
+            "Confirm and edit this Book page"
+          } else {
+            "Confirm and save locally"
+          },
+        )
+      },
     )
   }
   if response is { "selected": entry, .. } {
@@ -112,6 +224,20 @@ fn passage_results(
   }
   if response is { "coverage": String(coverage), "diff": diff, .. } {
     children.push(wiki_review_notice(coverage))
+    if !passage_rows(response, "suggestions").is_empty() {
+      children.push(
+        @html.details(
+          [
+            @html.summary(
+              "Suggested statements from register links · verify before citing",
+            ),
+            ..passage_rows(response, "suggestions").map(value => {
+              @html.p(if value is String(line) { line } else { "" })
+            }),
+          ],
+        ),
+      )
+    }
     let changes = StringBuilder()
     for row in passage_rows(diff, "lines") {
       let kind = passage_text(row, "kind")
@@ -303,6 +429,7 @@ fn passage_panel(
       ),
       @html.div(style=wrap, [
         button("Show citations and history", Preview("history")),
+        button("Check history and baseline", Preview("checks")),
         button("Close", TogglePanel),
       ]),
       field("source", "Source page"),
@@ -313,9 +440,9 @@ fn passage_panel(
       ]),
       @html.details([
         @html.summary("Cite a passage"),
-        field("excerpt", "Unique exact text in the source"),
+        field("excerpt", "Exact source text or captured selection"),
         field("target", "Page using this evidence"),
-        field("sentence", "Unique exact wording on that page"),
+        field("sentence", "Exact target wording or captured selection"),
         field("scope", "Scope and effective dates"),
         @html.p("Statement kind"),
         pick("kind", [
@@ -339,7 +466,7 @@ fn passage_panel(
           ),
           field("new_excerpt", "Exact passage in the new edition"),
           field(
-            "replacement", "Replacement wording for a revision or owner proposal",
+            "replacement", "Replacement wording, or exact current target wording for repair",
           ),
           field("reason", "Reason or observed outcome"),
           @html.div(style=wrap, [
@@ -349,6 +476,8 @@ fn passage_panel(
             button("Propose to owner", Preview("propose")),
             button("Verify returned page", Preview("confirm")),
             button("Record outcome", Preview("outcome")),
+            button("Reattach to current wording", Preview("repair")),
+            button("Retire citation", Preview("retire")),
           ]),
         ])
       } else {
@@ -367,3 +496,7 @@ fn passage_panel(
     ],
   )
 }
+
+///|
+extern "js" fn watch_time(ms : String) -> String =
+  #| ms => new Date(Number(ms)).toLocaleString()

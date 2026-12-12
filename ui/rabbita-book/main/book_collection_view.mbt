@@ -65,9 +65,11 @@ fn book_collection_panel(
                 @html.p(
                   "This snapshot is kept as collected. Later searches or file edits do not replace it.",
                 ),
-                wiki_review_text(
+                passage_capture(
+                  emit,
+                  note_id + "-snapshot",
+                  item.page,
                   "Complete maintained-page snapshot",
-                  item.page.content,
                 ),
                 match item.page.retained_source {
                   Some(source) =>

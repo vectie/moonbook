@@ -27,6 +27,7 @@ struct WikiReviewDetail {
 ///|
 #derive(Debug, Eq)
 struct WikiReviewChoice {
+  reason : String
   review_id : String
   digest : String
   decision : String
@@ -77,6 +78,8 @@ enum WikiReviewMsg {
   LiveRefresh
   QueueLoaded(Int32, Result[Array[WikiReviewItem], String])
   Select(String)
+  InspectDecision(String)
+  DecisionReason(String)
   DetailLoaded(Int32, String, Result[WikiReviewDetail, String])
   Prepare(WikiReviewChoice)
   Cancel

@@ -16,6 +16,7 @@ struct PassagePanel {
 enum PassageAction {
   TogglePanel
   EditField(String, String)
+  Capture(String, BookSearchPage, Int32, Int32)
   InspectUse(Json)
   Preview(String)
   Save(String)
@@ -99,7 +100,54 @@ fn passage_reduce(
     response: Json::null(),
   }
   match action {
+    Capture(key, page, start, end) => {
+      if start < 0 || end <= start || end > page.content.length() {
+        return (
+          {
+            ..next,
+            error: Some("Select the exact words on the inspected page first."),
+          },
+          [],
+        )
+      }
+      if key == "replacement" &&
+        (fields.get("target") != Some(page.citation) || !fields.contains("id")) {
+        return (
+          {
+            ..next,
+            error: Some(
+              "Select the citation for this target before repairing it.",
+            ),
+          },
+          [],
+        )
+      }
+      if key == "source" || key == "target" {
+        fields.remove("id")
+      }
+      let field = passage_excerpt_field(key)
+      if key != "replacement" {
+        fields[key] = page.citation
+      }
+      fields[field] = page.content[start:end].to_owned()
+      fields[field + "_offset"] = start.to_string()
+      fields[field + "_snapshot"] = page.content
+      (
+        {
+          ..next,
+          response: { "captured": fields[field], "page": page.citation },
+        },
+        [],
+      )
+    }
     EditField(key, value) => {
+      if key.has_prefix("peer_") {
+        fields[key] = value
+        return ({ ..next, response: state.response, }, [])
+      }
+      let field = passage_excerpt_field(key)
+      fields.remove(field + "_offset")
+      fields.remove(field + "_snapshot")
       if key == "source" || key == "target" {
         fields.remove("id")
       }
@@ -118,6 +166,15 @@ fn passage_reduce(
       )
     }
     InspectUse(entry) => {
+      for key in fields.keys().to_array() {
+        if key.has_prefix("peer_") {
+          fields.remove(key)
+        }
+      }
+      for key in ["excerpt", "new_excerpt", "sentence", "replacement"] {
+        fields.remove(key + "_offset")
+        fields.remove(key + "_snapshot")
+      }
       fields["id"] = passage_text(entry, "id")
       let source = passage_text(passage_value(entry, "source"), "page")
       if fields.get("source") != Some(source) {
@@ -157,6 +214,18 @@ fn passage_reduce(
         state.operation
       }
       let body = fields.copy()
+      for key in ["excerpt", "sentence", "replacement", "new_excerpt"] {
+        if (operation == "cite" && (key == "excerpt" || key == "sentence")) ||
+          (operation == "repair" && key == "replacement") ||
+          (
+            ["repair", "revise", "keep", "propose"].contains(operation) &&
+            key == "new_excerpt"
+          ) {
+          continue
+        }
+        body.remove(key + "_snapshot")
+        body.remove(key + "_offset")
+      }
       body["operation"] = operation
       if action is Save(token) {
         body["expected_digest"] = token

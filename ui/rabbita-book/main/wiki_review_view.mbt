@@ -54,6 +54,7 @@ fn wiki_review_detail_view(
     review_id: detail.review_id,
     digest: detail.review_digest,
     decision: "approve",
+    reason: "",
   }
   let reject = { ..approve, decision: "reject", }
   let actions_disabled = !wiki_review_choice_is_current(state, approve)
@@ -144,6 +145,17 @@ fn wiki_review_detail_view(
                 style=["margin:0", "overflow-wrap:anywhere"],
                 "Confirm \{choice.decision} for exact review ID \{choice.review_id}? This saves a local Book decision for the displayed content digest. Original-task/goal acceptance remains unevaluated.",
               ),
+              @html.label([
+                @html.span(
+                  "Decision reason · saved in the Book review record (optional)",
+                ),
+                @html.textarea(
+                  value=choice.reason,
+                  on_input=value => emit(DecisionReason(value)),
+                  style=["width:100%", "font:inherit"],
+                  "",
+                ),
+              ]),
               @html.div(style=["display:flex", "gap:10px", "flex-wrap:wrap"], [
                 @html.button(
                   class="moonbook-primary-action",

@@ -11,6 +11,7 @@ struct BookSearchExcerpt {
 ///|
 #derive(Debug, FromJson, ToJson, Eq)
 struct BookSearchResult {
+  decisions : Array[Json]?
   schema : String
   ok : Bool
   question : String

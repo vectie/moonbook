@@ -13,7 +13,10 @@ fn book_search_decode(
   question : String,
 ) -> Result[BookSearchResult, String] {
   let data : BookSearchResult = @json.from_json(
-    book_search_optional_field(@json.parse(text), "paging"),
+    book_search_optional_field(
+      book_search_optional_field(@json.parse(text), "paging"),
+      "decisions",
+    ),
   ) catch {
     _ => return Err("Invalid Book search response.")
   }

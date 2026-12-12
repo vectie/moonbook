@@ -64,6 +64,7 @@ fn book_search_panel(
               style=["margin:0", "overflow-wrap:anywhere"],
               "Results for: " + result.question,
             ),
+            decision_cards(emit, result, ""),
             match result.paging {
               Some(paging) =>
                 @html.div(style=["display:grid", "gap:8px"], [
@@ -211,7 +212,11 @@ fn book_search_panel(
               @html.summary("Inspected citation"),
               @html.p(page.citation),
             ]),
-            wiki_review_text("Complete page text", page.content),
+            match state.result {
+              Some(result) => decision_cards(emit, result, page.citation)
+              None => @html.div("")
+            },
+            passage_capture(emit, "search-snapshot", page, "Complete page text"),
             @html.button(
               disabled=state.pending ||
                 state.page_pending ||
@@ -231,7 +236,6 @@ fn book_search_panel(
                     "Use as " + key,
                   )
                 }),
-                @html.a(href="#reviews", "Open passage review"),
               ],
             ),
             book_collection_comparison(emit, state),
@@ -305,4 +309,72 @@ fn book_search_panel(
       book_collection_panel(emit, state.collection),
     ],
   )
+}
+
+///|
+fn decision_cards(
+  emit : @rabbita.Emit[Msg],
+  result : BookSearchResult,
+  page : String,
+) -> @rabbita.Html {
+  let cards = []
+  let history = []
+  for decision in result.decisions.unwrap_or([]) {
+    if page != "" &&
+      !passage_rows(decision, "affected").contains(Json::string(page)) &&
+      passage_text(decision, "edition") != page &&
+      passage_text(decision, "prior") != page {
+      continue
+    }
+    let pending = passage_text(decision, "status") == "pending"
+    let id = passage_text(decision, "review_id")
+    let group = if pending { cards } else { history }
+    group.push(
+      @html.article(
+        style=[
+          "padding:14px",
+          "border-radius:10px",
+          "overflow-wrap:anywhere",
+          if pending {
+            "background:#fff3cf"
+          } else {
+            "background:#f1f5f9"
+          },
+        ],
+        [
+          @html.p(
+            style=["white-space:pre-wrap", "line-height:1.6", "margin:0 0 8px"],
+            passage_text(decision, "summary"),
+          ),
+          @html.button(
+            class="moonbook-secondary-action",
+            on_click=emit(WikiReview(InspectDecision(id))),
+            if pending {
+              "Inspect challenge and evidence"
+            } else {
+              "Read decision and evidence"
+            },
+          ),
+        ],
+      ),
+    )
+  }
+  if !history.is_empty() {
+    if cards.is_empty() {
+      cards.push(history.remove(0))
+    }
+    if !history.is_empty() {
+      cards.push(
+        @html.details(
+          [
+            @html.summary(
+              "Earlier decisions · " + history.length().to_string(),
+            ),
+            ..history,
+          ],
+        ),
+      )
+    }
+  }
+  @html.div(style=["display:grid", "gap:8px"], cards)
 }

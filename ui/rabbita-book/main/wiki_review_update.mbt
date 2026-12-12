@@ -95,12 +95,21 @@ fn wiki_review_reduce(
           )
       }
     }
-    Select(review_id) => {
+    DecisionReason(reason) => {
+      if state.confirmation is Some(choice) && state.pending is None {
+        return ({ ..state, confirmation: Some({ ..choice, reason, }), }, [])
+      }
+      (state, [])
+    }
+    Select(review_id) | InspectDecision(review_id) => {
       if state.pending is Some(_) ||
         state.queue_loading ||
         !state.queue_loaded ||
         state.queue_error is Some(_) ||
-        !state.items.any(item => item.review_id == review_id) {
+        (
+          msg is Select(_) &&
+          !state.items.any(item => item.review_id == review_id)
+        ) {
         return (state, [])
       }
       let request = state.next_request

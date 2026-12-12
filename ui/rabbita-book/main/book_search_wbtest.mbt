@@ -7,6 +7,7 @@ fn search_test_result(question~ : String = "Lunar") -> BookSearchResult {
     mode: "lexical-excerpts",
     saved: false,
     paging: None,
+    decisions: None,
     excerpts: [
       {
         citation: "wiki/sources/route.md",
@@ -279,4 +280,30 @@ async test "real native Book host wire crosses production browser decoder view c
     assert_eq(copied, expected_brief)
     assert_eq(downloaded, expected_brief)
   })
+}
+
+///|
+test "decision context links the reader to a review and preserves lexical matches" {
+  let result = {
+    ..search_test_result(),
+    decisions: Some([
+      Json::object({
+        "review_id": "october",
+        "summary": "Check July and October <script>",
+        "status": "pending",
+      }),
+    ]),
+  }
+  let ready = { ..search_test_ready(), result: Some(result), }
+  let html = search_test_html(ready)
+  assert_true(html.contains("Check July and October"))
+  assert_true(html.contains("Inspect challenge and evidence"))
+  assert_false(html.contains("October <script>"))
+  let (_, effects) = wiki_review_reduce(
+    wiki_review_test_ready(),
+    InspectDecision("october"),
+  )
+  assert_true(
+    effects is [RememberSelection("october"), LoadDetail(_, "october")],
+  )
 }

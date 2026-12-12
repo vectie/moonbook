@@ -53,7 +53,7 @@ fn wiki_review_test_ready() -> WikiReviewState {
 
 ///|
 fn wiki_review_test_choice(decision~ : String = "approve") -> WikiReviewChoice {
-  { review_id: "review-0", digest: "digest-review-0", decision, }
+  { review_id: "review-0", digest: "digest-review-0", decision, reason: "", }
 }
 
 ///|
@@ -517,4 +517,22 @@ test "wiki review failed initial queue can reload and restore authoritative deta
   assert_true(effects is [LoadDetail(_, "resolved-id")])
   assert_true(restoring.confirmation is None)
   assert_true(restoring.pending is None)
+}
+
+///|
+test "changing the reason invalidates a stale review confirmation" {
+  let choice = wiki_review_test_choice()
+  let (prepared, _) = wiki_review_reduce(
+    wiki_review_test_ready(),
+    Prepare(choice),
+  )
+  let (updated, _) = wiki_review_reduce(
+    prepared,
+    DecisionReason("Branch reopened"),
+  )
+  assert_true(wiki_review_reduce(updated, Confirm(choice)).1.is_empty())
+  assert_true(
+    wiki_review_resolve_body(updated.confirmation.unwrap())
+    is { "reason": String("Branch reopened"), .. },
+  )
 }

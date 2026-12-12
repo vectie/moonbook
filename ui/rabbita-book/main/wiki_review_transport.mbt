@@ -118,12 +118,16 @@ fn wiki_review_decode_resolution(
 
 ///|
 fn wiki_review_resolve_body(choice : WikiReviewChoice) -> Json {
-  {
+  let body : Json = {
     "review_id": choice.review_id,
     "decision": choice.decision,
     "expected_digest": choice.digest,
     "scope": "local-book-review",
   }
+  if choice.reason != "" && body is Object(fields) {
+    fields["reason"] = Json::string(choice.reason)
+  }
+  body
 }
 
 ///|
@@ -238,11 +242,15 @@ fn wiki_review_effect_cmd(
       @rabbita.perform(
         result => emit(WikiReview(Passage(Received(number, result)))),
         async fn() noraise {
-          let response = wiki_review_response(
-            "POST",
-            "/api/wiki/reviews/passages",
-            body.stringify(),
-          )
+          let response = if passage_text(body, "operation") == "checks" {
+            wiki_review_response("GET", "/api/wiki/reviews/watch-status", "")
+          } else {
+            wiki_review_response(
+              "POST",
+              "/api/wiki/reviews/passages",
+              body.stringify(),
+            )
+          }
           if !response.ok {
             return Err(wiki_review_http_error(response))
           }
@@ -306,6 +314,6 @@ extern "js" fn wiki_review_browser_url() -> String =
 ///|
 extern "js" fn write_wiki_review_browser_url(url : String) -> Unit =
   #| (url) => {
-  #|   try { window.history.replaceState(window.history.state, "", url); }
+  #|   try { window.history.replaceState(window.history.state, "", url); document.getElementById("reviews")?.scrollIntoView?.(); }
   #|   catch (_) { /* Readback still works in the current page if URL hints are unavailable. */ }
   #| }
