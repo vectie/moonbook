@@ -4,6 +4,10 @@ fn wiki_review_reduce(
   msg : WikiReviewMsg,
 ) -> (WikiReviewState, Array[WikiReviewEffect]) {
   match msg {
+    Passage(action) => {
+      let (passages, effects) = passage_reduce(state.passages, action)
+      ({ ..state, passages, }, effects)
+    }
     Reload | LiveRefresh => {
       if state.pending is Some(_) {
         return (state, [])

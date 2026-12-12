@@ -50,6 +50,7 @@ struct WikiReviewResolution {
 ///|
 #derive(Debug)
 struct WikiReviewState {
+  passages : PassagePanel
   items : Array[WikiReviewItem]
   queue_loading : Bool
   queue_loaded : Bool
@@ -71,6 +72,7 @@ struct WikiReviewState {
 ///|
 #derive(Debug)
 enum WikiReviewMsg {
+  Passage(PassageAction)
   Reload
   LiveRefresh
   QueueLoaded(Int32, Result[Array[WikiReviewItem], String])
@@ -85,6 +87,7 @@ enum WikiReviewMsg {
 ///|
 #derive(Debug)
 enum WikiReviewEffect {
+  PassageRequest(Int32, Json)
   LoadQueue(Int32)
   LoadDetail(Int32, String)
   Resolve(Int32, WikiReviewChoice)
@@ -95,6 +98,7 @@ enum WikiReviewEffect {
 ///|
 fn wiki_review_initial_state(restore_id~ : String = "") -> WikiReviewState {
   {
+    passages: passage_initial(),
     items: [],
     queue_loading: true,
     queue_loaded: false,

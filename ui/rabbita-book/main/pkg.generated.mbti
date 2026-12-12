@@ -123,6 +123,12 @@ type Msg
 #derive(@debug.Debug, @json.FromJson)
 type PanelItem
 
+#derive(@debug.Debug)
+type PassageAction
+
+#derive(@debug.Debug)
+type PassagePanel
+
 #derive(@debug.Debug, @json.FromJson)
 type StatusChip
 

@@ -230,6 +230,7 @@ fn wiki_review_panel(
       wiki_review_notice(
         "These decisions are scoped to local Book review. Original-task/goal acceptance remains unevaluated. Bookkeeper has its own separate review workflow.",
       ),
+      passage_panel(review_emit, state.passages),
       match state.notice {
         Some(notice) => wiki_review_notice(notice)
         None => @html.div("")

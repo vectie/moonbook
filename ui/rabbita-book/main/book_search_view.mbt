@@ -219,6 +219,21 @@ fn book_search_panel(
               on_click=send(CollectPage),
               "Collect inspected page",
             ),
+            @html.div(
+              style=["display:flex", "gap:8px", "flex-wrap:wrap"],
+              [
+                ..["source", "target", "edition"].map(key => {
+                  @html.button(
+                    class="moonbook-secondary-action",
+                    on_click=emit(
+                      WikiReview(Passage(EditField(key, page.citation))),
+                    ),
+                    "Use as " + key,
+                  )
+                }),
+                @html.a(href="#reviews", "Open passage review"),
+              ],
+            ),
             book_collection_comparison(emit, state),
             match page.retained_source {
               Some(descriptor) =>

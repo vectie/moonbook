@@ -234,6 +234,23 @@ fn wiki_review_effect_cmd(
   effect : WikiReviewEffect,
 ) -> @rabbita.Cmd {
   match effect {
+    PassageRequest(number, body) =>
+      @rabbita.perform(
+        result => emit(WikiReview(Passage(Received(number, result)))),
+        async fn() noraise {
+          let response = wiki_review_response(
+            "POST",
+            "/api/wiki/reviews/passages",
+            body.stringify(),
+          )
+          if !response.ok {
+            return Err(wiki_review_http_error(response))
+          }
+          Ok(@json.parse(response.body)) catch {
+            _ => Err("Unreadable passage response. Reload the history.")
+          }
+        },
+      )
     LoadQueue(request) =>
       @rabbita.perform(
         result => emit(WikiReview(QueueLoaded(request, result))),
