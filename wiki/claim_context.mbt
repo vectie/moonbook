@@ -34,9 +34,19 @@ async fn claim_context(
   let resolved = review_operator_page(root, "reviews/approved.md")
   let history = parse_review_blocks(resolved)
   let output = answer_context(root, question, history)
-  let reviews = (parse_review_blocks(pending) + history).filter(r => {
-    r.kind == "Claim review"
-  })
+  output +
+  claim_decisions(root, terms, hits, parse_review_blocks(pending) + history)
+}
+
+///|
+async fn claim_decisions(
+  root : String,
+  terms : Array[String],
+  hits : Array[String],
+  records : Array[ReviewBlock],
+) -> Array[Json] {
+  let output : Array[Json] = []
+  let reviews = records.filter(r => r.kind == "Claim review")
   if reviews.is_empty() {
     return output
   }
@@ -122,7 +132,7 @@ async fn claim_context(
         current[4:].to_owned().replace_all(old=" :: ", new=" · ")
       }
       let source = claim_reference(register, current)
-      let summary = (if status == "pending" {
+      let public_summary = (if status == "pending" {
           "Check before relying on this instruction"
         } else {
           "Decision history"
@@ -148,7 +158,8 @@ async fn claim_context(
         } else {
           ""
         }) +
-        quantity_context(review, status) +
+        quantity_context(review, status)
+      let summary = public_summary +
         (if affected.is_empty() {
           ""
         } else {
@@ -156,6 +167,7 @@ async fn claim_context(
         })
       output.push({
         "summary": summary,
+        "public_summary": public_summary,
         "status": status,
         "review_id": review.review_id,
         "edition": edition,

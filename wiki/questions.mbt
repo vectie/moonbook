@@ -35,6 +35,13 @@ async fn remember_question(
   let revisions : Map[String, String] = Map([])
   let paths = result.citations.copy()
   for item in result.decisions {
+    if item is { "capture": String(_), "affected": Array(rows), .. } {
+      for row in rows {
+        if row is String(path) && !paths.contains(path) {
+          paths.push(path)
+        }
+      }
+    }
     for key in ["edition", "prior"] {
       let path = review_operator_text(item, key)
       if path != "" && !paths.contains(path) {

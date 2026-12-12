@@ -126,6 +126,24 @@ async fn validate_question_review(root : String, block : ReviewBlock) -> Unit {
   }
   let snapshot = read_question(root, id)
   let citations = review_citations(block.block)
+  let hits = snapshot.excerpts.map(item => {
+    review_operator_text(item, "citation")
+  })
+  let current = claim_decisions(
+    root,
+    query_terms(snapshot.question),
+    hits,
+    parse_review_blocks(review_operator_page(root, "reviews/pending.md")) +
+    parse_review_blocks(review_operator_page(root, "reviews/approved.md")),
+  )
+  let original = snapshot.decisions.filter(row => {
+    review_operator_text(row, "capture") == ""
+  })
+  if current != original {
+    raise ReviewOperatorFailure::Rejected(
+      409, "The decision context changed. Save a fresh reading before proposing or approving this answer.",
+    )
+  }
   let (key, _) = question_proposal(
     id,
     answer_line(snapshot.question),
@@ -187,7 +205,7 @@ async fn answer_context(
       _ => true
     }
     let label = if stale {
-      "Recheck changed or unavailable evidence"
+      "Recheck changed decisions or unavailable evidence"
     } else {
       "Reviewed answer"
     }

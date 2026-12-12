@@ -4,6 +4,16 @@ fn wiki_review_reduce(
   msg : WikiReviewMsg,
 ) -> (WikiReviewState, Array[WikiReviewEffect]) {
   match msg {
+    Question(action) => {
+      let (questions, effects) = question_reduce(state.questions, action)
+      let next = { ..state, questions, }
+      if action is Answered(_, Ok({ "queued": True, .. })) &&
+        state.questions.busy &&
+        !questions.busy {
+        return wiki_review_reduce(next, LiveRefresh)
+      }
+      (next, effects)
+    }
     Passage(action) => {
       let (passages, effects) = passage_reduce(state.passages, action)
       ({ ..state, passages, }, effects)

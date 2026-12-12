@@ -1610,6 +1610,7 @@ fn render_page(emit : @rabbita.Emit[Msg], model : Model) -> @rabbita.Html {
         [
           hero_section(state, model),
           book_search_panel(emit, model.book_search),
+          question_panel(emit, model.wiki_review.questions, model.book_search),
           section(
             style=[
               "display:grid", "grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))",

@@ -47,9 +47,13 @@ fn practice_correction_test_history() -> Model {
 }
 
 ///|
-fn practice_correction_test_ready() -> Model {
+fn practice_correction_test_ready(history~ : Model? = None) -> Model {
+  let original = match history {
+    Some(value) => value
+    None => practice_correction_test_history()
+  }
   let model = snapshot_test_step(
-    practice_correction_test_history(),
+    original,
     OutcomeLesson(StartHistoryChange("revise")),
   )
   let model = revision_rehearsal_test_step(model, "begin")
@@ -473,20 +477,26 @@ test "practice provenance survives comparison staging and ordinary review-pendin
 test "observed practice source survives explicit saved correction cold resumption" {
   draft_storage_fixture_install()
   defer draft_storage_fixture_restore()
+  // Cold resume needs the exact accepted record. Regenerating a rehearsal
+  // may produce different serialized evidence when the clock changes.
+  let original = practice_correction_test_history()
   let imported = practice_correction_test_step(
-    practice_correction_test_ready(),
+    practice_correction_test_ready(history=Some(original)),
     AddCase,
   )
   let saved = correction_test_step(imported, "save")
   assert_true(
     saved.outcome_lessons.history.notice.contains("saved on this browser"),
   )
-  let fresh = correction_test_fresh(practice_correction_test_history())
+  let fresh = correction_test_fresh(original)
   let resumed = correction_test_step(
     correction_test_step(fresh, "read"),
     "resume",
   )
-  assert_true(resumed.outcome_lessons.history.notice.contains("resumed"))
+  assert_true(
+    resumed.outcome_lessons.history.notice.contains("Correction resumed"),
+  )
+  assert_eq(practice_correction_test_cases(resumed).length(), 2)
   assert_eq(
     lesson_task_field(
       practice_correction_test_cases(resumed)[1],

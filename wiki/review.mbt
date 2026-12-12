@@ -74,7 +74,7 @@ async fn apply_review_action(
   disposition~ : String = "",
   condition~ : String = "",
 ) -> ReviewActionResult {
-  let workspace = workspace_paths(root)
+  let workspace = workspace_paths(@fs.realpath(root))
   let pending_relative = "reviews/pending.md"
   let approved_relative = "reviews/approved.md"
   let pending_path = moonbook_wiki_path(workspace.wiki_dir)
@@ -89,19 +89,11 @@ async fn apply_review_action(
     fail("pending review page does not exist")
   }
   let blocks = parse_review_blocks(pending)
-  let mut maybe_block : ReviewBlock? = None
-  for block in blocks {
-    if block.review_id == review_id {
-      maybe_block = Some(block)
-      break
-    }
-  }
-  let block = match maybe_block {
-    Some(found) => found
-    None => fail("review item not found: \{review_id}")
-  }
-  if blocks.filter(b => b.review_id == review_id).length() != 1 {
-    fail("Ambiguous review ID. Inspect the pending records before deciding.")
+  let block = match blocks.filter(b => b.review_id == review_id) {
+    [] => fail("review item not found: " + review_id)
+    [selected] => selected
+    _ =>
+      fail("Ambiguous review ID. Inspect the pending records before deciding.")
   }
   if action == "approved" && block.kind == "Query review" {
     validate_question_review(workspace.root, block)

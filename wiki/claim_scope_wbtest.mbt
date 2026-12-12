@@ -127,3 +127,53 @@ test "quantities keep units, qualifiers and ambiguity" {
     is None,
   )
 }
+
+///|
+async test "a changed claim decision invalidates a proposed answer even with identical cited pages" {
+  let root = @fs.realpath(@fs.tmpdir(prefix="claim-recheck-"))
+  defer @fs.rmdir(root, recursive=true)
+  let review = refund_case(root)
+  let saved = question_dispatch(root, {
+    "operation": "save",
+    "question": "checkout",
+  })
+  let id = review_operator_text(saved, "id")
+  let body : Json = {
+    "operation": "propose",
+    "id": id,
+    "conclusion": "Compare notices",
+    "scope": "Online orders",
+    "next_check": "Transition clause",
+    "uncertainty": "Order date or return date",
+    "citations": ["wiki/sources/april.md", "wiki/sources/july.md"],
+  }
+  let preview = question_dispatch(root, body)
+  guard body is Object(fields) else { fail("Expected proposal") }
+  fields["expected_digest"] = Json::string(
+    review_operator_text(preview, "expected_digest"),
+  )
+  let proposed = question_dispatch(root, body)
+  ignore(
+    approve_review(
+      root,
+      review,
+      disposition="coexist",
+      condition="July orders have 30 days. Check the order date.",
+    ),
+  )
+  let failed = try {
+    ignore(approve_review(root, review_operator_text(proposed, "review_id")))
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(failed)
+  let comparison = question_dispatch(root, { "operation": "recheck", "id": id })
+  assert_true(comparison is { "decisions_changed": True, .. })
+  assert_true(
+    read_question(root, id).answer.contains("Applicability unresolved"),
+  )
+  assert_true(
+    review_operator_text(comparison, "now").contains("Check the order date"),
+  )
+}

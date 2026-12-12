@@ -242,6 +242,24 @@ fn wiki_review_effect_cmd(
   effect : WikiReviewEffect,
 ) -> @rabbita.Cmd {
   match effect {
+    QuestionRequest(number, body) =>
+      @rabbita.perform(
+        result => emit(WikiReview(Question(Answered(number, result)))),
+        async fn() noraise {
+          let response = wiki_review_response(
+            "POST",
+            "/api/wiki/reviews/questions",
+            body.stringify(),
+          )
+          let data = @json.parse(response.body) catch {
+            _ => return Err(wiki_review_http_error(response))
+          }
+          if !response.ok {
+            return Err(passage_text(data, "error"))
+          }
+          Ok(data)
+        },
+      )
     PassageRequest(number, body) =>
       @rabbita.perform(
         result => emit(WikiReview(Passage(Received(number, result)))),
