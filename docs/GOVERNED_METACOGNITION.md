@@ -8,9 +8,9 @@ evidence, or grant authority.
 
 Every Bookkeeper reflection may produce:
 
-- an information gap when required evidence is missing or stale;
+- an information gap when required evidence is missing or stale.
 - a cognition gap when the importance, consequence, or conflict of an
-  observation is unresolved;
+  observation is unresolved.
 - an execution gap when the next governed action is known but absent.
 
 `moonbook bookkeeper reflect` and `bookkeeper reconcile-flow` persist these
@@ -56,7 +56,7 @@ reason, evidence, changed declarations with old/new criteria, and unchanged
 declarations. The output is written under
 `flow/revisions/<revision>/`. Revision identities are idempotent and fail closed
 if reused with different content. MoonFlow consumes the proposal to migrate
-only revalidated checkpoints; MoonBook never rewrites the parent history.
+only revalidated checkpoints. MoonBook never rewrites the parent history.
 
 ## Operator/status surface
 
@@ -77,8 +77,8 @@ moonbook bookkeeper record-spatial <book-root> <study.json>
 ```
 
 The study must keep direct observations, inferred hypotheses, and unknowns in
-separate fields; declare whether scale is measured, user-declared, inferred, or
-unknown; and link workspace-relative sources, derived artifacts, and transform
+separate fields. Declare whether scale is measured, user-declared, inferred, or
+unknown, and link workspace-relative sources, derived artifacts, and transform
 records. MoonBook verifies that every reference exists inside the book before
 recording the study under `research/spatial/`.
 
@@ -88,7 +88,7 @@ existing record, while reusing the identity with different content fails.
 Known unknowns remain explicit boundaries and do not by themselves prevent
 learning a bounded method. Unknown scale or unknowns explicitly marked as
 blocking compile to an information gap and cannot produce trusted procedural
-memory. A complete study may only produce a procedure candidate; it
+memory. A complete study may only produce a procedure candidate. It
 still needs repeated accepted evidence or explicit review before promotion.
 The stored procedure describes how to interpret and reproduce the model, not a
 claim that a styled model is engineering-ready, simulation evidence, or safe to

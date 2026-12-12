@@ -13,29 +13,29 @@ Bookkeeper ownership, capability labels and release gates.
   [implementation results](LIVING_BOOK_PLAN.md) cover reopened claims,
   shared citations and [watch retries](WIKI_WORKFLOW.md#count-each-check-once).
 - [Review a source change](PASSAGE_REVIEW.md) and
-  [phased implementation record](EVIDENCE_REVIEW_PLAN.md) — trace exact
+  [phased implementation record](EVIDENCE_REVIEW_PLAN.md): trace exact
   citations from one edition to the next and verify scoped corrections.
 - [Field review, 12 December 2026](FIELD_REVIEW_2026_12_12.md) and
-  [MoonBook improvement proposal](EVIDENCE_REVIEW_PROPOSAL.md) — observed
+  [MoonBook improvement proposal](EVIDENCE_REVIEW_PROPOSAL.md): observed
   workflows, evidence gaps and proposed acceptance tests for source corrections.
-- [Generic product-outcome closure](BOOKKEEPER_OUTCOME_CLOSURE.md) — exact
+- [Generic product-outcome closure](BOOKKEEPER_OUTCOME_CLOSURE.md): exact
   deliverable/result intake, deterministic Three-Gap assessment, named-human
   gates, non-activating MoonFlow handoff and capability-truth publication.
-- [MoonWiki requirements capability](MOONWIKI_REQUIREMENTS_CAPABILITY.md) —
+- [MoonWiki requirements capability](MOONWIKI_REQUIREMENTS_CAPABILITY.md):
   deterministic separation of facts, calculations, inferences and unresolved
   questions into an exact-evidence, review-pending MoonBook packet.
-- [UI-to-UI use cases](qualification/UI_TO_UI_USE_CASES.md) — reproducible
+- [UI-to-UI use cases](qualification/UI_TO_UI_USE_CASES.md): reproducible
   book, Bookkeeper, named-human review, Three-Gap, and negative-authority
   qualification in the existing Rabbita application.
-- [Offline reader notebook](READER_NOTEBOOK.md) — personal reading notes,
+- [Offline reader notebook](READER_NOTEBOOK.md): personal reading notes,
   discovery, progress, external Markdown editing and reviewed selective restore.
-- [Human-readable reader projections](READER_PROJECTIONS.md) — the evidence-led
+- [Human-readable reader projections](READER_PROJECTIONS.md): the evidence-led
   Learn, Apply, and Research contract, authoring loop, quality gates, and
   ownership boundary for MoonBook's reading experience.
-- [Portable and evolving agents](PORTABLE_EVOLVING_AGENT.md) — the
+- [Portable and evolving agents](PORTABLE_EVOLVING_AGENT.md): the
   `moonbook.agent_bundle.v1` export, verification, merge, import, upgrade and
   rollback lifecycle plus the MoonBook/MoonClaw/MoonDesk ownership split.
-- [Agent teaching brief](AGENT_TEACHING_BRIEF.md) — select and order reviewed
+- [Agent teaching brief](AGENT_TEACHING_BRIEF.md): select and order reviewed
   lessons, author fresh practice tasks, recheck exact captures, and export a
   source-linked Markdown learning brief plus resumable JSON.
 
@@ -104,11 +104,11 @@ state, and accepted artifact paths.
 
 ## Worth Noticing
 
-- MoonBook must run as its own checkout; do not require sibling MoonClaw,
+- MoonBook must run as its own checkout. Do not require sibling MoonClaw,
   MoonTown, or MoonDesk source trees.
 - MoonCode artifacts are normal book artifacts only after persistence/review.
 - Extension packs should be optional and configured, not hard dependencies.
-- Generated output belongs under book output paths; source docs and templates
+- Generated output belongs under book output paths. Source docs and templates
   should remain readable before any runtime runs.
 
 ## Future Plan

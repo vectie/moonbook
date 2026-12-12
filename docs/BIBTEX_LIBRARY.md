@@ -17,9 +17,9 @@ moonbook serve /tmp/research-book -n 127.0.0.1 -p 3456
 
 The import returns JSON listing the retained raw path and each reference's
 citation key, title, ordinal, Book-relative citation and page path. Inside an
-initialized Book, omit the root or use `.`; relative input paths resolve inside
+initialized Book, omit the root or use `.`. Relative input paths resolve inside
 that Book. Text search also matches cross-reference values and earlier imported
-snapshots; the CLI shows its top three results. Use the returned page path or
+snapshots. The CLI shows its top three results. Use the returned page path or
 paged Book Search results when those matches crowd out the desired reference.
 
 Open the generated source chapter to read complete metadata. The existing
@@ -27,7 +27,7 @@ Book Search app also supports searching for a key, author, title or abstract,
 then **Inspect maintained page** and **Read retained source**. The retained
 source is the whole bibliography, which can include other references. Check its
 scope before sharing. Existing research collections can use these ordinary
-source pages; see [Research collection](RESEARCH_COLLECTION.md).
+source pages. See [Research collection](RESEARCH_COLLECTION.md).
 
 `examples/bibtex-library/synthetic-library.bib` contains invented onboarding and
 capacity references for a repeatable local walkthrough. The studies, names and
@@ -35,18 +35,18 @@ DOI are synthetic, not factual research or publication claims.
 
 ## Bounded format
 
-- UTF-8, optional BOM, LF or CRLF; references delimited by `{...}` or `(...)`
-- Case-insensitive entry types and field names; citation key spelling retained
+- UTF-8, optional BOM, LF or CRLF. References delimited by `{...}` or `(...)`
+- Case-insensitive entry types and field names. Citation key spelling retained
 - Braced and quoted values, nested brace groups, numeric literals, multiline
   abstracts, Unicode, and optional final field commas
-- `#` concatenation and previously defined `@string` abbreviations; standard
+- `#` concatenation and previously defined `@string` abbreviations. Standard
   three-letter month abbreviations expand to English month names
 - Brace-delimited `@comment` blocks and free text between entries remain in
   the retained bytes, without becoming source pages
 - All fields, including unknown fields and entire author lists, retain their
-  order; normalized field names and expanded values appear in inert fenced text
+  order. Normalized field names and expanded values appear in inert fenced text
 - Title whitespace is normalized for navigation. Inner protection braces and
-  TeX commands, including accents, remain literal text; no TeX is executed.
+  TeX commands, including accents, remain literal text. No TeX is executed.
 
 This is a bibliography import, not a BibTeX typesetter. It does not render TeX
 accents, execute styles, resolve `crossref` inheritance, fetch URLs, resolve DOIs,
@@ -67,7 +67,7 @@ This is an independent bounded parser, not complete BibTeX/biblatex parity.
 An initialized Book is required. Imports read a local file, with no network
 access. The original bytes are saved under a unique `raw/imported/references.bib`
 name before UTF-8 decoding or parsing. A parse failure names that retained file
-and line; a malformed later entry does not partially add earlier source pages.
+and line. A malformed later entry does not partially add earlier source pages.
 A file larger than 2 MiB is rejected before retention (it is read before the
 size check). Up to 500 references, 500 explicit string definitions, 1,000 fields
 per reference, 131,072 expanded code units per reference/value and 400-code-unit
@@ -76,13 +76,13 @@ titles/keys are supported. Split larger exports before importing.
 Reimport appends a fresh raw snapshot and fresh source pages, leaving earlier
 pages unchanged. It does not deduplicate, merge or update existing references.
 Run imports one at a time. I/O failure after successful parsing may leave some
-completed pages; retain the export and inspect the Book before retrying. This
+completed pages. Retain the export and inspect the Book before retrying. This
 is not a multi-file transaction or a cross-machine restore guarantee.
 
 Ordinary `build` retains the existing knowledge-bundle normalization: it refreshes
 source-page frontmatter tags/timestamps and the generated coverage map. This
 import does not change that behavior. Bibliographic body text and retained raw
-bytes stay intact; do not treat generated frontmatter as an immutable import
+bytes stay intact. Do not treat generated frontmatter as an immutable import
 receipt.
 
 The existing `accepted`/`verified` metadata labels retain their legacy import

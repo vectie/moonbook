@@ -743,4 +743,4 @@ Today’s keeper call chain is:
 10. MoonBook persists the result and materializes complete research envelopes into durable wiki pages.
 11. Review step validates the result before finalization.
 
-At inspection time, the desired chain is no longer “MoonClaw edits wiki pages.” It is “MoonClaw returns a strict research envelope; MoonBook decides what becomes durable wiki state.”
+At inspection time, the desired chain is no longer “MoonClaw edits wiki pages.” It is “MoonClaw returns a strict research envelope. MoonBook decides what becomes durable wiki state.”

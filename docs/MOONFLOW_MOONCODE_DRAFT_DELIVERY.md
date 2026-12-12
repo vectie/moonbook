@@ -15,8 +15,8 @@ an external effect.
 A delivery request uses
 `moonbook.bookkeeper.mooncode-draft-delivery.v1` and binds:
 
-- a stable `delivery_id` and `delivery_version`;
-- the exact Bookkeeper egress envelope reference;
+- a stable `delivery_id` and `delivery_version`.
+- the exact Bookkeeper egress envelope reference.
 - the current envelope digest, repeated as `expected_envelope_digest`.
 
 Preparation replays the Bookkeeper journal, rejects any replay issue, verifies
@@ -48,7 +48,7 @@ moon build --target native cmd/moonflow_attestor
 `<moonflow-adapter-binary> capabilities` emits the matching generic
 `moonflow.adapter.v1` capability with adapter ID
 `moonbook-mooncode-draft-delivery`. Put that object in MoonFlow's capabilities
-artifact; its ID matches the example unattended driver.
+artifact. Its ID matches the example unattended driver.
 
 Create a request from
 [MOONCODE_DRAFT_DELIVERY_REQUEST.example.json](MOONCODE_DRAFT_DELIVERY_REQUEST.example.json),
@@ -105,7 +105,7 @@ required.
   rejected.
 - A claim without a receipt is never retried automatically. Inspect MoonClaw
   for the recorded packet/import outcome and reconcile it explicitly.
-- Accepted MoonClaw assets and Bookkeeper evidence remain user-owned; removing
+- Accepted MoonClaw assets and Bookkeeper evidence remain user-owned. Removing
   the adapter does not remove either.
 
 Draft delivery completes the transport loop only. Human confirmation inside

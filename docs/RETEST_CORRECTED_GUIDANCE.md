@@ -13,7 +13,7 @@ run a learner, accept a correction, or infer improvement.
 2. In **Agent teaching brief**, explicitly remove the old lesson selection and
    add the desired current reviewed version, then **Recheck all teaching
    lessons**. This does not rewrite the workbook's historical capture. A reviewed
-   restore of an earlier version is also eligible; version names are not a clock.
+   restore of an earlier version is also eligible. Version names are not a clock.
 3. In **Find a recorded practice experience**, search for the earlier exercise
    and choose **Preview this task with selected current guidance**. The original
    exact-snapshot reuse control remains available when guidance has not changed.

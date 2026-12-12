@@ -7,7 +7,7 @@ Contract: `moonbook.agent_bundle.v1`
 ## Product statement
 
 A MoonBook is a portable, inspectable, versioned agent that accumulates
-knowledge and evidence over time. MoonClaw animates it; Bookkeeper governs how
+knowledge and evidence over time. MoonClaw animates it. Bookkeeper governs how
 learned behavior becomes the next version.
 
 ```text
@@ -32,14 +32,14 @@ digests. The complete unsigned manifest has its own canonical digest.
 
 The v1 bundle contains:
 
-- identity and book-owned policy;
-- approved user preferences;
-- accepted knowledge pages;
-- active skills, schemas, tools and apps;
-- accepted procedures, capabilities and evaluations when present;
-- durable standing-watch intent;
-- extension declarations and digest-bound runtime dependency locks;
-- named memory limits and exported admission/promotion counters;
+- identity and book-owned policy.
+- approved user preferences.
+- accepted knowledge pages.
+- active skills, schemas, tools and apps.
+- accepted procedures, capabilities and evaluations when present.
+- durable standing-watch intent.
+- extension declarations and digest-bound runtime dependency locks.
+- named memory limits and exported admission/promotion counters.
 - explicit exclusions and export policy.
 
 The public `agent` package also defines `AgentSourceLocation`,
@@ -52,7 +52,7 @@ supersession, named limits, and admission/export counters.
 Each generated knowledge-page record now carries a content digest/revision,
 portable provenance references, a typed section locator, sensitivity,
 invalidation/supersession slots, and a review-receipt slot. The local
-`KnowledgeBundle.root` remains mount metadata for an opened book; it is never
+`KnowledgeBundle.root` remains mount metadata for an opened book. It is never
 copied into the portable agent artifact.
 
 The exporter allows no working memory or runtime state, scans included content
@@ -60,7 +60,7 @@ for credential-shaped values, ignores symlinks and special files, limits the
 size of each payload, rejects files containing the source machine's absolute
 book root, and excludes unreviewed knowledge, beliefs, procedures, evaluations,
 or behavior. Exclusions
-remain visible in the manifest rather than disappearing silently.
+remain visible in the manifest instead of disappearing silently.
 
 ## Commands
 
@@ -101,8 +101,8 @@ work performed
 
 Knowledge may accumulate provisionally. Low-risk preferences may follow a
 pre-authorized user policy. Behavioral capabilities do not silently activate.
-Only accepted knowledge and adopted behavior enter the active portable bundle;
-failed experiments remain evidence so the book does not relearn the same
+Only accepted knowledge and adopted behavior enter the active portable bundle.
+Failed experiments remain evidence so the book does not relearn the same
 mistake.
 
 ## Workspace-feature ownership
@@ -134,13 +134,13 @@ required locks. Memory policy and counters are likewise covered and verified
 against the exported file set.
 
 A later contract may add detached cryptographic publisher signatures without
-weakening v1 verification. Content and lock digests provide integrity today;
-they intentionally do not claim publisher identity or key trust.
+weakening v1 verification. Content and lock digests provide integrity today.
+They intentionally do not claim publisher identity or key trust.
 
 Bundle and installation timestamps are signed 64-bit Unix milliseconds, not
 32-bit timer counters. CLI failures return a nonzero exit status. Existing
 symlink destinations are rejected before import/upgrade writes or rollback
-restoration; this preflight is not a sandbox against concurrent filesystem
+restoration. This preflight is not a sandbox against concurrent filesystem
 mutation by another process with write access to the same book.
 
 ## Verification

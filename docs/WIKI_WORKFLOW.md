@@ -112,24 +112,24 @@ software repository and emit a separate, disposable documentation site.
 The workflow must:
 
 - record revision, dirty state, repository-relative sources, and SHA-256
-  digests in `coursebook-evidence.json`;
-- classify claims as implemented, documented, planned, simulated, or unknown;
+  digests in `coursebook-evidence.json`.
+- classify claims as implemented, documented, planned, simulated, or unknown.
 - organize the standard reader journey around Overview, Quickstart, How it
-  works, Deployment, Operations, Troubleshooting, and Reference rather than
-  mirroring directories;
+  works, Deployment, Operations, Troubleshooting, and Reference instead of
+  mirroring directories.
 - keep revision state, source provenance, generation process, claim status, and
-  readiness judgment in an explicit advanced-only Technical notes view;
+  readiness judgment in an explicit advanced-only Technical notes view.
 - author `coursebook.json` against the
-  `moonbook.repository-coursebook.v1` contract;
+  `moonbook.repository-coursebook.v1` contract.
 - when requested, author every-page `coursebook.zh-CN.json` localization without
-  translating code, paths, protocol values, or user-authored technical input;
+  translating code, paths, protocol values, or user-authored technical input.
 - capture screenshots from the current rendered product and publish task recipes
-  only from repository-owned scripts with exercised success signals;
+  only from repository-owned scripts with exercised success signals.
 - reuse `skills/wiki-course/assets/coursebook-site/` for navigation, local
-  search, explicit advanced source disclosure, responsive layout, and print;
-- keep the site useful when the optional MoonClaw documentation pet is offline;
+  search, explicit advanced source disclosure, responsive layout, and print.
+- keep the site useful when the optional MoonClaw documentation pet is offline.
 - permit the pet to answer only from published coursebook evidence with public
-  page citations and no tools, mutation, secret access, or operator actions;
+  page citations and no tools, mutation, secret access, or operator actions.
 - fail freshness checks when a recorded source changes after inspection.
 
 The coursebook is a reader projection, not an authority. Repository contracts,
@@ -175,7 +175,7 @@ from that model.
 ### 3. Standing Watch
 
 Standing watch is the MoonBook-side half of 24/7 monitoring.
-MoonTown schedules and supervises the loop; MoonBook owns the book-local baseline decision.
+MoonTown schedules and supervises the loop. MoonBook owns the book-local baseline decision.
 
 ```bash
 moon run cmd/main -- wiki extension tasks ./research-wiki "standing-watch: periodically check latest sources about one person company and update only when there is a meaningful delta"
@@ -189,7 +189,7 @@ Current standing-watch behavior:
 - hydrates worker context with `skills/standing-watch/SKILL.md`, source diarization, claim audit, synthesis revision, memory, review, and query-promotion skills
 - includes a compact workspace baseline and previous `wiki/history/standing-watch.md` decisions in the prompt
 - requires provider summaries to include the standing-watch decision markers: `standing_goal_decision`, `delta_score`, `new_source_count`, `next_check_hint`, source/fact accounting counts, changed-page count, and `book_changed`
-- treats failed and no-change checks as valid operational outcomes but not as evidence progress; they must not claim accepted facts or changed book pages
+- treats failed and no-change checks as valid operational outcomes but not as evidence progress. They must not claim accepted facts or changed book pages
 - persists watch decisions into `wiki/history/standing-watch.md`
 - leaves current-source discovery and quality judgment to the LLM skill, while keeping deterministic bookkeeping in MoonBook code
 - asks the skill to apply imagination, curiosity, judgement, and taste to source selection while still grounding every promoted change in inspected evidence

@@ -3,7 +3,7 @@
 The ordinary **Reader notebook** now lets you export only the notes needed for
 a particular reading task, external edit, or transfer. Previously its JSON and
 Markdown exports included the whole notebook. This completes a distinct output
-step in PRD MOONBOOK-UC01/B01's maintained readable-book workflow; subset import
+step in PRD MOONBOOK-UC01/B01's maintained readable-book workflow. Subset import
 alone cannot prevent unrelated notes from entering an exported file.
 
 ## Use it
@@ -51,13 +51,13 @@ Any change, including an unrelated new note or another tab's deletion, refreshes
 the complete review and clears every checkbox without downloading a file. Review
 and select again. This prevents a changed note from silently entering the brief.
 The review is not live synchronization: text may remain visibly old until you
-reopen it or attempt a download. Saved/draft labels describe the review moment;
-text equality, not a save timestamp, determines whether a new review is needed.
+reopen it or attempt a download. Saved/draft labels describe the review moment.
+Text equality, not a save timestamp, determines whether a new review is needed.
 
 A selected archive contains only selected reader-note text, exact source paths,
 the book title, and existing format/version fields. A Markdown brief also adds
 selected chapter titles and the reader-commentary notice. Removed chapters remain
-explicitly labeled and import as editable removed-chapter notes; there is no
+explicitly labeled and import as editable removed-chapter notes. There is no
 invented link or automatic rename mapping. Neither format includes chapter
 bodies, browser URLs, reading progress or unrelated note entries. A chosen note
 itself may mention other private information or paths. Selection is not redaction
@@ -71,13 +71,13 @@ Both formats are checked through the existing import validators before download:
 5 MiB maximum UTF-8 file size, 10,000 selected notes, and 4,096 UTF-16 code units
 per title/path. JSON encoding or Markdown escaping can increase size. Choose a
 smaller subset when a file exceeds the limit. Validation covers only the chosen
-scope; an oversized unselected note does not block a small focused brief.
+scope. An oversized unselected note does not block a small focused brief.
 
 When storage is denied, unreadable or quota-limited, the usable tab-only notes
 and current draft can still be selected and exported. Unreadable stored bytes
 are never overwritten or recovered by this operation. Keep the tab open until
-saving the download yourself. This focused export is not a complete backup;
-keep a separate whole-notebook archive for restoration of all notes.
+saving the download yourself. This focused export is not a complete backup.
+Keep a separate whole-notebook archive for restoration of all notes.
 
 ## Focused verification and limits
 

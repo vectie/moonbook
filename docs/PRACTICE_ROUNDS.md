@@ -12,7 +12,7 @@ scope, reviews, historical examples, tasks and operator-entered observations.
    with appropriate authorization. Record first responses, optional responses
    after feedback, observed differences and a proposed next practice.
 2. Prepare the next tasks in the teaching brief above. Retry the same tasks or
-   use different tasks; after guidance changes, remove/re-add the current lesson
+   use different tasks. After guidance changes, remove/re-add the current lesson
    capture through the existing teaching-brief controls and recheck it. Changing
    the brief never rewrites the open round's fixed tasks or guidance.
 3. Inspect **Next round's exact teaching brief**. Choose **Seal this round and
@@ -28,7 +28,7 @@ scope, reviews, historical examples, tasks and operator-entered observations.
 5. Save **editable practice-workbook JSON** before reload. To resume, paste the
    complete JSON, preview it and explicitly replace the local workbook. All
    rounds return, including gaps and exact Unicode text. The teaching brief is
-   separate; after a cold resume, prepare/recheck that brief before continuing.
+   separate. After a cold resume, prepare/recheck that brief before continuing.
    **Download practice report Markdown** exports all rounds in readable order.
 6. To propose a correction, choose **Prepare round N practice M for correction**
    beside the particular sealed observation, or the existing current-practice
@@ -42,12 +42,12 @@ scope, reviews, historical examples, tasks and operator-entered observations.
 7. Continue through the existing comparison, staging and named-human review
    lane. A stale, changed or unavailable captured lesson cannot automatically
    enter a current revision. Keep the historical round readable and use the
-   normal current-guidance workflow rather than relabeling old observations.
+   normal current-guidance workflow instead of relabeling old observations.
 
 ## Portable format and recovery
 
 New saves use `moonbook.agent-practice-workbook.v2`. The current round retains
-the original top-level `learner`, `teaching` and `observations` shape; sealed
+the original top-level `learner`, `teaching` and `observations` shape. Sealed
 rounds are an ordered `previous_rounds` array containing those same three
 fields. This is not chronological execution evidence: order records explicit
 next-round actions, and imported files remain unverified operator reports.
@@ -58,13 +58,13 @@ rejected. Old Book versions that support only v1 cannot open v2 workbooks.
 Each round keeps the inherited 12-lesson limit, 256-character learner-label
 limit and 16384-character observation-field limit. The whole file remains
 bounded to 1 MiB UTF-8. Oversized/malformed round data is rejected with the
-existing workbook kept; no truncation or implicit replacement occurs.
+existing workbook kept. No truncation or implicit replacement occurs.
 
 Starting a new round clears stale replacement previews and correction
 preparations. Callbacks from earlier rendered controls cannot overwrite new
-observations or attach a different round. Save before discarding the workbook;
-there is no automatic disk persistence or undo for sealing. A sealed snapshot
-is read-only in this UI, not a tamper-proof receipt; editing an exported file
+observations or attach a different round. Save before discarding the workbook.
+There is no automatic disk persistence or undo for sealing. A sealed snapshot
+is read-only in this UI, not a tamper-proof receipt. Editing an exported file
 does not create trusted evidence. Exports can contain private tasks and
 responses, so inspect them before sharing.
 
@@ -90,7 +90,7 @@ snapshot preservation, v1 migration, v2 cold resume, exact round correction
 selection and multiround export bytes. Eleven prior workbook tests, eleven
 correction tests and 89 learning regressions also pass. JS `moon check`,
 entrypoint build, `moon info` and `moon fmt` pass on the pinned toolchain with
-the retained Rabbita dependency graph; public interfaces are unchanged.
+the retained Rabbita dependency graph. Public interfaces are unchanged.
 
 The aggregate UI run remains blocked by the inherited absent native
 collection-wire fixture. No native fixture, provider response or runtime

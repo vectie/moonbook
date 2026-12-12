@@ -9,13 +9,13 @@ The source panel shows its Book-relative reference, byte count, and SHA-256.
 Downloads are `application/octet-stream` blobs made from the exact bytes already
 inspected. They do not fetch or re-read the file. Re-read explicitly to obtain
 current bytes. Editing or submitting a search, selecting/re-inspecting a page,
-and reloading discard retained-byte state; stale responses cannot restore it.
+and reloading discard retained-byte state. Stale responses cannot restore it.
 
 ## Meaning and limits
 
 - These are **retained bytes at inspection**, not a claim of byte equivalence to
   the original ingest and not factual verification
-- A remote capture can itself be an excerpt; reading the full retained capture
+- A remote capture can itself be an excerpt. Reading the full retained capture
   does not retrieve the remote website or reconstruct its original content
 - The complete retained file must fit within 2 MiB. Oversized files are not
   silently truncated or downloaded partially
@@ -26,7 +26,7 @@ and reloading discard retained-byte state; stale responses cannot restore it.
   files make the optional retained reader unavailable. The maintained page can
   still be inspected
 - The host computes SHA-256 over the returned bytes. The UI validates the byte
-  encoding, size, reference, page identity and text; it also independently
+  encoding, size, reference, page identity and text. It also independently
   cross-checks SHA-256 when WebCrypto is available. An existing HTTP LAN host
   does not require a new HTTPS setup just for this feature
 

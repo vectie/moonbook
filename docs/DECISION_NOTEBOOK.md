@@ -15,7 +15,7 @@ accepts a claim, changes the selected lesson version, or activates work.
    Mark its role **consider**, **tension**, or **context**, and write an application
    note explaining what it does and does not justify for this decision.
 3. Move experiences up/down or remove them. Guidance and scope remain exact
-   captured text. Conflicting lessons stay separate; their order is authored,
+   captured text. Conflicting lessons stay separate. Their order is authored,
    and no majority vote or consensus is inferred.
 4. Write the proposed decision and its reasoning, plus uncertainty, contradictions
    and the next check. These are your unreviewed planning judgments.
@@ -25,7 +25,7 @@ accepts a claim, changes the selected lesson version, or activates work.
    are distinguished. No capture or note is overwritten by rechecking.
 6. Choose **Download editable notebook JSON** before closing the tab. After reload,
    open that file as text and paste it under **Resume a downloaded notebook**.
-   Preview the complete replacement; choose **Replace open notebook with this
+   Preview the complete replacement. Choose **Replace open notebook with this
    preview** explicitly. Download existing work first if you need both drafts.
 7. Choose **Download offline decision notebook HTML** for a readable, printable
    standalone output. It requires a question and at least one experience. The
@@ -35,7 +35,7 @@ accepts a claim, changes the selected lesson version, or activates work.
 ## Boundaries and interruption behavior
 
 - The current tab is not persistent storage. Only an explicitly downloaded JSON
-  file restores the draft; HTML is for reading and printing.
+  file restores the draft. HTML is for reading and printing.
 - A file's captured reviewer and digest strings do not authenticate the file.
   Imported captures remain unverified until compared with host results. Even
   matching live results are current only at their last load, not indefinitely.
@@ -51,7 +51,7 @@ accepts a claim, changes the selected lesson version, or activates work.
   callbacks cannot edit a different row after reorder or replace newer work.
   Search request identity binds selection. Repeated selection is idempotent.
 - Download failures retain all draft text. Browser download acceptance is not
-  proof that the file was saved to disk; inspect browser downloads.
+  proof that the file was saved to disk. Inspect browser downloads.
 
 ## Focused qualification
 

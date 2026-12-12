@@ -44,7 +44,7 @@ comprehension.
 that view. It owns an immutable journal, deterministic restart replay, exact
 link validation, human-authority grants, governed review receipts, atomic
 snapshot replacement, and non-activating transport envelopes. The existing
-MoonBook host and CLI import this package; it is not an application, agent
+MoonBook host and CLI import this package. It is not an application, agent
 runtime, or orchestrator. MoonClaw runs Bookkeeper agent work and may use
 MoonFlow as a generic durable orchestration engine. MoonFlow has no model loop,
 persona, or reasoning lifecycle of its own. MoonCode remains the only

@@ -28,7 +28,7 @@ Open `/apps/moonbook/#book-search`, search, choose **Inspect maintained page**,
 then **Collect inspected page**. Compare supporting and conflicting papers,
 write notes and synthesis, and save a resumable collection or download the
 Markdown brief. See [Research collection](RESEARCH_COLLECTION.md). **Read
-retained source** opens the whole original export; the page identifies which
+retained source** opens the whole original export. The page identifies which
 record it came from. An export can contain references beyond the selected page,
 so inspect its scope before sharing retained bytes.
 
@@ -40,20 +40,20 @@ in that example is a real publication, DOI, or observed research result.
 
 - UTF-8, with or without a BOM, LF or CRLF lines
 - Standard `TY  - JOUR` start and `ER  -` end markers, with a blank line between
-  records optional; every record needs a nonempty type and a title
-- Title aliases `TI`, `T1`, or `CT`; repeated `AU`/`A1` authors, keywords and
+  records optional. Every record needs a nonempty type and a title
+- Title aliases `TI`, `T1`, or `CT`. Repeated `AU`/`A1` authors, keywords and
   other fields remain separate and in their original order
 - Familiar fields get readable labels: date (`PY`/`Y1`), publication
   (`T2`/`JO`/`JF`/`JA`), abstract (`AB`/`N2`), DOI, URL, volume, issue, pages,
   publisher, ISSN/ISBN, notes and export identifier
 - Any other uppercase two-letter/digit tag is retained as an additional field
 - Non-tagged lines continue the preceding field, including multiline abstracts.
-  Projection whitespace is normalized; the original bytes retain exact spacing
+  Projection whitespace is normalized. The original bytes retain exact spacing
   and blank lines. Metadata and URLs render as inert fenced text.
 
 The format mapping was checked against the primary
 [Zotero RIS translator](https://github.com/zotero/translators/blob/master/RIS.js).
-MoonBook implements this bounded reader independently; it does not embed that
+MoonBook implements this bounded reader independently. It does not embed that
 translator or claim every vendor-specific RIS dialect is supported.
 
 ## Boundaries
@@ -61,13 +61,13 @@ translator or claim every vendor-specific RIS dialect is supported.
 The export is read locally, with no account, provider, network lookup, DOI
 resolution or attachment import. Metadata and abstracts are supplied text, not
 the complete paper or factual verification. Existing `accepted`/`verified`
-source labels retain their legacy meaning; importing does not perform human
+source labels retain their legacy meaning. Importing does not perform human
 claim review or promote new guidance. Bibliography import adds source pages,
 navigation and an ingest log, without generating inferred entities or claims.
 
 An initialized Book is required. Up to 2 MiB of input, 500 records, 1,000 fields
 per record, 131,072 UTF-16 code units per record and a 400-code-unit title are
-supported. The file is read before the byte-limit check; split large exports in
+supported. The file is read before the byte-limit check. Split large exports in
 the reference manager. Over-limit files are rejected before retention. Within
 that file bound, original bytes are retained before parsing, including on a
 malformed UTF-8 or record error. The error names their path. All records are
@@ -77,7 +77,7 @@ import the earlier records partially.
 Repeated imports deliberately append new raw snapshots and new citations. They
 do not deduplicate by title or DOI, merge libraries, or change earlier pages.
 Run one import at a time. An I/O interruption after parsing can leave completed
-pages; preserve the raw export and inspect those pages before choosing whether
+pages. Preserve the raw export and inspect those pages before choosing whether
 to retry. This is not an atomic multi-file transaction.
 
 ## Checks

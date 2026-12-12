@@ -27,7 +27,7 @@ reusing one. It neither authors a new lesson nor changes which version is curren
    one check per line. There are no provider calls or hidden generated outputs.
 4. Choose **Compare these supplied outputs**. Each column shows its pass count
    and every individual pass/failure in the same check order. A high total cannot
-   hide a failed requirement. Multiple all-pass columns remain a tie; there is no
+   hide a failed requirement. Multiple all-pass columns remain a tie. There is no
    ranking, recommendation or automatic winner.
 5. Inspect the actual text, scope and evidence. Confirm the exact Proj destination
    using the existing handoff control. For an all-pass supplied output, choose
@@ -36,7 +36,7 @@ reusing one. It neither authors a new lesson nor changes which version is curren
    A superseded, rejected or newly inapplicable lesson still fails at that boundary.
 6. Return to Proj and decide whether to Start. Comparison itself never starts a
    task. The normal bounded selection contains the exact reviewed guidance and
-   reference chain; the supplied example, outputs and check results are not sent.
+   reference chain. The supplied example, outputs and check results are not sent.
 
 The ordinary direct guidance-selection controls remain available for decisions
 that do not use this optional comparison. Passing literal checks is not a new
@@ -55,7 +55,7 @@ The UI states these limits. The result is explicitly
 The comparison is tab-local draft work, not a durable evaluation, journal event,
 accepted memory, new human review, capability adoption, or portable-agent change.
 Reloading the tab loses it. There is no provider, runtime, database or new network
-operation for comparison; only an explicit final choice uses the existing
+operation for comparison. Only an explicit final choice uses the existing
 read-only host selection and previously confirmed Proj destination.
 
 ## Guards and recovery
@@ -66,7 +66,7 @@ read-only host selection and previously confirmed Proj destination.
 - Only a complete named-human accepted lesson within all query conditions and
   with no matching invalidation condition can enter. Unknown candidate schemas,
   duplicate exact results, wrong subjects and incomplete source references fail
-  visibly rather than being treated as accepted approaches.
+  visibly instead of being treated as accepted approaches.
 - The native retrieval's existing legacy-unselected behavior is unchanged. This
   UI does not call every legacy version “current” or invent a version order.
 - Each edit to the shortlist, input, outputs or checks invalidates comparison.
@@ -78,12 +78,12 @@ read-only host selection and previously confirmed Proj destination.
   clear, repeat compare and duplicate Use are blocked.
 - **Remove this approach** and **Clear comparison and keep lesson draft** remain
   usable even when retrieval is unavailable or malformed. Clear removes only
-  comparison state; authoring, source binding and task-handoff state remain intact.
+  comparison state. Authoring, source binding and task-handoff state remain intact.
 - A host error preserves the entire comparison for recovery. No Proj return is
   claimed unless the existing exact-payload acknowledgement arrives.
 - Use 1–20 unique nonblank checks, at most 512 UTF-16 code units each. Line-end
-  whitespace is trimmed. Each input/output is at most 16,384 UTF-16 code units;
-  over-limit input is rejected without truncation.
+  whitespace is trimmed. Each input/output is at most 16,384 UTF-16 code units.
+  Over-limit input is rejected without truncation.
 
 ## Implementation
 
@@ -121,8 +121,8 @@ anything. It never creates a missing Leaf or changes the integrated workspace.
 Each invocation creates a new evidence directory and preserves prior failures.
 
 Author verification passed 18 new Node controller cases plus 9 prior rehearsal
-cases; 4 new compiled UI tests; 3 prior compiled rehearsal tests; 7 prior lesson
-state tests; 7 prior browser tests; and 4 prior guidance tests. The new compiled
+cases. 4 new compiled UI tests. 3 prior compiled rehearsal tests. 7 prior lesson
+state tests. 7 prior browser tests, and 4 prior guidance tests. The new compiled
 UI test exercises the real comparison events/rendering and existing destination
 confirmation, host fetch, bounded guidance wire and acknowledgement, using
 synthetic host/browser fixtures. It also verifies host rejection without a
@@ -133,4 +133,4 @@ warnings and no public interface changes. Integrated root check/info/fmt still
 stop at missing `../moonleaf`. Native journal/runtime, real browser layout,
 MoonProj service, providers and release acceptance remain unqualified. Previous
 R562 source-only qualification and its original failures remain historical
-records; these newer bounded results do not rewrite them.
+records. These newer bounded results do not rewrite them.

@@ -73,7 +73,7 @@ Implemented behaviors:
   directions follow SUMMARY order and refresh on rebuild. See
   [Chapter connections](CHAPTER_CONNECTIONS.md).
 - ordinary builds include a SUMMARY-ordered `__moonbook/print.html` whole-book
-  reading/printing page, linked from chapter navigation; chapter links, heading
+  reading/printing page, linked from chapter navigation. Chapter links, heading
   anchors and footnotes are namespaced, and local assets are rebased. See
   [Whole-book reading and printing](WHOLE_BOOK_PRINT.md).
 - `serve` performs a build first, then hosts the built output over HTTP
@@ -89,18 +89,18 @@ Implemented behaviors:
 - `build` and `serve` copy an optional root `site/` authored website into `book/site/`
 - the authored `site/` layer remains standalone and should not assume generated files already exist
 - `build` and `serve` generate a live marketing projection into `book/site/generated/`
-- `build` and `serve` make `book/site/index.html` open the live generated marketing projection so the default site page is topic-specific after a wiki build
-- generated site also includes a dedicated journal view at `book/site/generated/journal.html`
-- generated site includes a reader-first `course.html` with Learn, Apply, and Research routes over actual book artifacts; missing routes remain explicitly unavailable instead of falling back to generic prose
-- the reader view keeps source paths, revisions, digests, review state, and operator links in a separate `How maintained` disclosure
-- generated site writes `book/site/generated/reader-state.json` using the typed `moonbook.reader_projection.v1` contract and reports content, evidence, and review readiness without treating a preview as accepted publication
-- generated site also includes a dedicated skill manager at `book/site/generated/skills.html`
-- generated skill manager aggregates workspace, core-seed, and extension-seed skills with duplicate and missing-reference diagnostics
-- generated skill manager also exposes copyable `skill show`, `skill compare`, `skill sync`, `skill install`, `skill scaffold`, and `skill doctor` lifecycle commands for the selected skill
-- generated skill manager renders override drift summaries and side-by-side excerpts against the nearest baseline
-- generated skill manager can stage workspace overrides into `skill-candidates/` for review without mutating repo seeds
-- `skill hub` starts a dedicated live backend specialized for skill operations instead of reusing the static book server
-- `skill hub` scans workspace skills plus broader machine roots such as repo seeds, Claude skill locations, current working ancestors, and common development folders
+- Running `build` and `serve` points `book/site/index.html` at the live generated marketing projection so the default site page is topic-specific after a wiki build
+- The generated site includes a dedicated journal view at `book/site/generated/journal.html`
+- Reader-first `course.html` provides Learn, Apply, and Research routes over actual book artifacts. Missing routes remain explicitly unavailable instead of falling back to generic prose
+- The reader view keeps source paths, revisions, digests, review state, and operator links in a separate `How maintained` disclosure
+- Site builds write `book/site/generated/reader-state.json` using the typed `moonbook.reader_projection.v1` contract and report content, evidence, and review readiness without treating a preview as accepted publication
+- Generated site output also includes a dedicated skill manager at `book/site/generated/skills.html`
+- Skill manager pages aggregate workspace, core-seed, and extension-seed skills with duplicate and missing-reference diagnostics
+- Copyable `skill show`, `skill compare`, `skill sync`, `skill install`, `skill scaffold`, and `skill doctor` lifecycle commands are exposed for the selected skill in the skill manager
+- Override drift summaries and side-by-side excerpts against the nearest baseline render inside the skill manager
+- Workspace overrides can be staged from the skill manager into `skill-candidates/` for review without mutating repo seeds
+- Starting `skill hub` launches a dedicated live backend specialized for skill operations instead of reusing the static book server
+- Whole-machine scans in `skill hub` cover workspace skills plus broader roots such as repo seeds, Claude skill locations, current working ancestors, and common development folders
 - `skill hub` provides direct in-browser editing for discovered `SKILL.md` files
 - `skill hub` snapshots each save into `.moonsuite/products/moonbook/skill-hub/snapshots/` and supports rollback from those snapshots
 - `skill hub` writes machine-readable state and diagnostics into `.moonsuite/products/moonbook/skill-hub/state.json`, `.moonsuite/products/moonbook/skill-hub/debug.json`, and `.moonsuite/products/moonbook/skill-hub/version`
@@ -111,8 +111,8 @@ Implemented behaviors:
 - `wiki init` scaffolds `raw/bootstrap/` for raw-first bootstrap source packets
 - `wiki init` keeps the core workspace agent-agnostic
 - `wiki init` scaffolds a `site/` marketing website projection with `index.html`, `styles.css`, and `app.js`
-- `wiki init` seeds a dedicated `skills/wiki-marketing/SKILL.md` routine for writing real product marketing: buyer pain, promise, differentiation, proof, objections, and conversion path
-- `wiki init` seeds a dedicated `skills/research-report/SKILL.md` routine for turning screened research artifacts into article-quality reports with evidence-backed claims
+- Marketing routine seeding via `wiki init` writes `skills/wiki-marketing/SKILL.md` for writing real product marketing: buyer pain, promise, differentiation, proof, objections, and conversion path
+- Research-report seeding via `wiki init` writes `skills/research-report/SKILL.md` for turning screened research artifacts into article-quality reports with evidence-backed claims
 - `wiki init` seeds `skills/wiki-course/SKILL.md` with repository intake,
   evidence and coursebook contracts plus a standalone responsive site template
   for newcomer-first feature, architecture, data-flow, usage, operation, and
@@ -122,9 +122,9 @@ Implemented behaviors:
   complete English/简体中文 overlays, real-state screenshot blocks, exercised
   copy-paste deployment recipes, and an optional same-origin MoonClaw pet
   adapter that is read-only and citation-bounded
-- `wiki init` seeds a product-agnostic `skills/book-pet-query/SKILL.md` policy for read-only pets, mascots, and embedded assistants, including bounded evidence, adapter, privacy, and action-handoff rules
-- `wiki init` seeds a dedicated `skills/standing-watch/SKILL.md` routine for recurring topic checks that decide whether new evidence changes the current book baseline
-- `wiki init` seeds a dedicated `skills/document-reverse-engineer/SKILL.md` routine for deconstructing a finished document into thesis, argument map, style profile, improvement plan, and regenerated draft artifacts
+- Pet-query policy seeding via `wiki init` writes a product-agnostic `skills/book-pet-query/SKILL.md` policy for read-only pets, mascots, and embedded assistants, including bounded evidence, adapter, privacy, and action-handoff rules
+- Standing-watch seeding via `wiki init` writes `skills/standing-watch/SKILL.md` for recurring topic checks that decide whether new evidence changes the current book baseline
+- Reverse-document seeding via `wiki init` writes `skills/document-reverse-engineer/SKILL.md` for deconstructing a finished document into thesis, argument map, style profile, improvement plan, and regenerated draft artifacts
 - `wiki init` copies repo-owned static `SKILL.md` templates from `seed/wiki/skills/` instead of generating them in code
 - `skill list` inventories workspace skills plus repo-seeded core and extension skills
 - `skill show` prints machine-readable metadata for one resolved skill
@@ -133,17 +133,17 @@ Implemented behaviors:
 - `skill install` copies a seeded skill into workspace ownership under `skills/`
 - `skill scaffold` creates a new workspace-owned skill template with a substantial `SKILL.md`
 - `skill doctor` reports duplicate names, missing bundled references, and workspace overrides
-- `skill hub` is positioned as “manage skills across this machine” rather than only “inspect skills in this workspace”
+- Machine-wide positioning treats `skill hub` as “manage skills across this machine” instead of only “inspect skills in this workspace”
 - `pack list` reports currently supported extension packs
-- generated marketing projection renders skill-authored product copy from `raw/bootstrap/marketing-brief.md`, `wiki/synthesis/marketing.md`, or `site/marketing.md` instead of hard-coded sales claims
+- Live marketing projections render skill-authored product copy from `raw/bootstrap/marketing-brief.md`, `wiki/synthesis/marketing.md`, or `site/marketing.md` instead of hard-coded sales claims
 - `wiki state` writes `state/state.json` using the native `moonbook.book_state.v1` contract
 - `wiki bundle` writes `book/knowledge/manifest.json`, `book/knowledge/graph.json`, and `book/knowledge/pages.json` using the native `moonbook.knowledge_bundle.v1` contract
 - `wiki graph` prints the current durable page graph as JSON
 - generated site output writes `book/site/generated/book-state.json`, `book/site/generated/knowledge-bundle.json`, and `book/site/generated/graph.json` for suite consumers
 - durable page records include MoonBook type, title, summary, review status, source quality, tags, and outbound links
-- generated marketing projection keeps debug state, research evidence, review pressure, and journey details out of the sales page and routes those details to wiki, journal, reader, and skill surfaces
-- generated research report includes executive summary, topic explanation, architecture, runtime model, memory/state, cross-project relationship, comparative positioning, maturity/gaps, and evidence-table sections
-- generated research report synthesizes parsed evidence rows into readable sections instead of pasting raw markdown table rows into article prose
+- Marketing pages keep debug state, research evidence, review pressure, and journey details out of the sales page and route those details to wiki, journal, reader, and skill surfaces
+- Research report output includes executive summary, topic explanation, architecture, runtime model, memory/state, cross-project relationship, comparative positioning, maturity/gaps, and evidence-table sections
+- Parsed evidence rows in the research report are synthesized into readable sections instead of pasting raw markdown table rows into article prose
 - `wiki init` seeds `wiki/entities/`, `wiki/concepts/`, `wiki/synthesis/`, `wiki/queries/`, and `wiki/sources/`
 - `wiki init` seeds claims, maintenance-plan, query-insights, pending-review, and approved-review pages
 - `wiki init` seeds an observations page for persisted book results
@@ -157,10 +157,10 @@ Implemented behaviors:
 - `wiki enable moonclaw` seeds `KEEPER.md` plus `skills/wiki-maintainer/SKILL.md` and `skills/wiki-review/SKILL.md` from static repo templates
 - `wiki enable moonclaw` seeds role-aware controller/worker profiles with explicit `role_runtime` envelopes aligned to MoonClaw's planner substrate
 - `wiki enable moonclaw` seeds `.moonsuite/products/moonclaw/providers.json` with the MoonClaw provider target name `moonbook`
-- `wiki enable moonclaw` now decomposes ingest work into gather, material-prep, inspect, plan, revise, review, and finalize stages instead of jumping straight into a monolithic inspect step
-- `wiki enable moonclaw` now uses a raw-first bootstrap flow where workers complete `raw/bootstrap/research-question.md`, `search-log.md`, `source-screen.md`, `local-sources.md`, `evidence-matrix.md`, `synthesis-brief.md`, `deep-report.md`, and `marketing-brief.md`
-- `wiki enable moonclaw` now treats MoonClaw as the research/artifact executor and MoonBook as the durable `wiki/*` materialization owner
-- `wiki enable moontown` installs an optional town-facing extension API manifest and guide without changing the core wiki contract
+- Ingest decomposition under `wiki enable moonclaw` splits work into gather, material-prep, inspect, plan, revise, review, and finalize stages instead of jumping straight into a monolithic inspect step
+- Raw-first bootstrap under `wiki enable moonclaw` lets workers complete `raw/bootstrap/research-question.md`, `search-log.md`, `source-screen.md`, `local-sources.md`, `evidence-matrix.md`, `synthesis-brief.md`, `deep-report.md`, and `marketing-brief.md`
+- Boundary ownership under `wiki enable moonclaw` treats MoonClaw as the research/artifact executor and MoonBook as the durable `wiki/*` materialization owner
+- Enabling `moontown` via `wiki enable moontown` installs an optional town-facing extension API manifest and guide without changing the core wiki contract
 - `wiki enable moontown` records an extension manifest under `extensions/moontown.json`
 - `wiki ingest` imports sources into `raw/imported/` when needed
 - `wiki ingest` rejects hidden placeholders, empty files, and `.gitkeep`-style scaffolding as non-substantive sources
@@ -189,22 +189,22 @@ Implemented behaviors:
 - `wiki query --save` updates `wiki/SUMMARY.md`, `wiki/index.md`, and `wiki/log.md`
 - `wiki extension accept` returns a machine-readable goal acceptance summary
 - `wiki extension tasks` returns a machine-readable local task batch for a town-issued goal
-- `wiki extension tasks` emits a dedicated `standing-watch` task for recurring 24/7 topic checks instead of hardcoding one topic or mixing the pass with bootstrap fanout
-- `wiki extension tasks` emits a dedicated `document-reverse-engineer` task when the goal explicitly asks to reverse engineer, deconstruct, or improve a finished/good document from its core logic
+- Standing-watch task generation via `wiki extension tasks` emits a dedicated `standing-watch` task for recurring 24/7 topic checks instead of hardcoding one topic or mixing the pass with bootstrap fanout
+- Reverse-document task generation via `wiki extension tasks` emits a dedicated `document-reverse-engineer` task when the goal explicitly asks to reverse engineer, deconstruct, or improve a finished/good document from its core logic
 - `wiki extension tasks` emits a dedicated planning task when health or goal wording indicates planning pressure
-- `wiki extension context` returns a machine-readable worker context bundle derived from book-local policy, Keeper memory, routines, and relevance-ranked durable pages
-- `wiki extension context` hydrates standing-watch tasks with `skills/standing-watch/SKILL.md`, prior watch decisions, baseline counts, and a marker-output contract
+- Worker context hydration via `wiki extension context` returns a machine-readable worker context bundle derived from book-local policy, Keeper memory, routines, and relevance-ranked durable pages
+- Standing-watch context via `wiki extension context` hydrates tasks with `skills/standing-watch/SKILL.md`, prior watch decisions, baseline counts, and a marker-output contract
 - `wiki extension context` hydrates reverse-document tasks with `skills/document-reverse-engineer/SKILL.md` plus synthesis, claim-audit, memory, and review support skills
-- `wiki extension persist` accepts a JSON `BookResult` or MoonClaw `mooncode-book-result` envelope, appends it to `wiki/synthesis/observations.md`, records evidence in `wiki/synthesis/evidence.md`, syncs non-durable memory candidates into Keeper memory, promotes immediately-safe durable candidates into target pages, stages review-gated durable candidates, refreshes `keeper/INSIGHTS.md`, updates the maintenance plan, and can queue review
-- `wiki extension persist` records standing-watch results into `wiki/history/standing-watch.md` when the summary includes the required decision, source-count, fact-count, changed-page, and `book_changed` markers
-- `wiki extension persist` treats no-change and failed standing-watch cycles as operational records, not evidence progress, unless the result reports durable page or review changes
-- `wiki extension persist` materializes complete raw research envelopes into durable source/entity/concept/synthesis pages, including recovery from generic provider completion text when all required `raw/bootstrap/` artifacts exist
-- `wiki extension persist` also appends a detailed classification entry to `wiki/history/debug-journal.md`, including artifacts, memory candidates, and explicit notes when a result was only administrative
-- `wiki extension catalog` returns a machine-readable town catalog record with id, purpose, workspace root, memory scope, tags, and skills
+- Result persistence via `wiki extension persist` accepts a JSON `BookResult` or MoonClaw `mooncode-book-result` envelope, appends it to `wiki/synthesis/observations.md`, records evidence in `wiki/synthesis/evidence.md`, syncs non-durable memory candidates into Keeper memory, promotes immediately-safe durable candidates into target pages, stages review-gated durable candidates, refreshes `keeper/INSIGHTS.md`, updates the maintenance plan, and can queue review
+- Standing-watch history in `wiki extension persist` records results into `wiki/history/standing-watch.md` when the summary includes the required decision, source-count, fact-count, changed-page, and `book_changed` markers
+- Operational watch handling in `wiki extension persist` treats no-change and failed standing-watch cycles as operational records, not evidence progress, unless the result reports durable page or review changes
+- Raw envelope materialization in `wiki extension persist` turns complete raw research envelopes into durable source/entity/concept/synthesis pages, including recovery from generic provider completion text when all required `raw/bootstrap/` artifacts exist
+- Debug journaling in `wiki extension persist` appends a detailed classification entry to `wiki/history/debug-journal.md`, including artifacts, memory candidates, and explicit notes when a result was only administrative
+- Town catalog export via `wiki extension catalog` returns a machine-readable town catalog record with id, purpose, workspace root, memory scope, tags, and skills
 - `wiki extension summary` returns page/review counts plus Keeper/evidence counts and a compact state summary
 - `wiki extension health` returns backlog, low-confidence claim, crowded-working-memory, and missing-evidence health signals for the book
 - `wiki review list` enumerates pending review ids/kinds/status/titles
-- `wiki review approve` moves items from pending to approved, promotes approved changes into synthesis/claims/pages, updates linked evidence status, refreshes the synthesis map, and refreshes Keeper insights
+- Approving items via `wiki review approve` moves items from pending to approved, promotes approved changes into synthesis/claims/pages, updates linked evidence status, refreshes the synthesis map, and refreshes Keeper insights
 - `wiki review approve` promotes approved query insights into cited entity/concept/source pages
 - `wiki review reject` moves items from pending to approved with rejected status
 - `wiki lint` detects orphan pages
@@ -294,7 +294,7 @@ Implemented loader/preprocessor behaviors tied to summary data:
 Implemented page shell behaviors:
 
 - offline **Search this Book** page generated from SUMMARY chapters, with local
-  literal search, source excerpts, nested chapter links and paged results; see
+  literal search, source excerpts, nested chapter links and paged results. See
   [Static book search](STATIC_BOOK_SEARCH.md)
 
 - generated `index.html`
@@ -352,7 +352,7 @@ Implemented heading behaviors:
 - stable slug-based heading `id` generation
 - duplicate heading disambiguation with `-1`, `-2`, ...
 - heading self-links
-- heading IDs derived from rendered inline text rather than raw markdown syntax
+- heading IDs derived from rendered inline text instead of raw markdown syntax
 - heading slug generation preserves Unicode letters
 - raw HTML comments inside heading text do not pollute slug generation
 
@@ -421,14 +421,14 @@ Implemented raw HTML handling:
 Implemented operator behavior:
 
 - turns the Bookkeeper record/review surface into a visible Select → Authorize
-  → Review → Verify journey;
-- derives one ordinary-language next action from the durable Bookkeeper state;
+  → Review → Verify journey.
+- derives one ordinary-language next action from the durable Bookkeeper state.
 - keeps raw mutation JSON, less-common operations and diagnostics behind an
-  evidence/advanced-operations disclosure;
+  evidence/advanced-operations disclosure.
 - treats missing named-human authority as a blocked state with an exact CLI
-  recovery step rather than granting authority in the browser;
+  recovery step instead of granting authority in the browser.
 - exposes icon-led navigation with text labels, tooltips, keyboard focus,
-  44-pixel controls, live outcome announcements and reduced-motion behavior;
+  44-pixel controls, live outcome announcements and reduced-motion behavior.
 - preserves the existing durable replay and governed mutation endpoints.
 
 The focused journey assertion lives beside the Rabbita package. The complete
@@ -441,7 +441,7 @@ Not implemented yet:
 
 - complete MoonBook theme system
 - advanced search/theme configuration (the static chapter search is implemented)
-- advanced print configuration and native PDF export; the bounded EPUB exporter
+- advanced print configuration and native PDF export. The bounded EPUB exporter
   is implemented as a dedicated native entrypoint
 - live reload websocket for `serve`
 - true native filesystem watcher backend

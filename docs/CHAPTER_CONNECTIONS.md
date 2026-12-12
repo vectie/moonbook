@@ -17,19 +17,19 @@ including chapters with no authored links.
 5. Choose **Explore all chapter connections** to open that chapter's entry in
    `book/__moonbook/connections.html`. The full index is in SUMMARY order.
 6. Edit, add, remove or retarget links in the author source and rebuild. Both
-   directions update from the current chapter content; repeated builds are
+   directions update from the current chapter content. Repeated builds are
    deterministic. Serve/watch use the same renderer.
 
 For example, let `start.md` link to `guide/README.md` and `results.md`. On the
 capacity page, **Referenced by** lists the decision chapter. On the decision
 page, **Links to** lists capacity and results. A reverse link in capacity is a
-separate directed connection; repeated links to multiple headings in capacity
+separate directed connection. Repeated links to multiple headings in capacity
 still produce only one decision-to-capacity entry.
 
 The explorer and chapter panels work as static HTML without JavaScript,
 accounts or an API. Keep the entire generated build folder together. Custom
-HTML CSS/JavaScript configured for normal pages also applies to the explorer;
-this feature itself makes no network request. The generated projection never
+HTML CSS/JavaScript configured for normal pages also applies to the explorer.
+This feature itself makes no network request. The generated projection never
 edits source Markdown or turns a link into a factually reviewed claim.
 
 ## What counts
@@ -51,8 +51,8 @@ edits source Markdown or turns a link into a factually reviewed claim.
   links before this projection is generated. Single-quoted raw anchors, such
   as `<a href='index.html?mode=full#details'>Details</a>`, are the verified
   integration form. Omitting the query is another option. The asset collector
-  is unchanged; connection resolution does not validate heading existence.
-- Each directed pair appears once; outgoing and incoming lists follow book
+  is unchanged. Connection resolution does not validate heading existence.
+- Each directed pair appears once. Outgoing and incoming lists follow book
   order, not the order of link occurrences. Self-links and same-page anchors
   are omitted.
 - External, protocol-relative, root-relative, backslash-bearing and unlisted
@@ -69,7 +69,7 @@ or inferred knowledge graph. It does not fetch external URLs, include files
 outside SUMMARY, scan custom scripts, or discover dynamic links. Missing and
 unlisted link targets simply contribute no edge. A missing SUMMARY chapter
 still causes the existing loader to fail before replacing the projection.
-`__moonbook/` remains reserved for generated reader tools; a colliding author
+`__moonbook/` remains reserved for generated reader tools. A colliding author
 chapter is rejected before that output is written.
 
 The bounded HTML scanner handles quoted/unquoted attributes and ignores raw
@@ -78,7 +78,7 @@ references and common URL/HTML named references (`amp`, `quot`, `apos`, `lt`,
 `gt`, `colon`, `sol`, `quest`, `num`, `percnt`, `Tab`, `NewLine`). Other named
 entities, malformed HTML, `base` elements, directory-index URLs and
 JavaScript-modified targets can require explicit relative chapter links.
-Author-supplied raw HTML retains the ordinary renderer's behavior; this is not
+Author-supplied raw HTML retains the ordinary renderer's behavior. This is not
 an HTML sanitizer. No new review status, permission or factual acceptance is
 created.
 

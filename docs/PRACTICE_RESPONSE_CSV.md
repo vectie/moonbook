@@ -1,7 +1,7 @@
 # Bring observed responses into a fixed practice workbook
 
 MoonBook helps an agent learn from retained experience. The existing practice
-workbook keeps exact lessons and tasks; this addition avoids retyping separately
+workbook keeps exact lessons and tasks. This addition avoids retyping separately
 recorded responses into each exercise. It imports observations only.
 
 1. Open a reviewed teaching brief, write tasks, and start practice as usual.
@@ -21,18 +21,18 @@ You can import just selected rows. Rows match the current round, one-based
 exercise position, exact lesson record/version/digest and the complete task.
 Reordered, stale or duplicate identities are refused. A blank response cell
 keeps the existing observation. A different nonblank existing response is never
-overwritten by CSV; edit it explicitly in the workbook. Identical re-imports are
+overwritten by CSV. Edit it explicitly in the workbook. Identical re-imports are
 safe. Any row failure refuses the entire preview. Editing the workbook or intake
 clears the preview through the existing reducer. Sealed rounds are unchanged.
 
 The input limit is 1 MiB UTF-8, with at most one row per current exercise and
 16384 characters per observation field. The decoded workbook must still satisfy
 its existing bounds. No rows are truncated. Source labels and responses remain
-operator-supplied; this does not run a model, establish response correctness,
+operator-supplied. This does not run a model, establish response correctness,
 accept an improvement, or authorize activation.
 
 Focused tests: `scripts/practice-response-csv.test.mjs` exercises the exact
-embedded parser; `main/lesson_practice_csv_wbtest.mbt` exercises compiled preview,
+embedded parser. `main/lesson_practice_csv_wbtest.mbt` exercises compiled preview,
 explicit application, cold JSON decode, fixed captures and actual view callbacks.
 The full frontend still requires its separately qualified host/dependency and
 browser path. Browser interaction, native collection fixture, real learning

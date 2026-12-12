@@ -8,8 +8,8 @@ permissions.
 ## Complete journey
 
 1. Browse or search reviewed lessons. Inspect each lesson's scope and choose
-   **Add lesson to agent teaching brief**. Selections persist across searches;
-   each lesson family may appear once, up to twelve lessons.
+   **Add lesson to agent teaching brief**. Selections persist across searches.
+   Each lesson family may appear once, up to twelve lessons.
 2. In **Agent teaching brief**, write a learning objective. Move lessons up/down
    to choose the teaching order. Write an optional fresh practice task for each
    lesson. These are authored instructions, not reviewed Book knowledge or fresh
@@ -27,7 +27,7 @@ permissions.
 5. **Download agent teaching brief Markdown** becomes available only when the
    objective is nonblank, at least one lesson is selected, and every captured
    guidance/review/example matches the loaded current host result. Markdown is a
-   portable briefing for a human-controlled learning session; sharing it with an
+   portable briefing for a human-controlled learning session. Sharing it with an
    agent/provider is a separate action. It does not grant tools or operational
    authority, resolve conflicting scopes, or assert actual training.
 6. **Save editable teaching-brief JSON** keeps unfinished work even when its
@@ -48,7 +48,7 @@ revision readers. Stored literal results are recomputed before retaining cases.
 The cases are still earlier operator reports, not fresh runs or proof of factual
 correctness/generalization. An ordinary lesson with no supported example remains
 usable guidance and clearly says that no example was captured. Unreadable or
-over-limit examples remain in the original record; nothing invents or truncates
+over-limit examples remain in the original record. Nothing invents or truncates
 a replacement. Retained excerpts are bounded by the existing workbench limits:
 six cases, 8192 UTF-16 code units for each input/output, 256 for names/fragments,
 and at most twenty total literal fragments per case.
@@ -58,13 +58,13 @@ payload fields, authority grants, credentials and unrelated records are not
 copied. Authored fields and retained text can still be private. Share deliberately.
 
 The JSON schema is `moonbook.agent-teaching-brief.v1`. Its known fields must
-round-trip exactly; unsupported fields and schemas are rejected. The objective
+round-trip exactly. Unsupported fields and schemas are rejected. The objective
 and each exercise are bounded to 16384 UTF-16 code units. Complete input and each
 download are limited to 1 MiB UTF-8 without truncation. Unmatched Unicode
 surrogates are rejected so UTF-8 downloads cannot silently replace characters.
 Markdown fences are longer than every backtick run in their literal content, so
 captured Markdown/HTML-looking text remains an example. JSON is the editable,
-exact field representation; Markdown adds readable headings and fences.
+exact field representation. Markdown adds readable headings and fences.
 
 ## Interruptions and limitations
 
@@ -79,7 +79,7 @@ accepted lessons.
 - A pending/failed search or missing current capture blocks Markdown export but
   keeps selections and exercises. Search absence is not proof of deletion.
 - Download errors keep the complete draft and report the error. Check browser
-  downloads before leaving the tab; requesting a download cannot prove it was
+  downloads before leaving the tab. Requesting a download cannot prove it was
   saved by the browser.
 - The export's matching status is current only at the last successful host load.
   Reopen Book and recheck scope/history before later reuse. Order does not infer
@@ -95,7 +95,7 @@ imported into an unrelated real host and treated as freshly reviewed lessons.
 
 Focused JS tests and the learning regression closure pass. The full UI aggregate
 still fails at its inherited missing native `MOONBOOK_COLLECTION_WIRE` fixture
-(`book_collection_archive_wbtest.mbt:153`, JSON EOF); a later archive evidence
+(`book_collection_archive_wbtest.mbt:153`, JSON EOF). A later archive evidence
 destination is also required by that workflow. No fixture was fabricated. Native
 host lifecycle, real browser interaction, providers, customer outcomes, general
 learning efficacy and release qualification remain separate blocking/unrun gates.

@@ -32,13 +32,13 @@ question, ignoring case. Review reasons stay in the local review record.
 
 - The UI invokes read-only `wiki.query_wiki_page(root, question, page)`.
   The legacy no-page HTTP and CLI contract remains `query_wiki(..., save=false)`
-  with its original top-three results. The host owns `root`; request fields such as `root` or `save` cannot
+  with its original top-three results. The host owns `root`. Request fields such as `root` or `save` cannot
   select another Book or turn on saving.
 - Ranking is the existing case-insensitive lexical score: title matches,
-  occurrence counts, and maintained-page-family weights; equal scores sort by
+  occurrence counts, and maintained-page-family weights. Equal scores sort by
   Book-relative path. Three results are returned per page, within a maximum
   window of 30 matches (ten pages). The UI reports the fresh matched count,
-  accessible window and truncation; refine the question to reach other pages.
+  accessible window and truncation. Refine the question to reach other pages.
 - Source extracts favor lines matching more search terms. A maintained
   summary or matching body line can also be used. A title-only match may
   show the first body line. Excerpts can be truncated to 220 UTF-16 code
@@ -47,7 +47,7 @@ question, ignoring case. Review reasons stay in the local review record.
   acceptance decision. Page `status:` metadata is copied as informative,
   unverified text. An imported `accepted` or `verified` label makes no claim
   about factual correctness or original-task acceptance.
-- Titles and excerpts lead; citation paths, lexical score and metadata live in
+- Titles and excerpts lead. Citation paths, lexical score and metadata live in
   each card's disclosure. All source text renders as escaped text, not HTML.
 - Search, Previous/Next results, Inspect and Read retained source each scan
   current maintained pages afresh. No transactional snapshot is retained.
@@ -55,7 +55,7 @@ question, ignoring case. Review reasons stay in the local review record.
   accepts only a citation currently ranked on that page. Deletion or re-ranking
   returns a visible conflict instead of inspecting a different hit.
   It reads the actual complete maintained page from this Book, not a fabricated
-  static HTML URL. A page may have changed since the displayed search; the UI
+  static HTML URL. A page may have changed since the displayed search. The UI
   says that explicitly. If it no longer ranks, search again.
 - Copy, download and the readable brief disclosure use the same host-returned
   text, in the same rank order, with the same titles, excerpts and citations.
@@ -83,8 +83,8 @@ MOONBOOK_MODULE_ROOT="$PWD" _build/native/release/build/cmd/main/main.exe serve 
 
 Open `http://127.0.0.1:3000/apps/moonbook/#book-search`. `serve` uses the existing
 Book build/install flow and ships the compiled Rabbita assets. A static-only
-export can show the panel but cannot run search; the UI reports the missing
-live API. Existing `build`/`serve` regeneration writes output assets; this is
+export can show the panel but cannot run search. The UI reports the missing
+live API. Existing `build`/`serve` regeneration writes output assets. This is
 separate from the read-only query routes.
 
 For an explicitly disposable demo, initialize it first with:
@@ -104,41 +104,41 @@ push, or trust-policy change is required for this feature.
 `POST /api/book/query/inspect` accepts `{"question":"…","page":1,"citation":"wiki/…md"}`.
 Retained-source requests also carry the same `page` plus the inspected page's
 `page_digest`. `page` must be an integer from 0 through 9. Omit it only for the
-legacy top-three contract. Responses echo `page` on inspection/source reads;
-search responses include `paging` with `page`, `page_size`, `matched_count`,
+legacy top-three contract. Responses echo `page` on inspection/source reads.
+Search responses include `paging` with `page`, `page_size`, `matched_count`,
 `window_count`, `has_next`, `truncated`, and `fresh_scan`.
 Both require `application/json`, reject browser cross-site requests, and return
 `moonbook.search.v1` JSON with `cache-control: no-store`.
 
 - Request body: 16 KiB, enforced while reading the socket (including chunked
   bodies), before JSON parsing
-- Question: nonblank, at most 1024 UTF-16 code units; at least one native
-  searchable term of two code units; no NUL
+- Question: nonblank, at most 1024 UTF-16 code units. At least one native
+  searchable term of two code units. No NUL
 - Maintained pages: at most 10,000 `.md` files, maximum directory depth 32,
-  maximum 2 MiB per read; no silent partial result if a selected scan read fails
+  maximum 2 MiB per read. No silent partial result if a selected scan read fails
 - Only the requested page's excerpts are returned, with no full-page text
   duplicated in a search response. Out-of-range-for-current-results pages
-  within 0–9 return empty excerpts and fresh counts; navigate back or search.
-- Symlink files/directories are not followed by the scan; citations reject
+  within 0–9 return empty excerpts and fresh counts. Navigate back or search.
+- Symlink files/directories are not followed by the scan. Citations reject
   absolute paths, traversal, backslashes, NUL, symlink components, and
   nonregular files. The host does not expose a generic filesystem reader
 - Scaffolding, reviews, saved queries, and planning/debug paths remain excluded
   by the production query's existing filters
 - No-match/empty Books return an explicit empty result, not an invented answer
-- Unreadable, oversized or invalid-UTF-8 pages fail visibly; prior UI results
+- Unreadable, oversized or invalid-UTF-8 pages fail visibly. Prior UI results
   and their labelled question remain available
 - Requests have a 20-second browser timeout. Monotonic request IDs discard old
   search and inspect completions. Editing the question invalidates its pending
-  response. A failed new query preserves previous successful results; exports
+  response. A failed new query preserves previous successful results. Exports
   still refer to the explicitly displayed successful question
 - Page navigation clears inspected pages/retained bytes and invalidates pending
   search, inspect and retained-source callbacks. Export completion notices are
-  bound to the exact displayed brief; a late callback from another page is ignored.
+  bound to the exact displayed brief. A late callback from another page is ignored.
 
 This is a local Book host feature, not a multi-tenant server authorization
 system. The scan/read checks do not lock out another process concurrently
 rewriting Book files. Large Books can be slow because every eligible page is
-scanned; no background index or language model is used.
+scanned. No background index or language model is used.
 
 ## Tests
 
@@ -155,7 +155,7 @@ JSON and `MOONBOOK_SEARCH_UI_RECEIPT` to an output file, the mandatory crossing
 uses the native host response through the real browser transport adapter,
 decoder, reducer, view, clipboard function and download Blob. Every exported
 byte must equal the native context brief. Clipboard/DOM/browser download effects
-are controlled test doubles; this is not evidence of a real OS clipboard or
+are controlled test doubles. This is not evidence of a real OS clipboard or
 physical browser download.
 
 Paged native regressions in `book_paging_http_test.mbt` additionally cover

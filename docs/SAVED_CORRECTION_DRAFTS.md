@@ -12,7 +12,7 @@ correction for later** controls preserve that unfinished authoring explicitly.
    version, and choose **Revise this accepted version**.
 2. Start a contrasting-case rehearsal. Edit guidance, rationale and cases, reuse
    retained examples, or import the existing observed-case CSV. Incomplete cases
-   can be saved; they still must pass ordinary validation before staging.
+   can be saved. They still must pass ordinary validation before staging.
 3. Choose **Save correction on this browser**. Success is reported only after
    the saved bytes have been read back. No automatic saving occurs. Shared-device
    privacy and the browser-data retention boundary are shown beside the controls.
@@ -25,7 +25,7 @@ correction for later** controls preserve that unfinished authoring explicitly.
    revision. The current history, record, selection and reviews must still match.
 6. Compare the cases and stage the exact revised guidance again. A saved
    comparison or staged state never survives recovery. Save the ordinary
-   revision for named-human review; after acceptance, the existing exact-version
+   revision for named-human review. After acceptance, the existing exact-version
    next-task selection remains the only reuse path.
 
 Saving again after checking a copy uses **Replace checked browser copy with this
@@ -49,7 +49,7 @@ check, not a cross-tab transactional lock or multi-device service.
   changed saved bytes keep the active work. Failed reads never claim that a
   correction was restored. Corrupt copies may be explicitly removed after check.
 - Storage is not encrypted or a backup. Other users or scripts on the same
-  browser origin can access it. Clearing browser data removes it; it does not
+  browser origin can access it. Clearing browser data removes it. It does not
   enter an agent bundle, host journal or cross-device synchronization.
 
 ## Boundaries and limits
@@ -61,17 +61,17 @@ retained example's immutable baseline is checked against the current lesson
 before resume. Unknown envelope/rehearsal fields are rejected.
 
 At most 2–6 cases are stored. Existing per-case and rehearsal text limits apply:
-8192 UTF-16 code units for guidance, rationale, input and outputs; 256 for case
-names; 5140 per check-list field. Pasted CSV is capped at 131072 characters here
+8192 UTF-16 code units for guidance, rationale, input and outputs. 256 for case
+names. 5140 per check-list field. Pasted CSV is capped at 131072 characters here
 and its existing parser additionally enforces the UTF-8 byte limit. Ordinary
 revision fields are capped at 8192 each, except the staged reason at 262144.
-The accepted-source comparison string is capped at 262144; the whole envelope
+The accepted-source comparison string is capped at 262144. The whole envelope
 at 524288. Values are rejected, never truncated.
 
 No reviewer, authority, grant, request identity, acceptance, comparison preview,
 or staged flag is restored from local storage. Resume allocates fresh ownership
-from the ordinary current revision. Operator-supplied outputs remain reports;
-only explicit literal matches are calculated in the existing rehearsal.
+from the ordinary current revision. Operator-supplied outputs remain reports.
+Only explicit literal matches are calculated in the existing rehearsal.
 
 This is a narrow interruption-recovery contribution to MOONBOOK-UC05 and
 MOONBOOK-F03 / MOONBOOK-R03. It does not qualify capability promotion, full

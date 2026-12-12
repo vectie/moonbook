@@ -13,8 +13,8 @@ moonbook/wiki.requirements.prepare@0.1.0
 It accepts `moonbook/wiki-requirements-prepare@1.0.0` and emits
 `moonbook/wiki-requirements-packet@1.0.0`. MoonFlow must request
 `workspace-mutation` authority because the pack-local adapter persists the
-output artifact. The operation is deterministic, idempotent and reconcilable;
-it has a `digital-artifact` claim ceiling.
+output artifact. The operation is deterministic, idempotent and reconcilable.
+It has a `digital-artifact` claim ceiling.
 
 ## Epistemic boundary
 
@@ -86,7 +86,7 @@ output_contracts:
 ```
 
 The first input artifact is the exact typed requirements request. MoonFlow may
-append immutable dependency evidence after it; every reference remains
+append immutable dependency evidence after it. Every reference remains
 workspace-relative, and the adapter verifies the current aggregate
 artifact-set digest before reading the typed primary. The adapter writes the packet and a standard MoonFlow
 result receipt. The artifact remains pending review until a separate,

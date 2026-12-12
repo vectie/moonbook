@@ -73,7 +73,7 @@ The `moonclaw` pack is aligned to MoonClaw's current role substrate:
 - gather/review workers carry explicit execution envelopes
 - MoonBook owns the lead/review policy files and skill docs that make the embedded planner feel book-specific
 - MoonBook seeds `.moonsuite/products/moonclaw/providers.json` with the MoonClaw provider target name `moonbook`
-- MoonClaw is expected to return a strict research envelope under `raw/bootstrap/`; MoonBook decides what becomes durable `wiki/sources/`, `wiki/entities/`, `wiki/concepts/`, and synthesis pages
+- MoonClaw is expected to return a strict research envelope under `raw/bootstrap/`. MoonBook decides what becomes durable `wiki/sources/`, `wiki/entities/`, `wiki/concepts/`, and synthesis pages
 
 The exact set depends on the pack installer, but the important boundary is that these files are added by `wiki enable`, not by `wiki init`.
 

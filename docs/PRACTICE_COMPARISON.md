@@ -17,10 +17,10 @@ after-feedback response, authored feedback and next practice remain attributed
 to their round. Missing responses say “Not recorded.” Different tasks are not
 paired, including whitespace changes.
 
-A changed lesson snapshot is clearly labelled; expand **Inspect captured
+A changed lesson snapshot is clearly labelled. Expand **Inspect captured
 guidance and identity** to read each round's actual guidance and references.
 This allows an operator to distinguish a repeated task from a repeated task
-with different guidance. Each captured version and record ID is shown; matching
+with different guidance. Each captured version and record ID is shown. Matching
 does not establish lineage or authenticate imported history.
 Learner labels may differ and are shown, not inferred
 as the same agent. No score, efficacy judgement or learning claim is generated.

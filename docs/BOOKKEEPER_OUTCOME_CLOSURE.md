@@ -18,11 +18,11 @@ moonbook/bookkeeper.outcome.submit@0.1.0
 boundary for the exact `ProductOutcomeSubmission` emitted by MoonClaw. It
 accepts an evidence-bound product deliverable, result, external decision
 evidence, and explicit Three-Gap statements. The complete submission JSON is
-retained inside the immutable deliverable payload; it is not reconstructed
+retained inside the immutable deliverable payload. It is not reconstructed
 from a reduced transport projection. The operation creates the canonical
 Bookkeeper deliverable and `product.result` ingress, then stops at MoonBook's
 own named-human deliverable review. Replaying that exact submission after the
-review delegates to `bookkeeper.outcome.close`; later replays advance only
+review delegates to `bookkeeper.outcome.close`. Later replays advance only
 through the existing assessment and proposal gates.
 
 These are the executable replacements for the aspirational canvas label
@@ -45,10 +45,10 @@ metrics.
 
 Before closure, the existing Bookkeeper store must contain:
 
-1. a `DeliverableAcceptance` record;
-2. its exact named-human `Accept` review receipt;
+1. a `DeliverableAcceptance` record.
+2. its exact named-human `Accept` review receipt.
 3. a `product.result` ingress envelope from the producing product, whose
-   subject is that exact deliverable;
+   subject is that exact deliverable.
 4. the complete canonical union of deliverable and result evidence.
 
 The request repeats the exact identity, version and digest of the deliverable,
@@ -57,8 +57,8 @@ evidence identities and non-human review receipts fail closed.
 
 The producing product supplies three structured gap statements:
 
-- information: unknown → known;
-- recognition: known → matters;
+- information: unknown → known.
+- recognition: known → matters.
 - decisiveness: matters → action.
 
 When all three supplied gaps explicitly state `present: false` and `severity: 0`,
@@ -73,7 +73,7 @@ evidence, summaries, or the existing human review gates.
 An omitted descriptor uses the supplied outcome summary for the assessment and,
 after its existing review, closes as `closed_no_capability_change`. It produces
 no capability proposal or activation handoff. Native typed callers use four
-`String?` fields (`Some` for existing values, `None` for omission); function names
+`String?` fields (`Some` for existing values, `None` for omission). Function names
 and flat JSON field names remain unchanged. See the checked
 [no-change example](../bookkeeper_store/OUTCOME_NO_CHANGE.mbt.md).
 
@@ -115,22 +115,22 @@ creates no proposal, and proposal rejection creates no MoonFlow handoff. A new
 attempt requires a new immutable version.
 
 The operation is journal-idempotent. If it stops after a record is written,
-replaying the request reconciles against that exact record rather than
+replaying the request reconciles against that exact record instead of
 duplicating it.
 
 The intake receipt states one of:
 
-- `deliverable_review_required`;
-- `deliverable_rejected`;
+- `deliverable_review_required`.
+- `deliverable_rejected`.
 - any closure state listed below.
 
 The closure receipt states one of:
 
-- `assessment_review_required`;
-- `assessment_rejected`;
-- `closed_no_capability_change`;
-- `proposal_review_required`;
-- `proposal_rejected`;
+- `assessment_review_required`.
+- `assessment_rejected`.
+- `closed_no_capability_change`.
+- `proposal_review_required`.
+- `proposal_rejected`.
 - `reviewed_proposal_handed_off`.
 
 Receipts include the exact durable review reference and explicit final
@@ -147,9 +147,9 @@ request and cannot install, canary, promote or roll back a capability.
 
 The implementation reuses:
 
-- `bookkeeper` for immutable deliverable, Three-Gap and proposal types;
+- `bookkeeper` for immutable deliverable, Three-Gap and proposal types.
 - `bookkeeper_store` for the journal, replay, authority grants, reviews and UI
-  projection;
+  projection.
 - `cmd/moonflow_adapter` for the existing pack-local adapter process.
 
 It creates no second agent runtime and no separate Bookkeeper application.
@@ -213,8 +213,8 @@ The ordered path uses the existing decisions:
 5. Refresh the handoff and choose **Start lesson from this assessment**
 
 The existing host exposes `/api/bookkeeper/lessons/outcome-import` and
-`/api/bookkeeper/lessons/outcome-continue`. Both receive the exact task handoff;
-import also receives the complete submission, while continuation receives only
+`/api/bookkeeper/lessons/outcome-continue`. Both receive the exact task handoff.
+Import also receives the complete submission, while continuation receives only
 the saved submission reference and reloads its original immutable payload.
 Responses use the existing lesson-operation wrapper and fresh task-handoff
 readback. No Book path is accepted from the request. The handoff readback adds
@@ -225,7 +225,7 @@ the existing intake and assessment-preparation implementation and structurally
 stops before capability proposals. It does not perform a human review, modify
 accepted knowledge, activate a capability, or turn Proj's internal acceptance
 into a customer outcome. The general adapter's later capability progression is
-unchanged. Repeated calls preserve journal identities; an interrupted intake can
+unchanged. Repeated calls preserve journal identities. An interrupted intake can
 resume from its saved submission. Rejected versions stay rejected, and incomplete,
 changed or differently bound files are rejected without inventing missing fields.
 
@@ -233,7 +233,7 @@ A complete producer file remains a prerequisite, using the conditional descripto
 rule above for an explicitly no-gap outcome. Successful execution does not
 guarantee that one exists. The browser does not author or infer Three-Gap claims,
 capability metadata, post-delivery observations, customer acceptance or cash.
-Existing installed reviewer permissions are still required; no new review gate
+Existing installed reviewer permissions are still required. No new review gate
 or authority grant is added. The ordinary **Replay and verify** action continues
 to rebuild projections, and is distinct from explicitly continuing an outcome.
 
@@ -241,12 +241,12 @@ to rebuild projections, and is distinct from explicitly continuing an outcome.
 
 After assessment review, [reviewed outcome lessons](REVIEWED_OUTCOME_LESSONS.md)
 can preserve explicit guidance and applicability in the existing journal. The
-Bookkeeper UI supports authoring, named review and retrieval for a later task;
-this does not activate the capability proposal.
+Bookkeeper UI supports authoring, named review and retrieval for a later task.
+This does not activate the capability proposal.
 
 - The deterministic Three-Gap assessment requires named-human review.
 - A proposed capability change requires a second named-human review.
 - MoonFlow evaluation, canary/shadow policy and activation review remain
   separate.
 - The producing product must provide real outcome evidence and a truthful
-  `product.result` ingress; MoonBook does not manufacture business outcomes.
+  `product.result` ingress. MoonBook does not manufacture business outcomes.

@@ -3,7 +3,7 @@
 After the ordinary `moonbook build <root>`, open the generated book and choose
 **Search this Book** in its table of contents. The page lives at
 `<build-dir>/__moonbook/search.html`. Keep the entire generated book folder to
-follow results to chapters; the search page itself needs no server, API, fetch,
+follow results to chapters. The search page itself needs no server, API, fetch,
 external script, font, account or network connection. It works from local files
 or static hosting with JavaScript enabled. Without JavaScript, use the contents.
 
@@ -11,7 +11,7 @@ Enter words or a literal code fragment. All whitespace-separated words must
 occur in a chapter's title or complete Markdown. Matching is JavaScript Unicode
 case-insensitive literal matching: punctuation such as `[a+b]` is not a regular
 expression. There is no fuzzy, semantic, accent-normalized or generated answer.
-Title-matched words rank first; ties follow SUMMARY order. Results show title,
+Title-matched words rank first. Ties follow SUMMARY order. Results show title,
 source-relative path and a short source excerpt. Follow a title to read the
 chapter. Previous/Next results reaches all matches, twenty at a time. Editing
 the search resets to the first page. Empty and no-match states are explicit.
@@ -29,7 +29,7 @@ Search includes the complete chapter Markdown, not only visible prose. Code,
 metadata, comments and hidden-line syntax can appear in excerpts and the embedded
 index. Check chapter contents before sharing a static build. It does not embed
 original attachments or claim that imported labels were reviewed. Source text
-is inert in search results; the existing chapter renderer retains its own raw
+is inert in search results. The existing chapter renderer retains its own raw
 HTML behavior. The query is local and transient, never sent or saved.
 
 Rebuild after editing sources or SUMMARY. Search reflects the build snapshot,
@@ -42,7 +42,7 @@ being overwritten by search. Move that output out of the reserved directory.
 
 The page embeds the full chapter index, so its size and search time grow with
 the selected book. Queries are limited to 200 UTF-16 code units and twenty
-whitespace-separated terms; no index or matching result is silently truncated.
+whitespace-separated terms. No index or matching result is silently truncated.
 Each excerpt is at most 60 code points before and 180 from its first match,
 with ellipses when cropped. Other matching words may be outside that excerpt.
 

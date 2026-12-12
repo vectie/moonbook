@@ -16,7 +16,7 @@ are raw UTF-8, not an `AgentMemoryRecord` serialization requirement.
 - Status comparison follows the parser's whitespace/quoting/case rules. Raw file
   content is never normalized as a consequence of deciding admission
 - Accepted capability lessons stay ideas. Source answers/provenance remain
-  historical evidence; admission grants no new execution authority
+  historical evidence. Admission grants no new execution authority
 
 Current Claw consumer parity uses these same vectors and the Book-generated
 results. Changes to admission semantics must update the version/fixtures and

@@ -17,9 +17,9 @@ the same stage again.
 One exclusive file lock serializes a fully written and synced temporary
 snapshot followed by an atomic same-filesystem rename. The payloads and their
 receipts are in the same journal. A complete matching interrupted temporary
-file can be published; an incomplete or conflicting temporary file is retained
+file can be published. An incomplete or conflicting temporary file is retained
 and refused. Reads verify the entire version and receipt chain. The bounded
-journal is at most 8 MiB; one payload is at most 1 MiB and a batch at most eight
+journal is at most 8 MiB. One payload is at most 1 MiB and a batch at most eight
 artifacts. Snapshot and lock symlinks are refused. The configured root is a
 trusted local host destination, not a browser-provided path.
 

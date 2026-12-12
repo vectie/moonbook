@@ -32,7 +32,7 @@ has its own searchable citation and can be collected using this workflow.
    replacement is explicit. To keep both sessions, use the separate combination workflow below.
 8. Continue editing notes, reordering and removing selections. Download a fresh
    JSON checkpoint or a Markdown brief. The same snapshots and supplied source
-   labels survive the round trip; no source is re-fetched automatically.
+   labels survive the round trip. No source is re-fetched automatically.
 
 ## Combine two saved reading sessions
 
@@ -47,30 +47,30 @@ has its own searchable citation and can be collected using this workflow.
 4. Read the incoming title and synthesis. The current title and synthesis are
    kept, not automatically concatenated or replaced. Copy any incoming wording
    you want into the normal synthesis editor. Editing current work invalidates
-   previous collision choices; make those choices again afterward.
+   previous collision choices. Make those choices again afterward.
 5. For every differing same-citation selection, compare the complete snapshots
    and notes. Choose **Keep current active** or **Use incoming active**. The
-   chosen snapshot and its own note occupy the current selection's position;
-   the unchosen complete snapshot and note are retained in history. A note-only
+   chosen snapshot and its own note occupy the current selection's position.
+   The unchosen complete snapshot and note are retained in history. A note-only
    difference is a collision too. Exact identical items are included once.
 6. Review the resulting active and historical counts, then choose **Combine
-   collections and retain snapshots**. Current selection order stays unchanged;
-   new citations append in the incoming archive's order. Both existing history
+   collections and retain snapshots**. Current selection order stays unchanged.
+   New citations append in the incoming archive's order. Both existing history
    arrays are retained in their internal order, current then incoming, followed
    by displaced collision items. This is grouped retention, not a global timeline.
 7. Continue editing notes and order, then save fresh resumable JSON or download
-   a Markdown brief. JSON contains both histories and unchosen collision notes;
+   a Markdown brief. JSON contains both histories and unchosen collision notes.
    Markdown contains only the current selection and a historical count.
 
 **Cancel combination choices** leaves current work untouched. Closing the panel
 also applies nothing. Edited current work, replaced intake, resume, cancellation
 and old rendered apply buttons cannot reuse older collision decisions. There is
 no server write, source acceptance, re-fetch, or new authority. Both v1 and v2
-inputs use the existing decoder; the result remains v2. The same 12 active,
+inputs use the existing decoder. The result remains v2. The same 12 active,
 48 historical and 1,048,576 complete-text code-unit limits apply to the entire
 combination. An unresolved collision or limit failure keeps all current work.
 No history is silently removed. Combining the same file deliberately again can
-repeat historical entries; an old double-click cannot apply twice.
+repeat historical entries. An old double-click cannot apply twice.
 
 ## Refresh a collected citation without losing your note
 
@@ -79,20 +79,20 @@ repeat historical entries; an old double-click cannot apply twice.
 2. Open **Compare with collected snapshot** below that inspection. Compare the
    complete collected and fresh text, titles, and supplied retained-source
    reference/digest labels. Your current note is shown too. Titles still come
-   from search and may predate inspection; digest labels remain host-supplied.
+   from search and may predate inspection. Digest labels remain host-supplied.
 3. If you want the replacement, choose **Refresh snapshot and retain history**.
    Your note and selection position stay the same. The outgoing complete page
    envelope, title and note are appended to **Retained snapshot history**.
    Closing the comparison or searching elsewhere makes no replacement.
 4. Choose **Save resumable collection (.json)** to keep current selections and
    all outgoing history. Resume that file explicitly to recover both. The
-   Markdown brief includes current selections and a history count; it is not a
+   Markdown brief includes current selections and a history count. It is not a
    backup of outgoing versions. JSON includes those versions and historical
    notes, even if you subsequently remove the active selection. Check that
    expanded sharing scope before sending JSON to someone else.
 
-Matching text, title and supplied source binding is reported as unchanged;
-changing only the search question or results page creates no historical version.
+Matching text, title and supplied source binding is reported as unchanged.
+Changing only the search question or results page creates no historical version.
 A changed source binding counts as a change even when the text is identical.
 The refresh button is bound to the exact completed inspection and collection
 revision shown in the comparison. Late inspection callbacks, older rendered
@@ -101,21 +101,21 @@ replacement. Reopen the current comparison after editing. Nothing is fetched or
 accepted automatically, and refresh makes no server write or review decision.
 
 Book-relative citations do not identify a Book globally. After resuming a file,
-confirm that you are inspecting the same Book; the feature cannot authenticate
+confirm that you are inspecting the same Book. The feature cannot authenticate
 an imported archive or infer cross-Book identity. Within each input history, explicit retention order is preserved. Combining places
-current history before incoming history and then displaced collision snapshots;
-that grouping is not a global chronology or an inferred retrieval timestamp.
+current history before incoming history and then displaced collision snapshots.
+That grouping is not a global chronology or an inferred retrieval timestamp.
 
 For example, collect the Aurora pilot plan and the onboarding capacity note
 from `examples/research-collection/`. Compare the proposed twelve teams with
 the eight supported by the current capacity note. Record that discrepancy as
-your research note rather than interpreting either import as an approved fact.
+your research note instead of interpreting either import as an approved fact.
 The brief provides the selected evidence for a later decision.
 
 ## What is retained and what is not
 
 - The active collection is transient in-memory state. It is not automatically
-  saved to the Book, browser storage, or an account; reload loses unsaved work.
+  saved to the Book, browser storage, or an account. Reload loses unsaved work.
   A downloaded Markdown brief is a reading artifact. The separate versioned
   JSON archive restores the title, synthesis, selections, notes, ordering and
   complete snapshots through the explicit resume workflow.
@@ -151,12 +151,12 @@ The brief provides the selected evidence for a later decision.
   distinct nonempty active citations, valid page envelopes and bounded metadata
   for both active and historical snapshots. Legacy
   `moonbook.research-collection.v1` files without a history field are explicitly
-  read as having no history and saved as v2. Old clients reject v2 rather than
+  read as having no history and saved as v2. Old clients reject v2 instead of
   silently losing outgoing versions. Bad/oversized input keeps the active
   collection. Unknown schema versions do not silently migrate.
   Preserve the downloaded JSON structure when transferring the archive rather
   than manually rewriting snapshot metadata fields.
-- Clipboard denial leaves the collection intact; download or select the exact
+- Clipboard denial leaves the collection intact. Download or select the exact
   preview. A download request is not proof the browser saved a file. A late
   export completion cannot label a subsequently edited collection exported.
 
@@ -180,7 +180,7 @@ order. If the citation is no longer active, restoration appends it and removes
 only that exact historical entry. Duplicate historical entries are not silently
 deduplicated. Title and synthesis for the collection remain unchanged.
 
-At 12 active selections, a missing citation cannot append; the UI explains how
+At 12 active selections, a missing citation cannot append. The UI explains how
 to free a slot. Replacement still works at 12 active/48 historical snapshots or
 the full text budget because no snapshot is duplicated or discarded. To undo a
 replacement, restore the displaced entry now at the end of history. Older
@@ -199,7 +199,7 @@ Use **Find in collection snapshots** to enter a literal phrase. Choose **Active
 and history**, **Active only**, or **History only**. Matching snapshots remain
 in original order: active selections first, then retained history. The result
 number identifies the original position, not a rank, time or version. Identical
-historical entries are separate results. Empty/whitespace queries show no hits;
+historical entries are separate results. Empty/whitespace queries show no hits.
 **Clear phrase** clears only the search text.
 
 Search covers title, Book-relative citation, original search question, researcher
@@ -208,22 +208,22 @@ Each matching field shows its first match with up to 70 Unicode code points on
 either side. Expand the complete inspection and note to see all content. The
 phrase is limited to 200 UTF-16 code units. Matching uses JavaScript Unicode
 case-insensitive literal semantics, with outer whitespace ignored. Regex
-operators are literal; there is no fuzzy matching, accent normalization,
+operators are literal. There is no fuzzy matching, accent normalization,
 stemming, or equivalence between all case expansions such as `ss` and `ß`.
 
 For a historical result, compare its complete envelope and note with the active
 entry, then choose **Restore matching historical snapshot N**. This is the same
 explicit, revision-guarded restoration described above. The result list updates
-from the resulting collection; the restored snapshot may move out of a
+from the resulting collection. The restored snapshot may move out of a
 history-only search. Missing citations cannot append when all 12 active slots
 are full. Search edits alone do not alter collection revision or invalidate a
-correct restore action; actual collection edits invalidate older actions.
+correct restore action. Actual collection edits invalidate older actions.
 
 This searches in-memory retained snapshots, including resumed supplied data,
 not live Book pages or raw file contents. Collection title/synthesis are edited
 separately and are not snapshot fields. Search text/scope are transient and are
 not saved in JSON. Search never filters the archive or reading brief: JSON
-still includes every active and historical snapshot; Markdown and HTML include
+still includes every active and historical snapshot. Markdown and HTML include
 every active selection. Save your collection before leaving. There is no autosave,
 source fetch, review decision or freshness/authenticity assertion.
 
@@ -233,7 +233,7 @@ Choose **Download offline brief (.html)** in the existing research collection.
 Open `moonbook-research-brief.html` in a browser. No server, network connection,
 script, font download or other external resource is needed. Use the contents
 links to reach a selection, its researcher note or its complete snapshot. Use
-the browser's Print command to print or save a PDF; print styles keep all source
+the browser's Print command to print or save a PDF. Print styles keep all source
 text expanded and begin each selection on a new page. Printer pagination and
 font availability remain browser-dependent.
 
@@ -274,7 +274,7 @@ bytes, MIME and fixed filename, then saves real JSON and reopens it through the
 production file reader into fresh state before exporting equivalent HTML.
 `MOONBOOK_HTML_EVIDENCE` names an existing directory for the synthetic JSON,
 actual HTML/Markdown, Blob receipt and production authoring-panel rendering.
-DOM/file-picker/URL/timer calls use controlled doubles; no graphical-browser,
+DOM/file-picker/URL/timer calls use controlled doubles. No graphical-browser,
 native-host or OS-download qualification is implied.
 
 

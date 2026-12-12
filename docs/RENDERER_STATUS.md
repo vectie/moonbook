@@ -7,7 +7,7 @@ project as the target product.
 ## What Is Solid Right Now
 
 - explicit native offline EPUB export with SUMMARY navigation, chapter links and
-  local raster images; supported content and reader limits in [EPUB export](EPUB_EXPORT.md)
+  local raster images. Supported content and reader limits in [EPUB export](EPUB_EXPORT.md)
 
 - native MoonBit model for books/config
 - `SUMMARY.md` parsing for the currently documented cases
@@ -63,19 +63,19 @@ project as the target product.
   `synthesis/claims.md`, `synthesis/map.md`, `synthesis/maintenance-plan.md`,
   and pending review items, but richer domain-specific synthesis maintenance is
   still early
-- query is still keyword-ranked page synthesis rather than a deeper
+- query is still keyword-ranked page synthesis instead of a deeper
   read-plan-update workflow
 - `moonclaw` and `moontown` are the current extension packs
 - `moonclaw.jobs.json` is role-aware and aligned with the current
-  wiki-maintainer pack shape; the boundary is raw research artifact collection
+  wiki-maintainer pack shape. The boundary is raw research artifact collection
   in MoonClaw and durable wiki materialization in MoonBook
 - research-envelope materialization is working, but richer domain-specific
   materialization still needs more structure
-- the extension API and catalog export are file/CLI-oriented today; they are
+- the extension API and catalog export are file/CLI-oriented today. They are
   not yet a stronger service boundary
 - claim tracking is stronger now with support/confidence/status/superseded
   markers plus an evidence page for persisted results, but it is still
-  heuristic rather than a true claim graph with explicit evidence weighting
+  heuristic instead of a true claim graph with explicit evidence weighting
 - review workflow has list/approve/reject commands, approved pages, durable
   promotion staging, evidence-status updates, and broader query-page promotion,
   but it still lacks a richer operator UI and full merge-policy system
@@ -83,9 +83,9 @@ project as the target product.
 ### Rendering Gaps
 
 - complete markdown edge-case coverage
-- advanced search configuration (basic offline chapter search is implemented; see
+- advanced search configuration (basic offline chapter search is implemented. See
   [Static book search](STATIC_BOOK_SEARCH.md))
-- advanced print configuration and native PDF export; broader EPUB content and
+- advanced print configuration and native PDF export. Broader EPUB content and
   real-reader/device compatibility remain unqualified
 - complete theme assets and theming behavior
 - syntax highlighting integration

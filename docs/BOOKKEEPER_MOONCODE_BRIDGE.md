@@ -18,7 +18,7 @@ The call path is deliberately split into independently reviewed stages:
 5. MoonBook's product-owned MoonFlow adapter binds an exact envelope reference
    and digest, materializes the deterministic packet, and invokes MoonClaw's
    existing `proposal import` path without `--confirm` or `--inline`. It creates
-   a draft only; no code runs until a later human confirms it in MoonClaw.
+   a draft only. No code runs until a later human confirms it in MoonClaw.
 6. The adapter stores an immutable, idempotent receipt. A distinct MoonBook
    attestor verifies the exact delivery request, receipt digest, `Draft` status,
    and all false authority flags before MoonFlow can ask its independently
@@ -40,8 +40,8 @@ moonbook bookkeeper mooncode import-draft <root> <request.json> [--home <dir>] [
 ```
 
 The Rabbita Bookkeeper operator panel exposes the projection and egress actions
-and explains why either action is disabled. It reuses the existing application;
-there is no separate Bookkeeper UI.
+and explains why either action is disabled. It reuses the existing application.
+There is no separate Bookkeeper UI.
 
 See [MOONFLOW_MOONCODE_DRAFT_DELIVERY.md](MOONFLOW_MOONCODE_DRAFT_DELIVERY.md)
 for direct and generic unattended deployment. MoonFlow core does not contain a

@@ -32,7 +32,7 @@ credentials, working memory and machine-local roots. See
 [PORTABLE_EVOLVING_AGENT.md](PORTABLE_EVOLVING_AGENT.md).
 
 Bookkeeper agent work runs on MoonClaw. Bookkeeper's existing visual surface is
-MoonBook Rabbita; it does not introduce another runtime or frontend. When that
+MoonBook Rabbita. It does not introduce another runtime or frontend. When that
 work needs durable orchestration, MoonClaw may use MoonFlow as a generic engine,
 but MoonFlow has no agent model loop, persona, or reasoning lifecycle.
 
@@ -41,7 +41,7 @@ For the Three-Gap closed loop, MoonBook emits a snapshot-bound
 existing external-proposal runtime using the generated
 `bookkeeper_three_gap_controller` profile. Its analysis steps use
 `gpt-5.6-sol`. MoonClaw performs evidence interpretation and candidate proposal
-work; MoonBook still owns every durable record, deterministic validation,
+work. MoonBook still owns every durable record, deterministic validation,
 Rabbita projection, and named-human acceptance gate. A MoonClaw run result is
 never itself a persisted finding, accepted proposal, MoonCode dispatch, or
 capability adoption.
@@ -51,7 +51,7 @@ MoonBook closes the runtime-to-book boundary with the deterministic command
 validates the strict `moonbook.bookkeeper.moonclaw-result.v1` shape against the
 packet's embedded immutable snapshot and binding digest, then materializes only
 a review-gated Three-Gap finding or capability proposal into the journal and
-Rabbita queue. Exact replay is idempotent; changed content under the same
+Rabbita queue. Exact replay is idempotent. Changed content under the same
 identity/version fails closed. This path never installs reviewer authority,
 creates an acceptance receipt, or applies the proposed capability. Named-human
 `bookkeeper review` remains a later, separately authorized operation.
@@ -123,7 +123,7 @@ requirements, checklists, workflow/gate/cost/authority receipts, reviewer
 authority, release/acceptance receipts, retention/rollback references, and
 delivery/publication authorization pass validation. A supplied outcome must
 match the exact bundle id/version and candidate id/version/digest. Invalid
-accept requests fail closed to Revise; Reject, Revise, and Escalate never carry
+accept requests fail closed to Revise. Reject, Revise, and Escalate never carry
 a deliverable bundle.
 
 Capability proposals and learning receipts are versioned, owner-routed,
@@ -146,11 +146,11 @@ Missing, malformed, or incompatible snapshots fail closed to visibly empty
 lanes. MoonBook's native Bookkeeper store now persists immutable JSON journal
 events under `.moonbook/bookkeeper/journal/`, replays every event with exact
 identity/version/digest linkage, and atomically rebuilds both `snapshot.json`
-and `ui-state.json`. A process lock serializes mutations; same-reference replay
+and `ui-state.json`. A process lock serializes mutations. Same-reference replay
 is idempotent and conflicting content fails closed. Each stage also validates
 the canonical payload contract (`moonbook.bookkeeper.v1`, Three-Gap v1, or
 capability-adoption v1 as appropriate) before journaling, and recomputes the
-record's SHA-256 digest from canonical persisted JSON rather than trusting a
+record's SHA-256 digest from canonical persisted JSON instead of trusting a
 declared payload digest.
 
 The existing MoonBook host exposes domain-neutral routes inside the normal
@@ -177,7 +177,7 @@ external action represented by an envelope.
 For normal builds, MoonBook compiles the existing `ui/rabbita-book` module and
 copies its app shell, JavaScript, UI state, and client config into
 `<build-dir>/apps/moonbook/`. Normal `moonbook serve` keeps the rendered book at
-`/` and serves that application at `/apps/moonbook/`; the nested app uses the
+`/` and serves that application at `/apps/moonbook/`. The nested app uses the
 same workspace-bound `/api/bookkeeper/**` routes. This is static application
 mounting inside the normal MoonBook host, not a second Bookkeeper app, server,
 or agent runtime.
@@ -199,7 +199,7 @@ trade.
 The canonical protocol exactly binds an accepted `DeliverableBundle` and its
 `OutcomeObservation` to versioned feedback, defect, cost, operator-time, and
 metric evidence. The binding preserves the exact deliverable and outcome
-identity, version, and digest references rather than inferring association.
+identity, version, and digest references instead of inferring association.
 
 The fast loop classifies each finding with an exact transition: Information gap
 (`Unknown` → `Known`), Recognition gap (`Known` → `Matters`), or
@@ -215,18 +215,18 @@ reviewed finding.
 
 The slow loop deterministically deduplicates and aggregates repeated reviewed
 findings. It creates a versioned `CapabilityProposal` only when explicit policy
-thresholds pass; threshold failure remains an explicit non-promotion decision
+thresholds pass. Threshold failure remains an explicit non-promotion decision
 with no proposal.
 
 For MoonClaw-originated proposals, MoonBook places the complete versioned
 promotion policy in the packet and remains the deterministic owner of the
 decision. On ingest it reconstructs each exact named-human review, reruns the
 typed aggregation policy, and generates the SHA-256 aggregation receipt itself.
-MoonClaw supplies proposed capability semantics only; it cannot choose policy
+MoonClaw supplies proposed capability semantics only. It cannot choose policy
 thresholds, claim promotion flags, or manufacture the aggregation digest.
 
 MoonCode-ready work-order projection requires an exact, versioned review
-attestation with an explicit `ReviewerKind`. Only `Human` is accepted;
+attestation with an explicit `ReviewerKind`. Only `Human` is accepted.
 `Automation`, `Agent`, and `System` fail closed. The projection is a
 review-bound value, not submission or execution.
 
@@ -234,7 +234,7 @@ MoonCode result closure is a separate governed boundary. A
 `MoonCodeWorkResultCandidate` is emitted only when one versioned result and its
 canonical changed-artifact and evidence snapshots exactly bind to the prior
 human-attested work-order projection, policy-promoted `CapabilityProposal`, and
-accepted `LearningReceipt`. Exact duplicate replay is idempotent; conflicting,
+accepted `LearningReceipt`. Exact duplicate replay is idempotent. Conflicting,
 stale, incomplete, or mismatched identities, versions, digests, provenance, or
 authority references fail closed with typed issues and no candidate.
 
@@ -248,7 +248,7 @@ Capability adoption uses the same `Accept`, `Reject`, `Revise`, and `Escalate`
 vocabulary. Only a requested `Accept` with the exact result candidate, passing
 evaluation, and opaque exact attestation from a named, authorized `Human` emits
 an immutable `CapabilityVersionReceipt`. Invalid accepts fail closed to
-`Revise`; the other dispositions are always non-adopting. The receipt links the
+`Revise`. The other dispositions are always non-adopting. The receipt links the
 old and new capability versions and digests to the originating Three-Gap
 findings, proposal, accepted learning receipt, work-order review authority and
 attestation, changed artifacts, evaluation evidence/tests/metrics, named-human
@@ -312,14 +312,14 @@ may be omitted when absent.
 
 MoonCode producers include their native `command_id` and `result_id` on the
 surrounding envelope or executable event when available. The nested
-`BookResult` uses `result_id` directly; MoonCode result persistence is not
+`BookResult` uses `result_id` directly. MoonCode result persistence is not
 adapted through generic MoonClaw task identity.
 
 If a MoonCode/MoonClaw envelope includes `executable_book_lifecycle`, MoonBook
 persists it as `lifecycle_proof` on the executable event. The proof is book-owned
 evidence after persistence: consumers must read it from
 `events/latest.json` or the CLI persist response, not from transient
-runtime sidecars. Lifecycle proof does not by itself accept knowledge; the event
+runtime sidecars. Lifecycle proof does not by itself accept knowledge. The event
 still uses `knowledge_accepted` or `review_required` to express Bookkeeper state.
 
 `knowledge_accepted` means the book changed without requiring another
@@ -375,7 +375,7 @@ or file-based inspection. Build/serve projection also writes
 Both v1 read models encode `generated_at` as a JSON **number** containing
 integer Unix epoch milliseconds. The value is exact within the JSON safe
 integer range (±9,007,199,254,740,991). Older snapshots may contain a negative
-value from a prior 32-bit overflow; they remain readable for compatibility but
+value from a prior 32-bit overflow. They remain readable for compatibility but
 are not reliable timestamps. Run `wiki state` or `wiki bundle` to regenerate
 current timestamps.
 

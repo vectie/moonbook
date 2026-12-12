@@ -3,7 +3,7 @@
 In the practice workbook's literal history search, inspect a matching task and
 choose **Replace selected lesson's next task with this exact task**. This explicit
 replacement copies only the exact exercise text into the compatible selected
-lesson in the teaching brief. Existing next-task text is replaced; no historical
+lesson in the teaching brief. Existing next-task text is replaced. No historical
 or current observation is copied or edited.
 
 The selected lesson must preserve the captured snapshot, retained examples and
@@ -14,7 +14,7 @@ older callbacks. Unicode and whitespace are preserved without normalization.
 
 Inspect or edit the resulting task in the teaching brief, then follow the
 existing [next-round workflow](PRACTICE_ROUNDS.md). The old round is sealed and
-new observations start blank. Workbook JSON retains captured rounds; an uncaptured
+new observations start blank. Workbook JSON retains captured rounds. An uncaptured
 next-task draft belongs to the separately saved teaching brief. Cold resume still
 requires preparing and rechecking that brief.
 

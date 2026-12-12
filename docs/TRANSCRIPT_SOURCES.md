@@ -28,7 +28,7 @@ short-caption search excerpts keep the offset next to the quote. Inspect the
 source in Book search to read the complete transcript or download the exact
 retained original. Collect it with other sources, add notes, save/resume the
 collection, and export a Markdown research brief containing the timed quotes.
-The original recording is not available through this import; use the offset in
+The original recording is not available through this import. Use the offset in
 your own player. Times are media offsets, not meeting dates or wall-clock times.
 
 The projection folds caption line wraps into spaces, decodes common entities,
@@ -36,24 +36,24 @@ and renders source text inertly inside a fence. WebVTT voice tags become
 `Speaker: text`. Common styling and inline karaoke timestamps are removed from
 the readable projection. Header metadata, cue IDs/settings, NOTE, STYLE and
 REGION blocks remain only in the original. Unrecognized inline tags remain
-literal text. Existing search snippets are limited to 220 code units; inspect
+literal text. Existing search snippets are limited to 220 code units. Inspect
 the source when a long cue's matching word falls beyond that excerpt.
 
 ## Supported local export shape
 
-- UTF-8, optional BOM; CRLF, LF or CR newlines. At most 1 MiB per file, 5,000
+- UTF-8, optional BOM. CRLF, LF or CR newlines. At most 1 MiB per file, 5,000
   cues, and 16,384 UTF-16 code units of payload per cue. Bytes are read before
   the file bound is checked.
 - WebVTT starts with `WEBVTT`, optional header text/metadata, then a blank line.
   Cues have an optional identifier, timing line, and nonempty payload, separated
   by blank lines. `MM:SS.mmm` and `HH:MM:SS.mmm` are supported. Hours are two
-  digits (00–99); minutes/seconds are 00–59, milliseconds are three digits.
+  digits (00–99). Minutes/seconds are 00–59, milliseconds are three digits.
   Cue layout settings are ignored. NOTE, STYLE and REGION blocks are skipped.
 - SRT cues have a numeric identifier, `HH:MM:SS,mmm --> HH:MM:SS,mmm`, and
   nonempty text, with blank lines between cues. SRT positioning extensions are
   unsupported. Textual speaker labels, such as `Mei:`, are retained.
 - Cue end must be after start. Overlap and non-chronological export order are
-  preserved; there is no sorting, deduplication or inferred chronology.
+  preserved. There is no sorting, deduplication or inferred chronology.
 - WebVTT voice spans (including voice classes), b/i/u/c/ruby/rt/lang styling,
   and inline timestamps are projected as plain text. SRT b/i/u tags are stripped.
   Supported named entities: amp, lt, gt, nbsp, lrm, rlm, quot, apos. Other
@@ -63,15 +63,15 @@ the source when a long cue's matching word falls beyond that excerpt.
 ## Repeat or repair an import
 
 Every import appends a new snapshot. Repeating the same export creates suffixed
-raw and page paths; previous versions stay untouched. There is no automatic
+raw and page paths. Previous versions stay untouched. There is no automatic
 merging of rolling captions, speaker matching, translation or diarization.
 
 Within the file bound, malformed timing, invalid UTF-8, unsupported control
 characters, empty payloads or cue-limit errors retain the original and report
 its path. No partial source page is created on parse failure, even if earlier
 cues were valid. Re-export or fix the input, then import again. Oversized files
-are rejected before retention. One operator/import at a time is supported;
-the existing multi-file index updates are not transactional.
+are rejected before retention. One operator/import at a time is supported.
+The existing multi-file index updates are not transactional.
 
 Speaker labels, timestamps and statements are supplied evidence, not verified
 identity, transcription accuracy or factual acceptance. Existing `accepted` /

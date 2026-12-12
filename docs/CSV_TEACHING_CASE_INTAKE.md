@@ -12,12 +12,12 @@ retaining the manual R597 rehearsal and R601 remembered-baseline workflows.
 2. Paste the complete bounded CSV text. Choose **Preview exact CSV cases**.
    Preview shows every parsed field as escaped JSON, so quotes, whitespace, CRLF
    and embedded line breaks remain inspectable. Semantic validation reports all
-   bounded row/field errors; malformed syntax reports the rejecting location.
+   bounded row/field errors. Malformed syntax reports the rejecting location.
    No cases change during preview, including when the CSV is invalid.
 3. Inspect the placement plan. **Import exact previewed cases** fills only wholly
    empty same-kind manual slots, then appends new cases with stable IDs. It never
    overwrites an authored field or a retained example. An invalid or over-capacity
-   batch is rejected atomically; no valid-looking subset is imported.
+   batch is rejected atomically. No valid-looking subset is imported.
 4. Edit the imported cases normally. An empty revised-output field is allowed at
    intake so a later correction can supply a fresh output. Comparison still needs
    both outputs, a useful case and an adverse case. Rehearse the revised guidance,
@@ -35,7 +35,7 @@ The header has exactly these seven case-sensitive fields in this exact order:
 kind,name,input,original,revised,required,forbidden
 ```
 
-- `kind`: exactly `useful` or `adverse`; these are operator labels.
+- `kind`: exactly `useful` or `adverse`. These are operator labels.
 - `name`: nonblank case name, at most 256 UTF-16 code units.
 - `input`, `original`: nonblank exact example and observed original output, each
   at most 8192 UTF-16 code units.
@@ -57,16 +57,16 @@ uncertainty",invented
 
 The parser supports one optional leading Unicode BOM, LF or CRLF record endings,
 a final record without a newline, quoted commas and multiline text, and doubled
-quotes (`""`) inside quoted fields. It preserves decoded fields exactly; it does
+quotes (`""`) inside quoted fields. It preserves decoded fields exactly. It does
 not normalize Unicode, trim values, synthesize checks, evaluate spreadsheet
 formulas, or execute markup. Formula-looking text is ordinary text. Fields with
 surrounding whitespace remain exact except fragment whitespace is rejected by
-contract. Embedded CRLF remains CRLF; literal checks use the existing line-list
+contract. Embedded CRLF remains CRLF. Literal checks use the existing line-list
 semantics. JSON display exposes the actual values without interpreting HTML.
 
-Rejecting cases include unknown, reordered, duplicated, extra or spaced headers;
-missing/extra fields; bare CR; unsupported ASCII controls (TAB is allowed); quotes
-inside unquoted fields; text after a closing quote; and unterminated quotations.
+Rejecting cases include unknown, reordered, duplicated, extra or spaced headers.
+Missing/extra fields. Bare CR. Unsupported ASCII controls (TAB is allowed). Quotes
+inside unquoted fields. Text after a closing quote, and unterminated quotations.
 Extra blank records are rejected instead of silently skipped. Inputs duplicated
 within the CSV or existing rehearsal are rejected under the same trimmed-input
 identity used by comparison. One terminal newline is permitted.
@@ -90,8 +90,8 @@ and verifies the exact preview and placement again before a single atomic change
 
 **Clear CSV intake** clears only the CSV text and preview, keeping cases and
 revision text. **Discard local rehearsal** retains ordinary revision fields,
-including already-staged text, as before. The CSV and rehearsal are tab-local;
-a browser reload or closed tab loses unsaved local work. No file bytes are loaded
+including already-staged text, as before. The CSV and rehearsal are tab-local.
+A browser reload or closed tab loses unsaved local work. No file bytes are loaded
 or uploaded by this paste-only intake, so it cannot attest that a copied CSV is
 identical to a source file or detect text omitted before the paste.
 
@@ -101,7 +101,7 @@ Imported examples, outputs and labels are operator-reported test observations.
 Literal checks do not establish a model run, factual review, generalized learning,
 customer outcome, or permission. Existing staging retains false
 `model_executed`, `factual_review_complete`, and `activation_authorized` flags.
-Remembered accepted-current baselines remain immutable and attributed; importing
+Remembered accepted-current baselines remain immutable and attributed. Importing
 new data never grants it retained-case status or new authority.
 
 This is a bounded authoring contribution toward MOONBOOK-UC05, MOONBOOK-F02/F03

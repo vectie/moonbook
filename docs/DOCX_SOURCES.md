@@ -3,7 +3,7 @@
 MoonBook ingests `.docx` files through MoonLeaf's DOCX reader and
 `TextDocument::plain_text()`. Headings, paragraphs, list text, and table-cell text
 join the ordinary source-page and lexical-query workflow. The source page keeps
-the reader's complete text projection rather than only the usual 24-line
+the reader's complete text projection instead of only the usual 24-line
 preview, so later sections and tables remain searchable. Matching query excerpts
 prefer the relevant extracted line over a general source summary.
 
@@ -23,8 +23,8 @@ workspace/
 ```
 
 The committed `moon.work` resolves `vectie/moonleaf` to `../moonleaf`. This feature
-uses Leaf commit `ce0e1ae60dc408e7a4489b6908fc3c830aaa3a3d`; there is no copied
-parser or change to Leaf. MoonBook's existing dependencies remain unchanged;
+uses Leaf commit `ce0e1ae60dc408e7a4489b6908fc3c830aaa3a3d`. There is no copied
+parser or change to Leaf. MoonBook's existing dependencies remain unchanged.
 Leaf brings its declared `hustcer/fzip@0.8.5` dependency.
 
 ```text

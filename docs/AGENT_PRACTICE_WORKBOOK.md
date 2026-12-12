@@ -13,8 +13,8 @@ tasks, learner labels and observations instead of overwriting the first pair.
 
 1. Select reviewed lessons, author an objective and a fresh task for every
    selected lesson, and recheck all teaching lessons. Choose **Start practice
-   from this teaching brief**. Starting requires the exact current capture;
-   it does not run a learner or send anything to a provider.
+   from this teaching brief**. Starting requires the exact current capture.
+   It does not run a learner or send anything to a provider.
 2. Enter an optional learner/session label. Conduct practice separately under
    the appropriate authorization, then paste each first response and response
    after feedback. Describe the observed difference and the next practice or
@@ -32,8 +32,8 @@ tasks, learner labels and observations instead of overwriting the first pair.
    operator reports, even if their lesson fields match the current host.
 5. **Download practice report Markdown** creates a readable review packet with
    the exact captured tasks, lesson context, both responses, feedback and next
-   practice. Historical report export is allowed without a current host match;
-   it makes no claim that guidance is still current at export. JSON is the
+   practice. Historical report export is allowed without a current host match.
+   It makes no claim that guidance is still current at export. JSON is the
    editable exact field representation. Check browser downloads before leaving.
 6. For a useful correction, open that lesson's current version history and use
    the existing revision, contrasting-case rehearsal and named-human review
@@ -43,11 +43,11 @@ tasks, learner labels and observations instead of overwriting the first pair.
 For an integrated transfer without reconstructing the task and observations,
 choose **Prepare practice N for correction**. The [practice correction workflow](PRACTICE_CORRECTIONS.md)
 opens matching history and explicitly adds an observed case to its existing
-revision rehearsal. Revised-guidance output starts blank; exact feedback and
+revision rehearsal. Revised-guidance output starts blank. Exact feedback and
 the after-feedback response remain visible source context.
 
 Save before **Discard local practice workbook**, which removes only the current
-tab's session. A second session cannot overwrite the first via Start; discard
+tab's session. A second session cannot overwrite the first via Start. Discard
 or explicit previewed replacement is required. Close/reload loses unsaved work.
 
 ## Portable contract and bounds
@@ -57,20 +57,20 @@ or explicit previewed replacement is required. Close/reload loses unsaved work.
 exercise, plus up to eleven sealed previous rounds with their own exact
 captures. Existing v1 files import as one current round and save as v2. The
 objective and every exercise must be nonblank. The inherited
-12-lesson and snapshot constraints apply. Learner label: 256 UTF-16 code units;
-each response, feedback and next-practice field: 16384 code units. Complete
+12-lesson and snapshot constraints apply. Learner label: 256 UTF-16 code units.
+Each response, feedback and next-practice field: 16384 code units. Complete
 JSON/imports/downloads: 1 MiB UTF-8. Unknown fields/schemas, unmatched Unicode
 surrogates, missing/extra rows and over-limit content are rejected without
 truncation. This is an editable report, not signed provenance or an authenticated
 runtime receipt. No credentials, raw record payloads or authority grants are
-added by capture; authored responses and retained guidance can still be private.
+added by capture. Authored responses and retained guidance can still be private.
 
 Invalid intake clears its replacement preview and keeps current observations.
 New edits invalidate older rendered callbacks, replacement previews and stale
 download-result messages. Failed downloads preserve the complete session and
 clean up temporary links/Blob URLs. Markdown fences exceed authored backtick
 runs, retaining markup as literal text. The app's displayed values use escaped
-text rather than executing response HTML.
+text instead of executing response HTML.
 
 ## Development evidence
 
@@ -79,7 +79,7 @@ with synthetic current lessons and operator observations. Eleven focused tests,
 89 existing learning regressions, JS checking and the real JS entrypoint build
 pass. Final `moon info` and `moon fmt` ran with the pinned toolchain and retained
 Rabbita 0.12.4 graph. The full UI aggregate still fails at the inherited missing
-native collection-wire fixture (`book_collection_archive_wbtest.mbt:153`); its
+native collection-wire fixture (`book_collection_archive_wbtest.mbt:153`). Its
 native evidence destination is also a prerequisite. No fixture was fabricated.
 
 This is a bounded authoring/output contribution toward outcome-linked memory

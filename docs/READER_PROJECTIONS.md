@@ -30,7 +30,7 @@ accepted MoonBook revision + evidence + review receipt
 These are not independent books. Every projection identifies the same stable
 book id and the same immutable canonical-source subject, revision, and digest.
 Each view then keeps its own artifact references and content-addressed
-projection identity. An unavailable projection is shown as unavailable; it
+projection identity. An unavailable projection is shown as unavailable. It
 never silently falls back to marketing copy, generic workspace metrics, or
 another audience level.
 
@@ -38,23 +38,23 @@ another audience level.
 
 MoonBook uses a nine-step reader loop:
 
-1. **Orient** — audience, prior knowledge, intended outcome, main message, why
+1. **Orient**: audience, prior knowledge, intended outcome, main message, why
    it matters, and next action.
-2. **Explain** — one concept per chunk, familiar words, active voice, and terms
+2. **Explain**: one concept per chunk, familiar words, active voice, and terms
    defined at first use.
-3. **Show** — a complete worked example with steps, reasons, and result.
-4. **Practice** — a related task that produces a useful artifact.
-5. **Self-explain** — a prompt asking why the steps work and where they fail.
-6. **Retrieve** — a closed-book checkpoint with a concealed answer.
-7. **Transfer** — a new situation that requires applying the concept.
-8. **Prove** — sources, claim status, contradictions, confidence, and
+3. **Show**: a complete worked example with steps, reasons, and result.
+4. **Practice**: a related task that produces a useful artifact.
+5. **Self-explain**: a prompt asking why the steps work and where they fail.
+6. **Retrieve**: a closed-book checkpoint with a concealed answer.
+7. **Transfer**: a new situation that requires applying the concept.
+8. **Prove**: sources, claim status, contradictions, confidence, and
    limitations.
-9. **Revisit** — a later retrieval checkpoint instead of assuming one reading
+9. **Revisit**: a later retrieval checkpoint instead of assuming one reading
    creates durable understanding.
 
 This method deliberately combines communication and learning requirements.
-Plain prose helps the reader enter the material; examples, retrieval, and
-transfer help the reader learn it; evidence lineage prevents simplification
+Plain prose helps the reader enter the material. Examples, retrieval, and
+transfer help the reader learn it. Evidence lineage prevents simplification
 from changing what the book actually knows.
 
 ## Projection Contract
@@ -66,10 +66,10 @@ sites expose the current projections and their readiness in
 
 All projections expose:
 
-- audience and assumed prior knowledge;
-- title, main message, why it matters, estimated effort, and next action;
+- audience and assumed prior knowledge.
+- title, main message, why it matters, estimated effort, and next action.
 - canonical source revision, source digest, evidence references, and review
-  status;
+  status.
 - readiness state with explicit missing requirements.
 
 Learn additionally requires a concept route, inline glossary, worked examples,
@@ -85,8 +85,8 @@ different version, digest, view, reviewer grant, or evidence set cannot be
 reused.
 
 `reader-state.json` includes the exact, content-addressed Bookkeeper candidate
-records under `review_candidates`. A site build only emits those candidates;
-it does not write to the Bookkeeper journal. A client or operator may persist
+records under `review_candidates`. A site build only emits those candidates.
+It does not write to the Bookkeeper journal. A client or operator may persist
 the canonical candidate first, review it through the existing governed
 Bookkeeper command, then persist and review the desired projection candidate:
 
@@ -105,14 +105,14 @@ replay-invalid receipts fail closed to a review-needed preview.
 The generator and reviewer should reject a reader projection when any of these
 are missing:
 
-- a specific reader contract (`general public` is not sufficient);
-- a one-to-three-sentence main message in the first screenful;
-- an explicit next action;
-- definitions for unfamiliar terms;
-- at least one worked example per core concept;
-- practice, self-explanation, retrieval, and transfer in each lesson;
-- source anchors for factual claims and visible important limitations;
-- the canonical revision/digest and review status;
+- a specific reader contract (`general public` is not sufficient).
+- a one-to-three-sentence main message in the first screenful.
+- an explicit next action.
+- definitions for unfamiliar terms.
+- at least one worked example per core concept.
+- practice, self-explanation, retrieval, and transfer in each lesson.
+- source anchors for factual claims and visible important limitations.
+- the canonical revision/digest and review status.
 - independent review that the simplified wording preserved the claim.
 
 Automated readability measurements are advisory diagnostics. They may flag
@@ -141,7 +141,7 @@ MoonClaw candidate generation
 
 MoonFlow may schedule the work. It does not author or accept content. MoonTown
 may animate agents researching or discussing a book. It consumes MoonBook's
-projection links and readiness; it does not own the book's learning model.
+projection links and readiness. It does not own the book's learning model.
 
 ## Methodology Sources
 
@@ -162,7 +162,7 @@ The MoonBook method is a product synthesis, informed by:
   on worked examples, connecting abstract and concrete representations,
   retrieval questions, explanatory prompts, and spaced learning.
 - [Roediger and Karpicke's retrieval-practice study](https://pubmed.ncbi.nlm.nih.gov/16507066/)
-  on improved delayed retention after testing rather than restudy alone.
+  on improved delayed retention after testing instead of restudy alone.
 - [The expertise-reversal review](https://pubmed.ncbi.nlm.nih.gov/21443379/)
   on changing guidance as learner expertise changes.
 

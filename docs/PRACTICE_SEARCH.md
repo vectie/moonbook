@@ -12,7 +12,7 @@ correction** to open the existing correction editor for that exact round/task.
 Continue with the normal version-history, rehearsal and review controls.
 
 Search never edits the workbook or marks learning accepted. An empty query
-shows no results; no semantic matching or effectiveness score is inferred.
-The search phrase is temporary UI state; save the ordinary workbook JSON to
+shows no results. No semantic matching or effectiveness score is inferred.
+The search phrase is temporary UI state. Save the ordinary workbook JSON to
 retain observations. Old guidance remains historical and must be rechecked
 before applying a correction. No provider is called.

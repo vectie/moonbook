@@ -55,14 +55,14 @@ http://<hostname>:<port>/apps/moonbook/
 ```
 
 The nested application receives app-local copies of `moonbook-ui-state.json`
-and `moonbook-ui-config.json`; its absolute `/api/bookkeeper/**` requests are
+and `moonbook-ui-config.json`. Its absolute `/api/bookkeeper/**` requests are
 handled by the same `moonbook serve` process and workspace. It is the existing
-domain-neutral Rabbita application—including the Bookkeeper lanes and governed
-human-review console—not a separate Bookkeeper frontend or runtime. Set
+domain-neutral Rabbita application, including the Bookkeeper lanes and governed
+human-review console, not a separate Bookkeeper frontend or runtime. Set
 `MOONBOOK_MODULE_ROOT` only when the executable cannot infer the MoonBook source
 checkout containing `ui/rabbita-book`. Non-wiki books receive a minimal,
-domain-neutral workspace snapshot rather than having wiki directories created
-as a side effect; their Bookkeeper projection remains live.
+domain-neutral workspace snapshot instead of having wiki directories created
+as a side effect. Their Bookkeeper projection remains live.
 
 ### `moon run cmd/main -- wiki init [root]`
 
@@ -581,7 +581,7 @@ Contains CLI dispatch. `main.mbt` stays small and routes subcommands to focused 
 
 ### `wiki/`
 
-Contains the first wiki-oriented subsystem. It currently handles workspace initialization, optional runtime extension scaffolding, one-source-at-a-time ingestion, wiki-first querying with private captures, review lifecycle commands, town-facing extension APIs, lint-style health checks, and shared internal helpers for workspace resolution plus maintenance-plan/review-page updates. Future deeper contradiction analysis should live here rather than inside the book driver or HTTP server packages.
+Contains the first wiki-oriented subsystem. It currently handles workspace initialization, optional runtime extension scaffolding, one-source-at-a-time ingestion, wiki-first querying with private captures, review lifecycle commands, town-facing extension APIs, lint-style health checks, and shared internal helpers for workspace resolution plus maintenance-plan/review-page updates. Future deeper contradiction analysis should live here instead of inside the book driver or HTTP server packages.
 
 Related architecture docs:
 
@@ -667,7 +667,7 @@ Created by `moonbook wiki init`:
 - `site/`
   optional repo-owned source website copied to `book/site/` during build and serve
 - `site/index.html`
-  landing page scaffold for the repo-owned source website; it should remain valid even before generated projections exist
+  landing page scaffold for the repo-owned source website. It should remain valid even before generated projections exist
 - `site/styles.css`
   expressive visual system for the repo-owned source website
 - `site/app.js`
@@ -791,7 +791,7 @@ single operator application. It loads generated workspace state from
 `moonbook-ui-state.json`, including the validated read-only Bookkeeper projection,
 and subscribes to rebuild-triggered live refresh when a serve-time event endpoint
 is available. `moonbook build` compiles and copies this existing application to
-`<build-dir>/apps/moonbook/`; `moonbook serve` exposes it at
+`<build-dir>/apps/moonbook/`. `moonbook serve` exposes it at
 `/apps/moonbook/` without replacing the rendered book root.
 
 ### `moonbook bookkeeper`
@@ -802,7 +802,7 @@ existing build/serve/wiki commands:
 These commands are an operator surface, not a Bookkeeper agent runtime.
 Bookkeeper agent work runs on MoonClaw, while the existing MoonBook Rabbita UI
 remains its visual operator surface. MoonClaw may invoke MoonFlow for generic
-durable orchestration; MoonFlow is an engine, not another agent.
+durable orchestration. MoonFlow is an engine, not another agent.
 
 The model-backed closed-loop entrypoint emits a snapshot-bound external
 proposal packet, refreshes the MoonBook-generated MoonClaw profile, and submits
@@ -819,7 +819,7 @@ moon run cmd/main -- bookkeeper moonclaw submit <root> <request.json> [--confirm
 ```
 
 `request.json` is resolved relative to `<root>` unless it is absolute. Its
-contract is `moonbook.bookkeeper.moonclaw-request.v1`; see
+contract is `moonbook.bookkeeper.moonclaw-request.v1`. See
 `docs/BOOKKEEPER_MOONCLAW_REQUEST.example.json`. The exact subject must already
 exist in the durable snapshot and must be either an outcome binding or a
 named-human accepted Three-Gap finding. The generated packet is stored under
@@ -836,7 +836,7 @@ through the deterministic MoonBook boundary:
 moonbook bookkeeper moonclaw ingest-result <root> <packet.json> <moonclaw-result.json>
 ```
 
-The result contract is `moonbook.bookkeeper.moonclaw-result.v1`; a complete
+The result contract is `moonbook.bookkeeper.moonclaw-result.v1`. A complete
 Three-Gap example is in `docs/BOOKKEEPER_MOONCLAW_RESULT.fixture.json`. Ingestion
 requires an exact packet id, packet binding digest, embedded snapshot digest,
 subject, stage, evidence set, producer, and `gpt-5.6-sol` model binding. It
@@ -844,7 +844,7 @@ accepts only the `three_gap_finding.v1` and `capability_proposal.v1` candidate
 schemas. The latter requires at least two exact named-human accepted source
 findings. A valid candidate becomes an immutable durable record with
 `requires_human_review=true` and immediately appears in Rabbita's review queue.
-Repeating identical input is idempotent; conflicting identity/version content
+Repeating identical input is idempotent. Conflicting identity/version content
 is rejected.
 
 Ingestion cannot install authority, accept a finding/proposal, fabricate a
@@ -899,6 +899,6 @@ is needed. See [Chapter connections](CHAPTER_CONNECTIONS.md).
 
 `moon run cmd/epub --target native -- <book-root>` exports an existing SUMMARY
 book to `<build-dir>/__moonbook/book.epub`. It does not invoke ordinary HTML
-builds. The thin `cmd/epub` entrypoint calls `driver/export_epub.mbt`; EPUB
+builds. The thin `cmd/epub` entrypoint calls `driver/export_epub.mbt`. EPUB
 packaging, XHTML conversion and resource rewriting live in cohesive `html/epub*`
 files. See [EPUB export](EPUB_EXPORT.md) for supported content and repair steps.

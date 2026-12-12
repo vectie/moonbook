@@ -13,16 +13,16 @@ examples in one comparison.
 2. Read the complete guidance and scope side by side. The guidance section shows
    exact added, removed and unchanged lines. Applicability and invalidation
    conditions have separate added/removed/unchanged lists. A scope change is not
-   labelled wider or safer automatically; the reviewer must interpret it.
+   labelled wider or safer automatically. The reviewer must interpret it.
 3. Read the author's reason, named review history, and original outcome and
    assessment references. An explicit predecessor link is labelled when the
    target records the baseline as its predecessor. Otherwise this is simply
-   your selected comparison; lexical version names do not establish chronology.
+   your selected comparison. Lexical version names do not establish chronology.
 4. Explore **Teaching experience across versions**. The saved single-example and
    contrasting-revision formats are connected through exact complete input text.
    Each pair shows the original recorded output under each version and that
-   version's required/forbidden literal fragments. A renamed case stays paired;
-   changed input, including whitespace, stays separate. An absent example means
+   version's required/forbidden literal fragments. A renamed case stays paired.
+   Changed input, including whitespace, stays separate. An absent example means
    only that this version's saved report does not contain it, not that behavior
    was forgotten. Unreadable reports remain a visible limitation.
 5. **Swap comparison direction** when examining an older accepted version as a
@@ -37,7 +37,7 @@ For example, a source-citation lesson can evolve to preserve a useful direct
 answer while adding an adverse example that refuses to promise a precise export
 hour the source never stated. Comparing the retained output and new uncertainty
 example makes that intended correction visible alongside its narrower source
-conditions, rather than inferring learning from a changed digest.
+conditions, instead of inferring learning from a changed digest.
 
 ## Preservation, bounds and interruptions
 
@@ -50,24 +50,24 @@ conditions, rather than inferring learning from a changed digest.
   are retained, but a version missing from refreshed history must be chosen again.
 - Detached controls bind the request generation and comparison revision. Changing
   a pair or starting a history refresh invalidates earlier callbacks. Downloads
-  capture the chosen report; repeated clicks while pending do not duplicate the
+  capture the chosen report. Repeated clicks while pending do not duplicate the
   request. Failures keep the pair, and an old completion cannot relabel a new pair.
 - Guidance alignment uses a longest-common-subsequence line comparison, bounded
   to 256 lines per side. Larger inputs retain complete before/after blocks. Lines
-  are exact, including Unicode, whitespace and CR characters; conditions compare
+  are exact, including Unicode, whitespace and CR characters. Conditions compare
   exact key/value pairs without interpreting them as policies.
 - JSON and HTML outputs are independently bounded to 1 MiB UTF-8. Oversize
   outputs are refused without truncation. Original records remain in history.
 - Exported fields are curated guidance, conditions, selected source/review
   references, reviewer summaries, author rationale and recorded examples. Unknown
   payload fields, grants and credentials are not included. Known fields can still
-  contain private authored text; share downloaded files only with intended readers.
+  contain private authored text. Share downloaded files only with intended readers.
 - HTML has no scripts or external resources and uses a restrictive content
   security policy. JSON is a captured report, not independently authenticated
   evidence. A named review does not make operator-reported output a fresh run,
   factual verification, generalized learning or a customer outcome.
 - Pair selection is tab-local and is not automatically persisted. A downloaded
-  report remains readable offline; it does not restore an editing session.
+  report remains readable offline. It does not restore an editing session.
 
 ## PRD contribution and qualification
 
@@ -88,5 +88,5 @@ release qualification is implied.
 The full UI aggregate remains a separate blocking gate. Its native collection
 fixture needs `MOONBOOK_COLLECTION_WIRE` and later `MOONBOOK_ARCHIVE_EVIDENCE`.
 An unset wire produces the known JSON EOF at
-`book_collection_archive_wbtest.mbt:153`; focused passes do not waive that gate.
+`book_collection_archive_wbtest.mbt:153`. Focused passes do not waive that gate.
 No fabricated fixture or substitute MoonLeaf dependency is supplied here.

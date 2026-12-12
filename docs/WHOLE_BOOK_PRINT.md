@@ -18,20 +18,20 @@ PDF generation and printer behavior belong to the browser and printer.
 - Chapters have unique section anchors. Heading IDs and footnote IDs receive a
   chapter prefix, so the same heading or footnote name in different chapters
   does not jump to the wrong chapter.
-- Relative links between rendered chapters become in-page jumps; both the
+- Relative links between rendered chapters become in-page jumps. Both the
   original `README.md` name and its generated `index.html` are recognized.
   Percent-encoded chapter paths (including spaces and Unicode) are recognized.
 - Links to the stripped leading chapter title remain usable.
 - Relative images and other local links are rebased from their chapter location
-  to the combined page. Keep the complete build folder with this HTML file;
-  images are referenced, not embedded. The existing renderer determines which
+  to the combined page. Keep the complete build folder with this HTML file.
+  Images are referenced, not embedded. The existing renderer determines which
   Markdown assets are copied.
 - External URLs, root-relative URLs and URL schemes keep their existing meaning.
   Query-bearing chapter links keep their query and open the ordinary page.
 - Each section retains its source path and an **Open chapter** link.
 
-The projection uses the existing Markdown renderer and raw-HTML trust model;
-it is not a sanitizer. Raw HTML IDs, `href`, and `src` attributes participate in
+The projection uses the existing Markdown renderer and raw-HTML trust model.
+It is not a sanitizer. Raw HTML IDs, `href`, and `src` attributes participate in
 rewriting. Comments and script/style bodies are left unchanged, as are escaped
 code examples. Arbitrary authored scripts, CSS selectors referring to old IDs,
 legacy named anchors, `srcset`, and other advanced embedded HTML may need
@@ -48,7 +48,7 @@ chapters is not factually verified by rendering or printing.
 
 `__moonbook/` is already reserved for generated reader tools. A chapter, asset,
 or configured 404 output colliding with that directory is rejected before
-rendering; rename the authored item. A missing SUMMARY source causes loading to
+rendering. Rename the authored item. A missing SUMMARY source causes loading to
 fail and leaves the preceding whole-book output and source content intact.
 
 ## Focused acceptance

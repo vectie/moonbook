@@ -4,7 +4,7 @@ This local workbench is inside the existing **Lesson version history → Revise
 this accepted version** editor. It is available only when that exact version is
 the single current, named-human accepted lesson. Legacy history with no single
 current choice still supports its ordinary revision and reviewed selection
-flows; choose a current version before using this workbench.
+flows. Choose a current version before using this workbench.
 
 ## Operator journey
 
@@ -38,14 +38,14 @@ flows; choose a current version before using this workbench.
 ## Limits and recovery
 
 Guidance, rationale, example input, and each output are limited to 8192 JavaScript
-UTF-16 code units. Case names are limited to 256; each literal fragment is limited
+UTF-16 code units. Case names are limited to 256. Each literal fragment is limited
 to 256. A fragment-list field is limited to 5140. Oversize input is rejected without
 truncation. Blank/duplicate fragments, repeated example inputs, malformed cases,
 and required fragments that contain a forbidden fragment are rejected.
 
 Drafts survive tab-local navigation, a failed save, and history refresh. Use
 [Save and resume correction](SAVED_CORRECTION_DRAFTS.md) to explicitly keep an
-unfinished browser-local copy across reload or tab closure; otherwise it is lost.
+unfinished browser-local copy across reload or tab closure. Otherwise it is lost.
 Resuming requires fresh matching accepted history and a new comparison/staging.
 Refreshing to changed current
 lesson/reviews, or editing revision guidance, scope, or reason outside the workbench,
@@ -64,8 +64,8 @@ change a different rehearsal.
 ## Evidence boundary
 
 The case labels, outputs, and explanation are operator reports. The only computation
-is case-sensitive literal inclusion/exclusion on supplied text. No model runs;
-there is no automatic causal attribution, factual verification, customer outcome,
+is case-sensitive literal inclusion/exclusion on supplied text. No model runs.
+There is no automatic causal attribution, factual verification, customer outcome,
 generalization claim, or authority grant. The saved reason retains exact supplied
 cases, original/revised guidance, fragment results, source lesson reference, and
 explicit false model-executed/factual-review/activation flags for human inspection.

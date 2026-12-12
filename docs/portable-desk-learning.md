@@ -2,7 +2,7 @@
 
 Desk's explicit **Accept learning** action can materialize one immutable Book-owned
 Markdown memory record. This uses the existing portable-agent memory layout and
-review-status reader; it does not change ingestion acceptance, source verification,
+review-status reader. It does not change ingestion acceptance, source verification,
 Bookkeeper evaluation/promotion, or the agent bundle schema.
 
 ## Canonical layout
@@ -17,7 +17,7 @@ filesystem name limits. The complete original ID is retained in provenance.
 Each file starts with a closed Markdown metadata block. `status: accepted` is the
 existing admission field. `lesson_kind` is one of `knowledge`, `preference`,
 `procedure`, or `capability`. The other metadata fields are `proposal_id`,
-`workspace_id`, `created_at`, and `decided_at`; string values are JSON-quoted YAML
+`workspace_id`, `created_at`, and `decided_at`. String values are JSON-quoted YAML
 scalars. The readable body names the lesson kind and includes the exact full detail
 and source. A final JSON block carries the existing
 `moondesk.learning-proposal.v1` record (without Desk's persistence receipt), which
@@ -31,8 +31,8 @@ and installation operations.
 
 `capability` means an accepted **capability idea**, never a provisioned tool,
 evaluated capability, `promoted` procedure, or activation permission. `preference`
-retains its explicit type; this bridge does not rewrite or prune `keeper/USER.md`.
-These immutable full lessons complement rather than replace bounded Keeper
+retains its explicit type. This bridge does not rewrite or prune `keeper/USER.md`.
+These immutable full lessons complement instead of replace bounded Keeper
 working/preference memory. No automatic native Town runtime hydration is implied.
 
 ## Commit and retry behavior
@@ -40,7 +40,7 @@ working/preference memory. No automatic native Town runtime hydration is implied
 Desk journals the original human decision before attempting the Book write. The
 same proposal ID always selects the same file. The complete file is written to a
 private temporary file, synced, then atomically renamed without replacement.
-An existing exact byte match is an idempotent success; different bytes, symlinks,
+An existing exact byte match is an idempotent success. Different bytes, symlinks,
 or an invalid target are a conflict/failure and are never overwritten. Temporary
 files live outside the exported memory trees.
 
@@ -58,7 +58,7 @@ Desk prompt learning remains based on accepted Desk records, including historica
 ones, as before.
 Suite-root learning also retains the existing propose/accept/reject and prompt
 behavior. Its accepted record reports `unsupported` for portable persistence and
-explains that a MoonBook must be selected for portable lessons; no Book file is
+explains that a MoonBook must be selected for portable lessons. No Book file is
 written and no saved-to-Book success is claimed.
 
 ## Export boundary
@@ -67,7 +67,7 @@ written and no saved-to-Book success is claimed.
 frontmatter reader admits these accepted `.md` files. Import restores the exact
 bytes and the existing bundle installation lineage. Candidate/rejected records
 are excluded. Existing export policies still apply, including secret-like content,
-machine-local root paths, and file-size exclusions; acceptance does not bypass
+machine-local root paths, and file-size exclusions. Acceptance does not bypass
 those policies or promise publication of every source string.
 
 ## Rehearsal-backed guidance for the next task

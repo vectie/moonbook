@@ -2,7 +2,7 @@
 
 Build a normal SUMMARY-based Book, then open a chapter page. Below its title,
 “On this page” lists that chapter’s rendered Markdown sections in source order.
-Select a section to jump to its heading. Tab reaches each link; Enter follows it.
+Select a section to jump to its heading. Tab reaches each link. Enter follows it.
 The disclosure can be collapsed and reopened with the browser’s native control.
 It works offline without JavaScript, storage, or a server.
 
@@ -14,19 +14,19 @@ moonbook build ./handbook
 The existing build route automatically includes the outline. No additional CLI
 flag or manual table of contents is needed. Edit the chapter’s Markdown and
 rebuild to refresh both text and section links. A chapter with no remaining
-Markdown headings has no outline; a duplicate leading chapter title is already
+Markdown headings has no outline. A duplicate leading chapter title is already
 removed by the renderer and is not listed again.
 
 Navigation labels use the renderer’s plain inline text, with HTML escaped rather
 than creating nested links or markup. UTF-8 fragment encoding supports Unicode.
-Heading levels are visually indented; skipped levels retain their real level.
+Heading levels are visually indented. Skipped levels retain their real level.
 Code fences, quoted paragraphs, reference definitions, footnotes and raw HTML
 headings do not become Markdown outline entries. This follows the existing
 renderer’s supported Markdown syntax, not a separate CommonMark implementation.
 An invisible heading receives the label “Untitled section.” Punctuation-only
 headings have a nonempty `section` target. Duplicate heading targets and clashes
 with generated numeric suffixes are disambiguated in source order. Ordinary
-existing slugs remain unchanged; previously ambiguous/empty slugs are corrected.
+existing slugs remain unchanged. Previously ambiguous/empty slugs are corrected.
 Hand-authored raw HTML IDs are outside the generated-heading uniqueness contract.
 
 The outline appears on ordinary chapter pages and is hidden for printing those
@@ -48,4 +48,4 @@ Run `verify.sh NEW_LABEL` from the round kit to repeat into a new evidence folde
 This is focused native rendering/API qualification. The root CLI, complete suite,
 interactive browser/keyboard behavior, EPUB export, live reload and other backends
 were not qualified in this round. The native disclosure/link behavior is provided
-by standard HTML; no browser automation was run.
+by standard HTML. No browser automation was run.

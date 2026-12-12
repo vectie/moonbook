@@ -15,11 +15,11 @@ factual correctness or demonstrate generalization from one example.
    assessment** (or the exact reviewed handoff source).
 2. Write **What should we do next time?** as concrete procedural guidance. Supply
    the applicability conditions and any invalidation conditions. The conditions
-   are checked exactly; topic similarity does not broaden them.
+   are checked exactly. Topic similarity does not broaden them.
 3. Open **Teach once · rehearse this correction**. Paste the fixed example input,
    original output and your corrected output for that same input. Add 1–20
    case-sensitive required text fragments, one per line. Line-end whitespace is
-   trimmed in the form; the retained outputs are not rewritten. Click **Try
+   trimmed in the form. The retained outputs are not rewritten. Click **Try
    correction on the same example**. The preview displays every before/after
    check. All corrected-output checks must pass and at least one original-output
    check must fail to save a rehearsal-backed proposal.
@@ -41,7 +41,7 @@ factual correctness or demonstrate generalization from one example.
    followed it or that a customer accepted the result. The trial example and its
    raw outputs are not added to the guidance-selection wire.
 7. To change guidance later, open its existing version history and prepare a
-   reviewed revision. Acceptance chooses the new version; new selections of the
+   reviewed revision. Acceptance chooses the new version. New selections of the
    old version fail. To roll back, choose an already accepted earlier version
    with **Choose or restore this accepted version as current**, give a reason,
    and complete its named-human review. A later Start can select that restored
@@ -56,12 +56,12 @@ The rehearsal does not introduce a second version ordering or a new review lane.
 - Editing guidance, scope or rehearsal fields invalidates the preview. A changed
   source binding also prevents saving until the rehearsal is repeated.
 - Repeated Save uses the same exact candidate identity and bytes. An interrupted
-  request leaves the draft and preview intact; retry is idempotent. Conflicting
+  request leaves the draft and preview intact. Retry is idempotent. Conflicting
   bytes at that identity are rejected. Use a new version or a new lesson rather
   than overwriting one already saved.
 - While Save is pending, edits, Clear and repeat submission do not race it.
 - **Clear rehearsal and keep lesson draft** removes only the unsaved example and
-  checks. Ordinary lesson saving stays available without a rehearsal; it cannot
+  checks. Ordinary lesson saving stays available without a rehearsal. It cannot
   silently discard nonempty rehearsal fields.
 - No candidate is selected for a run before named-human acceptance. Wrong scope,
   invalidation matches and superseded versions remain excluded by ordinary
@@ -81,12 +81,12 @@ POST `/api/bookkeeper/lessons/prepare-rehearsal` takes:
 - `required_text`: 1–20 unique, nonblank text fragments
 
 Each example/output is limited to 16,384 UTF-16 code units and each check to 512.
-Over-limit values are rejected rather than truncated. A passing candidate uses
+Over-limit values are rejected instead of truncated. A passing candidate uses
 `candidate_schema: outcome_lesson.rehearsed.v1` in the existing
 `DeliverableAcceptance` stage. Its payload contains the exact normal draft,
 complete rehearsal and server-computed result. Its digest therefore binds all
 three. Ordinary record admission and journal replay recompute the same expected
-record; a forged pass or mismatched duplicated lesson cannot be admitted.
+record. A forged pass or mismatched duplicated lesson cannot be admitted.
 
 The normal `moonbook.task-guidance-selection.v1` wire is unchanged. The selected
 lesson reference's digest binds the retained rehearsal without exporting it.

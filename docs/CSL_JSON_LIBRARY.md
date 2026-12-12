@@ -2,7 +2,7 @@
 
 Export selected references as CSL JSON from a reference manager, then import
 the saved local JSON file directly. Each item becomes a searchable Book source
-page; authors, abstracts, DOI/URL, structured dates and unfamiliar metadata stay
+page. Authors, abstracts, DOI/URL, structured dates and unfamiliar metadata stay
 available for inspection alongside the exact original export.
 
 A two-reference synthetic example is provided in
@@ -25,11 +25,11 @@ also work in [research collections](RESEARCH_COLLECTION.md).
 
 The format is a UTF-8 JSON array (optional BOM), containing 1–500 objects with
 a nonblank string title (at most 400 code units), a string or numeric `id`, and
-a nonblank string `type`. Other fields are retained intact as JSON data;
-structured author names and date-parts are not flattened or discarded.
+a nonblank string `type`. Other fields are retained intact as JSON data.
+Structured author names and date-parts are not flattened or discarded.
 This import does not apply a CSL style, interpret embedded HTML, fetch URLs,
 resolve DOIs or open attachments. JSON numeric spelling and whitespace in a
-page's pretty-printed metadata may differ; the retained raw file is byte-exact.
+page's pretty-printed metadata may differ. The retained raw file is byte-exact.
 
 Files up to 2 MiB are supported (read before the size check). Oversized input is
 rejected before retention. The raw export is retained under a unique
@@ -37,7 +37,7 @@ rejected before retention. The raw export is retained under a unique
 JSON or a malformed later reference leaves raw input available but creates no
 reference pages. Reimport creates new pages and a new raw snapshot, without
 merging, deduplicating or overwriting earlier entries. Duplicate IDs remain
-distinct records identified by ordinal. Run imports one at a time; an I/O
+distinct records identified by ordinal. Run imports one at a time. An I/O
 failure after parsing can leave some pages and is not a multi-file transaction.
 
 Every source page shows complete item JSON in inert fenced text, and links to
@@ -48,6 +48,6 @@ requirements and release gates are unchanged.
 
 Focused coverage: `wiki/csl_json_import_test.mbt` exercises the public API,
 two synthetic references, Unicode/nested metadata, search, exact retained
-bytes, repeat import and malformed-later-item behavior;
+bytes, repeat import and malformed-later-item behavior.
 `wiki/csl_json_parse_wbtest.mbt` covers the input shape. No external reference
 provider is contacted by these tests.

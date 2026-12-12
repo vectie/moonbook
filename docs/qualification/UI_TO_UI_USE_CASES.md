@@ -13,7 +13,7 @@ default example port: 4321
 
 There is no separate Bookkeeper application. MoonBook owns durable accepted
 knowledge, exact human review, and Three-Gap records. MoonClaw performs bounded
-agent work; MoonFlow orchestrates; neither may self-install reviewer authority.
+agent work. MoonFlow orchestrates. Neither may self-install reviewer authority.
 
 ## Prerequisites and launch
 
@@ -36,7 +36,7 @@ moon run --release cmd/main -- serve "$MB_QUAL" -n 127.0.0.1 -p 4321
 
 Reuse MoonFind's exact `MF_QUAL` for MB-02. MoonBook uses a release executable
 here because very large debug-native builds can exceed the AArch64 local-branch
-range; this does not change Bookkeeper semantics.
+range. This does not change Bookkeeper semantics.
 
 Open:
 
@@ -44,7 +44,7 @@ Open:
 http://127.0.0.1:4321/apps/moonbook/
 ```
 
-The rendered book remains at `/`; the operator application is mounted under
+The rendered book remains at `/`. The operator application is mounted under
 `/apps/moonbook/` by the same process and workspace.
 
 ## MB-01 — inspect one executable book
@@ -58,10 +58,10 @@ The rendered book remains at `/`; the operator application is mounted under
 
 Expected visible result:
 
-- one Rabbita application, not separate MoonBook/Bookkeeper apps;
+- one Rabbita application, not separate MoonBook/Bookkeeper apps.
 - lanes for deliverable acceptance, outcome binding, Three-Gap findings and
-  reviews, capability proposal/review, work orders, evaluation, and adoption;
-- empty lanes are visibly empty rather than fabricated.
+  reviews, capability proposal/review, work orders, evaluation, and adoption.
+- empty lanes are visibly empty instead of fabricated.
 
 ## MB-02 — receive a MoonFind outcome and stop at human review
 
@@ -84,10 +84,10 @@ Reload the MoonBook application.
 
 Expected visible result:
 
-- a new deliverable appears in **deliverable acceptance**;
-- status says it awaits human review;
-- the correlated `product.result` ingress is durable;
-- no Three-Gap finding or capability proposal is accepted yet;
+- a new deliverable appears in **deliverable acceptance**.
+- status says it awaits human review.
+- the correlated `product.result` ingress is durable.
+- no Three-Gap finding or capability proposal is accepted yet.
 - activation remains false.
 
 Primary evidence:
@@ -108,10 +108,10 @@ Run MB-02 before installing an authority grant.
 
 Expected visible result:
 
-- the UI says no active reviewer authority is installed;
+- the UI says no active reviewer authority is installed.
 - it instructs the operator to use
-  `moonbook bookkeeper authority install`;
-- the browser cannot invent or install authority;
+  `moonbook bookkeeper authority install`.
+- the browser cannot invent or install authority.
 - submission remains disabled or is rejected without mutation.
 
 ## MB-03 — exact named-human deliverable acceptance
@@ -157,8 +157,8 @@ In the UI:
 
 Expected visible result:
 
-- the exact deliverable shows accepted;
-- a named-human receipt is visible in the projection;
+- the exact deliverable shows accepted.
+- a named-human receipt is visible in the projection.
 - there are no external side effects.
 
 Replay the same MoonFind submission:
@@ -179,15 +179,15 @@ activation.
 
 Try one failure at a time in a disposable workspace:
 
-- change the selected record digest in the review draft;
-- use a reviewer id different from the installed grant;
-- set reviewer kind to `Agent`;
+- change the selected record digest in the review draft.
+- use a reviewer id different from the installed grant.
+- set reviewer kind to `Agent`.
 - reuse a mutation id with different content.
 
 Expected result:
 
-- the mutation is rejected with an exact issue;
-- the prior journal and projection remain intact;
+- the mutation is rejected with an exact issue.
+- the prior journal and projection remain intact.
 - replay reports the same durable truth.
 
 ## Failure recovery
@@ -197,7 +197,7 @@ Expected result:
 - Interrupted write: run
   `moon run --release cmd/main -- bookkeeper replay "$MB_QUAL"` and inspect
   replay issues.
-- Wrong submission version: restore the exact MoonFind artifact; do not patch
+- Wrong submission version: restore the exact MoonFind artifact. Do not patch
   journal records.
 - Missing authority: install a separately reviewed CLI grant. The UI must never
   add one.

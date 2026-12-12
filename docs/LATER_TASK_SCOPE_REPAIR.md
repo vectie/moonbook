@@ -6,7 +6,7 @@ MoonBook can now turn an operator-reported counterexample into an editable, revi
 
 1. In Bookkeeper, select a saved lesson and open its version history. Select the current, named-human accepted version.
 2. Open **Learn from a later-task failure · narrow lesson scope** and start a failure case.
-3. Supply the exact later task ID/version/digest, an evidence reference, the observed failure, and actual task conditions. No external evidence is fetched; these are unverified operator statements.
+3. Supply the exact later task ID/version/digest, an evidence reference, the observed failure, and actual task conditions. No external evidence is fetched. These are unverified operator statements.
 4. Choose a distinguishing condition actually present in that task, and an unused lesson version.
 5. Preview the complete new do-not-use conditions. Original required conditions and guidance remain unchanged.
 6. Stage the narrowed revision. The normal revision editor now contains the original lesson plus the additional exclusion and a structured reason retaining the task, observation and evidence reference.
@@ -24,14 +24,14 @@ The earlier rehearsal compares supplied before/after text, approach comparison c
 - Existing exclusions are preserved. Duplicate exclusion names require the ordinary revision editor because its broader meaning needs review.
 - History changes, request changes, changing selected versions, or another revision draft invalidate staging. Edits require a new preview.
 - All drafts are tab-local. Discarding deletes only the unsaved local failure case.
-- Each field is limited to 8,192 characters, with at most 40 unique task conditions; oversized data is rejected, never silently truncated.
+- Each field is limited to 8,192 characters, with at most 40 unique task conditions. Oversized data is rejected, never silently truncated.
 - Evidence references and observations are retained verbatim in the proposal reason with factual_review_complete=false and model_executed=false. The reference is not a verified linked outcome record.
 - Passing scope checks does not establish factual accuracy, causality, effectiveness on remaining tasks, RSI, or new authority. Host review remains mandatory.
 
 ## Evidence and gaps
 
-The focused runner executes the production JavaScript FFI planner directly with Node. Setting BOOK_MOON_CHECK=1 also checks the complete standalone Rabbita UI and runs compiled state/view integration and preserved scope/comparison/history tests with the pinned toolchain and cached exact dependency. It uses a private HOME/XDG and external target directory; no native build, provider, dependency update or browser is involved.
+The focused runner executes the production JavaScript FFI planner directly with Node. Setting BOOK_MOON_CHECK=1 also checks the complete standalone Rabbita UI and runs compiled state/view integration and preserved scope/comparison/history tests with the pinned toolchain and cached exact dependency. It uses a private HOME/XDG and external target directory. No native build, provider, dependency update or browser is involved.
 
-The default runner is cwd-independent: bash /absolute/r586/run-focused.sh [/absolute/source]. The compiled mode uses BOOK_MOON_CHECK=1 and optionally BOOK_TEST_ROOT=/absolute/path/under/r586. Reuse the existing focused-check directory for independent replay to avoid another build allocation. It recopies the chosen source, checks it, and runs tests; it does not rewrite the selected source. Formatting runs in that disposable check copy.
+The default runner is cwd-independent: bash /absolute/r586/run-focused.sh [/absolute/source]. The compiled mode uses BOOK_MOON_CHECK=1 and optionally BOOK_TEST_ROOT=/absolute/path/under/r586. Reuse the existing focused-check directory for independent replay to avoid another build allocation. It recopies the chosen source, checks it, and runs tests. It does not rewrite the selected source. Formatting runs in that disposable check copy.
 
 Real browser/layout/accessibility behavior, native host end-to-end persistence, live runtime/provider integration and release qualification remain unrun. Root workspace qualification remains blocked by unavailable MoonLeaf sources. No remote, Mac, release or production changes were made.

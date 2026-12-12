@@ -24,8 +24,8 @@ In the Book search UI, inspect the matching source to see attribution and use
 the existing retained-source download to recover the exact `.eml`. Collect the
 source, add research notes, save/resume the collection, or download its Markdown
 research brief. A brief contains the maintained source text, not attachment
-bytes. The retained original may contain addresses and private attachments;
-review it before sharing. Import does not authenticate senders or verify claims.
+bytes. The retained original may contain addresses and private attachments.
+Review it before sharing. Import does not authenticate senders or verify claims.
 Legacy `accepted` / `verified` metadata retains its existing interpretation.
 No accepted claim, review decision, or execution authority is created by MIME
 parsing.
@@ -39,14 +39,14 @@ parsing.
 - Folded headers, raw UTF-8 header values, and UTF-8/US-ASCII encoded words using
   `B` (base64) or `Q` encoding. Subject limit: 400 code units.
 - Multipart mixed, related, and alternative messages, including nested forms.
-  Alternative chooses the first inline plain-text body; other supported
+  Alternative chooses the first inline plain-text body. Other supported
   multipart forms join inline plain-text parts in message order.
 - At most 8 nested MIME levels, 64 total parts, 200 fields and 64 KiB of headers
   per part. Standard CRLF and LF line endings work.
 
 HTML alternatives, attachments (including named text parts), embedded messages,
 and unsupported non-plain MIME types are excluded from the projection. Their
-bytes stay in the original; no attachment extraction, link fetching, HTML
+bytes stay in the original. No attachment extraction, link fetching, HTML
 rendering, OCR, mailbox import, thread grouping, deduplication, signature
 verification or legacy charset conversion is added. MIME comments, RFC2231
 parameter continuations and unusual vendor encodings are not decoded. Export
@@ -59,9 +59,9 @@ malformed encoded words, invalid transfer encodings, broken MIME boundaries,
 ambiguous duplicate MIME/attribution fields, and messages with no readable
 inline plain-text body report an error containing the retained path. No partial
 source page is created on parse failure. Correct or re-export the input and
-import again; previous originals and source pages are not overwritten.
+import again. Previous originals and source pages are not overwritten.
 
 Imports append snapshots even for the same Message-ID. One operator/import at
-a time is supported. The existing multi-file wiki updates are not transactional;
-an I/O interruption after parsing can require inspecting the retained original
+a time is supported. The existing multi-file wiki updates are not transactional.
+An I/O interruption after parsing can require inspecting the retained original
 and retrying.
