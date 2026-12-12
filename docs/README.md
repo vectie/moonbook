@@ -3,6 +3,9 @@
 Start with the [product contract](PRODUCT_CONTRACT.md) for current maturity,
 Bookkeeper ownership, capability labels and release gates.
 
+- [What changed since we made this decision?](MOONBOOK_REVISITING_ANSWERS.md)
+  follows a staffing decision across two editions, a second approval and a
+  book copy. It proposes how to revisit assumptions and record outcomes.
 - [Save a question and review an answer](QUESTION_TO_DECISION_PLAN.md)
   covers private snapshots, explicit promotion and how to handle changed
   quantities with incomplete dates.
