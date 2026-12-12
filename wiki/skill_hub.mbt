@@ -183,10 +183,13 @@ async fn handle_skill_hub_request(
 }
 
 ///|
-async fn refresh_skill_hub_state(root : String) -> Unit {
+async fn refresh_skill_hub_state(
+  root : String,
+  roots~ : Array[SkillHubScanRoot] = skill_hub_scan_roots(root),
+) -> Unit {
   let started = @async.now().to_int()
   ensure_skill_hub_dirs(root)
-  let scan = collect_skill_hub_scan(root)
+  let scan = collect_skill_hub_scan(root, roots)
   let roots = scan.0
   let skills = scan.1
   let errors = scan.2
@@ -251,12 +254,13 @@ async fn refresh_skill_hub_state(root : String) -> Unit {
 ///|
 async fn collect_skill_hub_scan(
   root : String,
+  candidates : Array[SkillHubScanRoot],
 ) -> (Array[SkillHubRootStatus], Array[SkillHubRecord], Array[String]) {
   let statuses : Array[SkillHubRootStatus] = []
   let records : Array[SkillHubRecord] = []
   let errors : Array[String] = []
   let seen_dirs : Array[String] = []
-  for candidate in skill_hub_scan_roots(root) {
+  for candidate in candidates {
     if seen_dirs.contains(candidate.path) {
       continue
     }
@@ -652,7 +656,7 @@ async fn rollback_skill_hub_snapshot(
 
 ///|
 async fn watch_skill_hub(root : String) -> Unit {
-  let scan = collect_skill_hub_scan(root)
+  let scan = collect_skill_hub_scan(root, skill_hub_scan_roots(root))
   let watch_roots = skill_hub_watch_roots(scan.0, scan.1)
   if watch_roots.is_empty() {
     return
@@ -824,9 +828,12 @@ async fn open_skill_hub_browser(url : String) -> Unit {
 
 ///|
 async test "skill hub refresh writes state and debug files" {
-  let root = "/tmp/moonbook-skill-hub-\{@async.now().to_int()}"
+  let root = @fs.tmpdir(prefix="moonbook-skill-hub-")
+  defer @fs.rmdir(root, recursive=true)
   ignore(init_workspace(root))
-  refresh_skill_hub_state(root)
+  refresh_skill_hub_state(root, roots=[
+    { path: root + "/skills", category: "workspace", },
+  ])
   assert_true(@fsx.exists(skill_hub_state_path(root)))
   assert_true(@fsx.exists(skill_hub_debug_path(root)))
 }
