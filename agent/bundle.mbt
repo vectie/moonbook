@@ -141,11 +141,7 @@ fn agent_content_has_secret(content : Bytes) -> Bool {
 fn agent_review_status_for_path(path : String, content : Bytes) -> String {
   let text = @utf8.decode_lossy(content).to_lower()
   if path.has_prefix("wiki/") {
-    if text.contains("review_status: accepted") {
-      "accepted"
-    } else {
-      "pending-review"
-    }
+    @page_metadata.declared_status(@utf8.decode_lossy(content))
   } else if path.has_prefix("memory/procedures/") ||
     path.has_prefix("memory/beliefs/") {
     agent_memory_review_status(@utf8.decode_lossy(content))

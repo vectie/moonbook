@@ -1,4 +1,5 @@
 import {
+  "vectie/moonbook/internal/page_metadata",
   "vectie/moonbook/page_compare",
   "moonbitlang/async",
   "moonbitlang/async/fs",

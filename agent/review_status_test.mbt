@@ -179,3 +179,11 @@ async test "legacy text metadata is separate from documentation prose" {
     ),
   ])
 }
+
+///|
+async test "quoted wiki approval cannot grant portable export" {
+  agent_review_status_case_roundtrip("wiki-quotation", [
+    ("wiki/concepts/quoted.md", "---\nreview_status: pending-review\n---\nExample: review_status: accepted\n", false),
+    ("wiki/concepts/declared.md", "---\nreview_status: accepted\n---\nReviewed\n", true),
+  ])
+}

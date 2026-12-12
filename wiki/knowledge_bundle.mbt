@@ -33,7 +33,6 @@ fn escape_metadata_value(value : String) -> String {
 ///|
 pub async fn generate_knowledge_bundle(root : String) -> KnowledgeBundle {
   let workspace = workspace_paths(root)
-  normalize_knowledge_page_contracts(workspace)
   let summary = summarize_state(root)
   let health = report_health(root)
   let pages = collect_knowledge_pages(workspace)
@@ -61,49 +60,6 @@ fn current_epoch_millis_json_number() -> Double {
     abort("MoonBook timestamp exceeds exact JSON millisecond range")
   }
   millis.to_double()
-}
-
-///|
-/// Agent-authored durable pages may be substantively correct while omitting
-/// MoonBook's machine-readable envelope. Bundle generation is the canonical
-/// projection boundary, so normalize that deterministic metadata here instead
-/// of asking every model prompt to reproduce boilerplate perfectly.
-async fn normalize_knowledge_page_contracts(workspace : Paths) -> Unit {
-  let updated_at = @async.now().to_string()
-  for path in collect_markdown_pages(workspace.wiki_dir) {
-    let relative = relative_to_root(path, workspace.root)
-    if !(relative.has_prefix("wiki/sources/") ||
-      relative.has_prefix("wiki/entities/") ||
-      relative.has_prefix("wiki/concepts/") ||
-      relative.has_prefix("wiki/queries/") ||
-      relative.has_prefix("wiki/methods/")) {
-      continue
-    }
-    let original = @fsx.read_file(path)
-    let body = strip_moonbook_metadata_block(original)
-    let page_type = infer_moonbook_page_type(relative)
-    let title = detect_page_title(relative, body)
-    let summary = infer_page_summary(body)
-    let mut normalized_body = body.trim().to_owned()
-    if page_type == "source" && !normalized_body.contains("- Raw source: [") {
-      normalized_body = normalized_body +
-        "\n\n## Provenance\n\n- Raw source: [research evidence packet](../../raw/bootstrap/evidence-matrix.md)"
-    }
-    let normalized = moonbook_metadata_block(
-        page_type,
-        title,
-        summary,
-        infer_review_status(relative, original),
-        infer_page_source_quality(relative, original),
-        infer_page_tags(relative, page_type),
-        updated_at,
-      ) +
-      normalized_body +
-      "\n"
-    if normalized != original {
-      @fsx.write_to_file(path, normalized, create=0o644)
-    }
-  }
 }
 
 ///|
@@ -214,6 +170,8 @@ fn knowledge_page_record(
   let summary = infer_page_summary(body)
   let links = extract_knowledge_links(relative, body)
   let content_digest = executable_sha256(content)
+  let provenance = links.filter(link => link.has_prefix("wiki/sources/"))
+  if query_retained_reference(relative, content) is Some(raw) { provenance.push(raw) }
   {
     path: relative,
     moonbook_type,
@@ -225,12 +183,7 @@ fn knowledge_page_record(
     outbound_links: links,
     content_digest,
     revision: content_digest,
-    provenance_refs: links.filter(link => {
-      link.has_prefix("http://") ||
-      link.has_prefix("https://") ||
-      link.has_prefix("raw/") ||
-      link.has_prefix("wiki/sources/")
-    }),
+    provenance_refs: provenance,
     locations: [
       {
         workspace_path: relative,
@@ -254,12 +207,8 @@ fn knowledge_page_record(
 
 ///|
 fn strip_moonbook_metadata_block(content : String) -> String {
-  let trimmed = content.trim_start()
-  if !trimmed.has_prefix("---") {
-    return content
-  }
-  match trimmed[3:].find("\n---") {
-    Some(offset) => trimmed[3 + offset + 4:].to_owned()
+  match @page_metadata.header_end(content) {
+    Some(end) => content[end:].to_owned()
     None => content
   }
 }
@@ -305,24 +254,8 @@ fn infer_page_summary(content : String) -> String {
 }
 
 ///|
-fn infer_review_status(relative : String, content : String) -> String {
-  let lowered = content.to_lower()
-  if lowered.contains("review_status: accepted") {
-    "accepted"
-  } else if lowered.contains("review_status: rejected") ||
-    lowered.contains("status: `rejected`") {
-    "rejected"
-  } else if relative.contains("/reviews/pending") ||
-    lowered.contains("pending-review") ||
-    lowered.contains("pending_review") ||
-    lowered.contains("pending review") {
-    "pending-review"
-  } else if lowered.contains("status: `pending`") ||
-    lowered.contains("- status: `pending`") {
-    "pending-review"
-  } else {
-    "pending-review"
-  }
+fn infer_review_status(_relative : String, content : String) -> String {
+  @page_metadata.declared_status(content)
 }
 
 ///|
@@ -547,12 +480,17 @@ async test "knowledge bundle metadata fails closed for unauthenticated sources" 
     "# Private transcript\n\nThis source is private, incomplete, and unauthenticated.\n",
     create=0o644,
   )
-  ignore(generate_knowledge_bundle(root))
-  let normalized = @fsx.read_file(root + "/wiki/sources/private-transcript.md")
-  assert_true(normalized.contains("review_status: pending-review"))
-  assert_false(normalized.contains("review_status: accepted"))
-  assert_true(normalized.contains("source_quality: provisional"))
-  assert_false(normalized.contains("updated_at: -"))
+  let path = root + "/wiki/sources/private-transcript.md"
+  let original = @fsx.read_file(path)
+  let first = generate_knowledge_bundle(root)
+  @async.sleep(20)
+  let second = generate_knowledge_bundle(root)
+  assert_eq(@fsx.read_file(path), original)
+  let page = first.pages.iter().find_first(p => p.path == "wiki/sources/private-transcript.md").unwrap()
+  assert_eq(page.review_status, "pending-review")
+  assert_eq(page.source_quality, "provisional")
+  assert_true(page.provenance_refs.is_empty())
+  assert_true(second.pages.any(p => p.path == page.path && p.revision == page.revision))
 }
 
 ///|
