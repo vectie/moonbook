@@ -1,5 +1,7 @@
 # MoonBook
 
+[中文文档](README_CN.md)
+
 > **Platform product · local alpha.** Read the
 > [product contract](docs/PRODUCT_CONTRACT.md) for book ownership, the
 > Bookkeeper Three-Gap boundary, capability status and release gates.
