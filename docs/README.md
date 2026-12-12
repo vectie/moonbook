@@ -3,6 +3,8 @@
 Start with the [product contract](PRODUCT_CONTRACT.md) for current maturity,
 Bookkeeper ownership, capability labels and release gates.
 
+- [Can I still use this instruction?](MOONBOOK_NEXT_REVIEW.md) — follow-up
+  product review covering reopened claims, shared citations and watch retries.
 - [Review a source change](PASSAGE_REVIEW.md) and
   [phased implementation record](EVIDENCE_REVIEW_PLAN.md) — trace exact
   citations from one edition to the next and verify scoped corrections.
