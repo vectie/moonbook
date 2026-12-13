@@ -135,30 +135,17 @@ fn wiki_review_resolve_body(choice : WikiReviewChoice) -> Json {
 }
 
 ///|
-extern "js" fn request_wiki_review_json(
+fn request_wiki_review_json(
   method_ : String,
   url : String,
   body : String,
-) -> @js.Promise[@js.Value] =
-  #| async (method, url, body) => {
-  #|   const controller = new AbortController();
-  #|   const timeout = setTimeout(() => controller.abort(), 20000);
-  #|   try {
-  #|     const response = await fetch(url, {
-  #|       method,
-  #|       credentials: "same-origin",
-  #|       cache: "no-store",
-  #|       headers: { "Content-Type": "application/json" },
-  #|       body: method === "GET" ? undefined : body,
-  #|       signal: controller.signal,
-  #|     });
-  #|     return JSON.stringify({ ok: response.ok, status: response.status, body: await response.text() });
-  #|   } catch (error) {
-  #|     return JSON.stringify({ ok: false, status: 0, body: "", error: String(error) });
-  #|   } finally {
-  #|     clearTimeout(timeout);
-  #|   }
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridges.request_wiki_review_json(
+    @js.Value::cast_from(method_),
+    @js.Value::cast_from(url),
+    @js.Value::cast_from(body),
+  ).cast()
+}
 
 ///|
 async fn wiki_review_response(
@@ -309,33 +296,24 @@ fn wiki_review_effect_cmd(
 }
 
 ///|
-extern "js" fn wiki_review_url_hint(url : String) -> String =
-  #| (url) => {
-  #|   try { return new URL(url).searchParams.get("wiki_review") || ""; }
-  #|   catch (_) { return ""; }
-  #| }
+fn wiki_review_url_hint(url : String) -> String {
+  @bridges.wiki_review_url_hint(@js.Value::cast_from(url)).cast()
+}
 
 ///|
-extern "js" fn wiki_review_url_with_hint(
-  url : String,
-  review_id : String,
-) -> String =
-  #| (url, reviewId) => {
-  #|   try {
-  #|     const next = new URL(url);
-  #|     next.searchParams.set("wiki_review", reviewId);
-  #|     next.hash = "reviews";
-  #|     return next.href;
-  #|   } catch (_) { return url; }
-  #| }
+fn wiki_review_url_with_hint(url : String, review_id : String) -> String {
+  @bridges.wiki_review_url_with_hint(
+    @js.Value::cast_from(url),
+    @js.Value::cast_from(review_id),
+  ).cast()
+}
 
 ///|
-extern "js" fn wiki_review_browser_url() -> String =
-  #| () => typeof window === "undefined" ? "" : window.location.href
+fn wiki_review_browser_url() -> String {
+  @bridges.wiki_review_browser_url().cast()
+}
 
 ///|
-extern "js" fn write_wiki_review_browser_url(url : String) -> Unit =
-  #| (url) => {
-  #|   try { window.history.replaceState(window.history.state, "", url); document.getElementById("reviews")?.scrollIntoView?.(); }
-  #|   catch (_) { /* Readback still works in the current page if URL hints are unavailable. */ }
-  #| }
+fn write_wiki_review_browser_url(url : String) -> Unit {
+  @bridges.write_wiki_review_browser_url(@js.Value::cast_from(url)) |> ignore
+}

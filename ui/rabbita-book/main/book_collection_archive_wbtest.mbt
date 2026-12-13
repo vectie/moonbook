@@ -131,19 +131,25 @@ test "portable collection invalid archives keep existing work and imported text 
 }
 
 ///|
-extern "js" fn archive_write_evidence(
+fn archive_write_evidence(
   archive : String,
   brief : String,
-) -> @js.Promise[@js.Value] =
-  #| async (archive,brief)=>{const root=process.env.MOONBOOK_ARCHIVE_EVIDENCE;if(!root)throw new Error("evidence path required");const fs=await import("node:fs/promises");await fs.writeFile(root+"/portable-collection.json",archive);await fs.writeFile(root+"/resumed-brief.md",brief);return true;}
+) -> @js.Promise[@js.Value] {
+  @fixtures.archive_write_evidence(
+    @js.Value::cast_from(archive),
+    @js.Value::cast_from(brief),
+  ).cast()
+}
 
 ///|
-extern "js" fn archive_file_capture_start(text : String) -> Unit =
-  #| text=>{globalThis.__archiveOldDocument=globalThis.document;globalThis.document={createElement(tag){if(tag!=="input")throw new Error("expected file input");return {files:[{size:new TextEncoder().encode(text).length,text:async()=>text}],click(){queueMicrotask(()=>this.onchange());}};}};}
+fn archive_file_capture_start(text : String) -> Unit {
+  @fixtures.archive_file_capture_start(@js.Value::cast_from(text)) |> ignore
+}
 
 ///|
-extern "js" fn archive_file_capture_finish() -> Unit =
-  #| ()=>{globalThis.document=globalThis.__archiveOldDocument;delete globalThis.__archiveOldDocument;}
+fn archive_file_capture_finish() -> Unit {
+  @fixtures.archive_file_capture_finish() |> ignore
+}
 
 ///|
 async test "portable collection actual native inspection save Blob reopen resume and edit" {

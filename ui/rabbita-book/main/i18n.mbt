@@ -197,18 +197,27 @@ fn interface_message(
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_interface_locale() -> String = "()=>{let stored=null;try{const cookie=document.cookie.match(/(?:^|; )moonsuite_interface_locale=([^;]+)/);stored=cookie?decodeURIComponent(cookie[1]):localStorage.getItem('moonsuite.interfaceLocale')}catch(_){}const raw=!stored||stored==='system'?(globalThis.navigator?.languages?.[0]||globalThis.navigator?.language||'en-US'):stored;return /^(zh(?:-|_)(?:Hans|CN|SG)|zh$)/i.test(raw)?'zh-Hans':'en-US'}"
+fn browser_interface_locale() -> String {
+  @bridges.browser_interface_locale().cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn persist_browser_interface_locale(locale : String) = "(locale)=>{try{document.cookie='moonsuite_interface_locale='+encodeURIComponent(locale)+'; Path=/; Max-Age=31536000; SameSite=Lax';localStorage.setItem('moonsuite.interfaceLocale',locale)}catch(_){}document.documentElement.lang=locale;document.documentElement.dir='ltr'}"
+fn persist_browser_interface_locale(locale : String) -> Unit {
+  @bridges.persist_browser_interface_locale(@js.Value::cast_from(locale))
+  |> ignore
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn use_browser_system_locale() = "()=>{try{document.cookie='moonsuite_interface_locale=system; Path=/; Max-Age=31536000; SameSite=Lax';localStorage.setItem('moonsuite.interfaceLocale','system')}catch(_){}const raw=globalThis.navigator?.languages?.[0]||globalThis.navigator?.language||'en-US';document.documentElement.lang=/^(zh(?:-|_)(?:Hans|CN|SG)|zh$)/i.test(raw)?'zh-Hans':'en-US';document.documentElement.dir='ltr'}"
+fn use_browser_system_locale() -> Unit {
+  @bridges.use_browser_system_locale() |> ignore
+}
 
 ///|
-extern "js" fn browser_system_locale() -> String = "()=>/^(zh(?:-|_)(?:Hans|CN|SG)|zh$)/i.test(globalThis.navigator?.languages?.[0]||globalThis.navigator?.language||'en-US')?'zh-Hans':'en-US'"
+fn browser_system_locale() -> String {
+  @bridges.browser_system_locale().cast()
+}
 
 ///|
 fn initial_interface_locale() -> InterfaceLocale {

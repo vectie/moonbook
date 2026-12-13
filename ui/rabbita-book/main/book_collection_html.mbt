@@ -184,15 +184,6 @@ fn book_collection_html(state : BookCollectionState) -> String {
 }
 
 ///|
-extern "js" fn book_collection_html_download(
-  text : String,
-) -> @js.Promise[@js.Value] =
-  #| async text => {
-  #|   const blob = new Blob([text], {type:"text/html;charset=utf-8"});
-  #|   const url = URL.createObjectURL(blob); let link;
-  #|   try {
-  #|     link=document.createElement("a"); link.href=url; link.download="moonbook-research-brief.html";
-  #|     document.body.appendChild(link); link.click();
-  #|   } finally { try { link?.remove(); } finally { setTimeout(()=>URL.revokeObjectURL(url),1000); } }
-  #|   return "Offline HTML brief download requested. Check your browser downloads. Save JSON separately to resume editing and retain history.";
-  #| }
+fn book_collection_html_download(text : String) -> @js.Promise[@js.Value] {
+  @bridges.book_collection_html_download(@js.Value::cast_from(text)).cast()
+}

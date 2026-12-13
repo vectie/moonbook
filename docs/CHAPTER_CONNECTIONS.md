@@ -95,7 +95,7 @@ shared tag scanner used by whole-book rendering.
 API, exact source preservation, deterministic repeat builds, editing and
 retargeting, missing-entry output preservation, and reserved output collisions.
 Set `MOONBOOK_CONNECTIONS_EVIDENCE` to retain the synthetic pilot book and both
-before/after projections. `scripts/inspect-chapter-connections.py <evidence>`
+before/after projections. `moon run cmd/verify -- connections EVIDENCE`
 parses those actual outputs, verifies the complete expected graph and four
 reverse panels, and resolves every generated connection link and fragment.
 These checks do not establish visual/browser, live server, deployment or full

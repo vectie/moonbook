@@ -36,8 +36,9 @@ fn product_ui_step(model : Model, action : ProductOutcomeMsg) -> Model {
 }
 
 ///|
-extern "js" fn product_test_picker_failure(restore : Bool) =
-  #| restore => {if(restore){globalThis.document=globalThis.__productPickerDocument;delete globalThis.__productPickerDocument;return}globalThis.__productPickerDocument=globalThis.document;globalThis.document={createElement:()=>({files:[{size:10,text:async()=>{throw Error('fixture file became unreadable')}}],click(){queueMicrotask(()=>this.onchange())}})}}
+fn product_test_picker_failure(restore : Bool) -> Unit {
+  @fixtures.product_test_picker_failure(@js.Value::cast_from(restore)) |> ignore
+}
 
 ///|
 async test "product file read rejection settles the picker and allows retry" {

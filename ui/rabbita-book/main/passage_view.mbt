@@ -498,5 +498,6 @@ fn passage_panel(
 }
 
 ///|
-extern "js" fn watch_time(ms : String) -> String =
-  #| ms => new Date(Number(ms)).toLocaleString()
+fn watch_time(ms : String) -> String {
+  @bridges.watch_time(@js.Value::cast_from(ms)).cast()
+}

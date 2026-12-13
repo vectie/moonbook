@@ -13,7 +13,7 @@ progressive disclosure, not a security boundary.
 Static preview:
 
 ```sh
-python3 -m http.server 4390 --bind 127.0.0.1 --directory COURSEBOOK_ROOT
+COURSEBOOK_ENABLE_PET=0 COURSEBOOK_HOST=127.0.0.1 COURSEBOOK_PORT=4390 node COURSEBOOK_ROOT/server.mjs
 ```
 
 Preview with the optional MoonClaw pet:

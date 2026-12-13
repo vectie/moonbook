@@ -377,9 +377,15 @@ fn product_outcome_can_defer(model : Model) -> Bool {
 }
 
 ///|
-extern "js" fn product_outcome_pick_file() -> @js.Promise[@js.Value] =
-  #| () => new Promise((resolve,reject) => {const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.onchange=async()=>{try{const f=input.files?.[0];resolve(f&&f.size<=16777216?await f.text():'')}catch(error){reject(error)}};input.oncancel=()=>resolve('');input.click()})
+fn product_outcome_pick_file() -> @js.Promise[@js.Value] {
+  @bridges.product_outcome_pick_file().cast()
+}
 
 ///|
-extern "js" fn product_outcome_download(text : String, name : String) =
-  #| (text,name) => {const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+fn product_outcome_download(text : String, name : String) -> Unit {
+  @bridges.product_outcome_download(
+    @js.Value::cast_from(text),
+    @js.Value::cast_from(name),
+  )
+  |> ignore
+}

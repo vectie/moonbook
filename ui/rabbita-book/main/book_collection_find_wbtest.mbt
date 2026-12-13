@@ -114,13 +114,19 @@ test "finder scope counts history positions duplicates and nonmutation" {
 }
 
 ///|
-extern "js" fn find_write_evidence(
+fn find_write_evidence(
   before : String,
   html : String,
   restored : String,
   brief : String,
-) -> @js.Promise[@js.Value] =
-  #| async (before, html, restored, brief) => { const root=process.env.MOONBOOK_FIND_EVIDENCE;if(!root)return false;const fs=await import("node:fs/promises");for(const [name,data] of Object.entries({"collection.json":before,"matching-history.html":html,"recovered-collection.json":restored,"recovered-brief.md":brief}))await fs.writeFile(root+"/"+name,data);return true; }
+) -> @js.Promise[@js.Value] {
+  @fixtures.find_write_evidence(
+    @js.Value::cast_from(before),
+    @js.Value::cast_from(html),
+    @js.Value::cast_from(restored),
+    @js.Value::cast_from(brief),
+  ).cast()
+}
 
 ///|
 test "find scans the complete text budget and all 60 original positions" {

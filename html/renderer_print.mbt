@@ -59,7 +59,7 @@ fn whole_book_page(context : RenderContext) -> String {
     $|<nav class="toolbar" aria-label="Book tools"><a href="../index.html">Back to book</a><a href="search.html">Search this Book</a><button id="print-book" type="button" hidden>Print / Save PDF</button></nav>
     $|<header><h1>\{title}</h1><p>Whole book · \{count} chapters in book order</p><p class="screen-only">Read every rendered chapter here, or use your browser’s Print command to print or save a PDF. Rebuild after source changes. Keep the complete build folder for local images and chapter links. This projection does not change or verify the source.</p></header>
     $|<nav class="book-contents" aria-label="Whole book contents"><h2>Contents</h2><ol>\{contents}</ol></nav><main>\{body}</main>
-    $|<script id="whole-book-print-script">(function(){const printButton=document.getElementById("print-book");printButton.hidden=false;printButton.addEventListener("click",()=>window.print());})();</script>
+    $|<script id="whole-book-print-script">\{print_bundle}</script>
     $|</body></html>
   page
 }

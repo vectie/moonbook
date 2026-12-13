@@ -239,11 +239,6 @@ fn question_panel(
 }
 
 ///|
-extern "js" fn download_decision_text(text : String) -> Unit =
-  #| text => {
-  #|   const url = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
-  #|   const a = document.createElement("a");
-  #|   a.href=url; a.download="moonbook-decision.txt";
-  #|   document.body.appendChild(a);
-  #|   try { a.click() } finally { a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000) }
-  #| }
+fn download_decision_text(text : String) -> Unit {
+  @bridges.download_decision_text(@js.Value::cast_from(text)) |> ignore
+}

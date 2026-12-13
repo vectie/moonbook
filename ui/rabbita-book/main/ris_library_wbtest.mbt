@@ -1,17 +1,18 @@
 ///|
-extern "js" fn ris_collection_wire() -> @js.Promise[@js.Value] =
-  #| async () => { const dir=globalThis.process?.env?.MOONBOOK_RIS_EVIDENCE; return dir ? await (await import('node:fs/promises')).readFile(dir+'/ris-http-wire.json','utf8') : ''; }
+fn ris_collection_wire() -> @js.Promise[@js.Value] {
+  @fixtures.ris_collection_wire().cast()
+}
 
 ///|
-extern "js" fn ris_collection_save(
+fn ris_collection_save(
   brief : String,
   archive : String,
-) -> @js.Promise[@js.Value] =
-  #| async (brief, archive) => {
-  #|   const dir=globalThis.process?.env?.MOONBOOK_RIS_EVIDENCE;
-  #|   if (dir) { const fs=await import('node:fs/promises'); await fs.writeFile(dir+'/ris-research-brief.md',brief); await fs.writeFile(dir+'/ris-collection.json',archive); }
-  #|   return true;
-  #| }
+) -> @js.Promise[@js.Value] {
+  @fixtures.ris_collection_save(
+    @js.Value::cast_from(brief),
+    @js.Value::cast_from(archive),
+  ).cast()
+}
 
 ///|
 async test "RIS native library citations become a resumable research collection and exact Markdown download" {

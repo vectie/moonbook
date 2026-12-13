@@ -1,18 +1,9 @@
 ///|
 /// This production preview runs literal checks on supplied text only. The Book
 /// host independently recomputes them before immutable journal admission.
-extern "js" fn lesson_rehearsal_preview_json(text : String) -> String =
-  #| text => {
-  #|   try {
-  #|     const value = JSON.parse(text), strings = [value.example_input, value.baseline_output, value.corrected_output], required = value.required_text;
-  #|     if (value.contract_version !== 'moonbook.outcome-lesson-rehearsal.v1' || strings.some(s => typeof s !== 'string' || !s.trim()) || !Array.isArray(required) || required.length < 1 || required.length > 20) throw Error('Rehearsal needs one example, two supplied outputs, and 1 to 20 literal checks');
-  #|     if (strings.some(s => s.length > 16384)) throw Error('Rehearsal text exceeds 16384 characters; no content was truncated');
-  #|     if (required.some(s => typeof s !== 'string' || !s.trim() || s.length > 512) || new Set(required).size !== required.length) throw Error('Literal checks must be non-blank, unique, and at most 512 characters');
-  #|     const checks = required.map(text => ({text, baseline_passed: value.baseline_output.includes(text), corrected_passed: value.corrected_output.includes(text)}));
-  #|     const before = checks.filter(c => c.baseline_passed).length, after = checks.filter(c => c.corrected_passed).length;
-  #|     return JSON.stringify({contract_version:'moonbook.outcome-lesson-rehearsal-result.v1', evaluation_kind:'operator_supplied_literal_rehearsal', checks, baseline_passed:before, corrected_passed:after, total:checks.length, improved:after === checks.length && before < after, model_executed:false, activation_authorized:false});
-  #|   } catch (error) { return JSON.stringify({error:String(error.message || error)}); }
-  #| }
+fn lesson_rehearsal_preview_json(text : String) -> String {
+  @bridges.lesson_rehearsal_preview_json(@js.Value::cast_from(text)).cast()
+}
 
 ///|
 fn lesson_rehearsal_request(

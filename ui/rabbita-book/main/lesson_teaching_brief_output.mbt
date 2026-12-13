@@ -2,8 +2,22 @@
 /// Use a fence longer than every authored backtick run. Retained text remains
 /// literal, including Markdown/HTML-looking examples, rather than instructions
 /// to a Markdown renderer. Exact editable bytes also live in the companion JSON.
-extern "js" fn lesson_teaching_block(text : String) -> String =
-  #| text => { let width=3,run=0;for(let i=0;i<text.length;i++){if(text.charCodeAt(i)===96){run++;if(run>=width)width=run+1;}else run=0;}const fence='`'.repeat(width);return fence+'text\n'+text+'\n'+fence+'\n'; }
+fn lesson_teaching_block(text : String) -> String {
+  let mut width = 3
+  let mut run = 0
+  for ch in text {
+    if ch == '`' {
+      run += 1
+      if run >= width {
+        width = run + 1
+      }
+    } else {
+      run = 0
+    }
+  }
+  let fence = "`".repeat(width)
+  fence + "text\n" + text + "\n" + fence + "\n"
+}
 
 ///|
 fn lesson_teaching_markdown(draft : LessonTeachingBrief) -> String {
@@ -97,14 +111,12 @@ fn lesson_teaching_markdown(draft : LessonTeachingBrief) -> String {
 }
 
 ///|
-extern "js" fn lesson_teaching_download(
+fn lesson_teaching_download(
   text : String,
   markdown : Bool,
-) -> @js.Promise[@js.Value] =
-  #| async (text, markdown) => {
-  #|   const blob=new Blob([text],{type:markdown?'text/markdown;charset=utf-8':'application/json;charset=utf-8'});
-  #|   const url=URL.createObjectURL(blob);let link;
-  #|   try{link=document.createElement('a');link.href=url;link.download=markdown?'moonbook-agent-teaching-brief.md':'moonbook-agent-teaching-brief.json';document.body.appendChild(link);link.click();}
-  #|   finally{try{link?.remove();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}
-  #|   return markdown?'Agent teaching brief download requested. Check browser downloads. No learner was run.':'Editable teaching-brief JSON download requested. Check browser downloads before leaving this tab.';
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridges.lesson_teaching_download(
+    @js.Value::cast_from(text),
+    @js.Value::cast_from(markdown),
+  ).cast()
+}

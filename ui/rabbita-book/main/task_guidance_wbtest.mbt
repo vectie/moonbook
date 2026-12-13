@@ -140,39 +140,41 @@ test "task guidance cancellation ignores late results and cannot cancel unrelate
 }
 
 ///|
-extern "js" fn guidance_test_browser(
-  text : String,
-  mode : Int32,
-) -> LessonReceiverBrowser =
-  #| (text,mode) => {
-  #|   const listeners=new Set(),timers=new Map();let serial=0;
-  #|   const browser={location:{origin:'https://book.example',search:'?proj_guidance_source=https%3A%2F%2Fproj.example&proj_guidance_nonce=guidance-nonce'},test:{text,mode,sent:[],listeners,timers},setTimeout:fn=>{timers.set(++serial,fn);return serial;},clearTimeout:id=>timers.delete(id),addEventListener:(kind,fn)=>{if(kind==='message')listeners.add(fn);},removeEventListener:(kind,fn)=>listeners.delete(fn)};
-  #|   const dispatch=e=>[...listeners].forEach(fn=>fn(e));browser.test.dispatch=dispatch;
-  #|   browser.opener={closed:false,postMessage:(data,origin)=>{browser.test.sent.push({data,origin});if(data.kind==='moonbook.guidance-ready.v1'){
-  #|     const payload=browser.test.text,base={source:browser.opener,origin:'https://proj.example',data:{kind:'moonproj.guidance-query.v1',nonce:'guidance-nonce',payload}};
-  #|     dispatch({...base,source:{}});dispatch({...base,origin:'https://other.example'});dispatch({...base,data:{...base.data,nonce:'wrong'}});if(browser.test.mode!==1)dispatch(base);
-  #|   }else if(data.kind==='moonbook.guidance-selection.v1'&&browser.test.mode!==2){dispatch({source:browser.opener,origin:'https://proj.example',data:{kind:'moonproj.guidance-received.v1',nonce:'guidance-nonce',payload:data.payload+'wrong'}});dispatch({source:browser.opener,origin:'https://proj.example',data:{kind:'moonproj.guidance-received.v1',nonce:'guidance-nonce',payload:data.payload}});}}};return browser;
-  #| }
+fn guidance_test_browser(text : String, mode : Int32) -> LessonReceiverBrowser {
+  @fixtures.guidance_test_browser(
+    @js.Value::cast_from(text),
+    @js.Value::cast_from(mode),
+  ).cast()
+}
 
 ///|
-extern "js" fn guidance_test_browser_change(
+fn guidance_test_browser_change(
   browser : LessonReceiverBrowser,
   mode : String,
-) =
-  #| (b,mode)=>{if(mode==='url')b.location.search='?proj_guidance_source=https%3A%2F%2Fother.example&proj_guidance_nonce=guidance-nonce';else if(mode==='opener')b.opener={closed:false,postMessage(){throw Error('wrong opener')}};else if(mode==='timeout')for(const fn of [...b.test.timers.values()])fn();}
+) -> Unit {
+  @fixtures.guidance_test_browser_change(
+    @js.Value::cast_from(browser),
+    @js.Value::cast_from(mode),
+  )
+  |> ignore
+}
 
 ///|
-extern "js" fn guidance_test_browser_counts(
-  browser : LessonReceiverBrowser,
-) -> String =
-  #| b=>JSON.stringify({sent:b.test.sent.length,listeners:b.test.listeners.size,timers:b.test.timers.size})
+fn guidance_test_browser_counts(browser : LessonReceiverBrowser) -> String {
+  @fixtures.guidance_test_browser_counts(@js.Value::cast_from(browser)).cast()
+}
 
 ///|
-extern "js" fn guidance_test_browser_ack(
+fn guidance_test_browser_ack(
   browser : LessonReceiverBrowser,
   text : String,
-) =
-  #| (b,text)=>b.test.dispatch({source:b.__moonbookGuidanceSession?.opener,origin:'https://proj.example',data:{kind:'moonproj.guidance-received.v1',nonce:'guidance-nonce',payload:text}})
+) -> Unit {
+  @fixtures.guidance_test_browser_ack(
+    @js.Value::cast_from(browser),
+    @js.Value::cast_from(text),
+  )
+  |> ignore
+}
 
 ///|
 async test "task guidance production bridge binds source nonce destination and cancels cleanly" {
@@ -266,34 +268,36 @@ async test "task guidance production bridge binds source nonce destination and c
 }
 
 ///|
-extern "js" fn guidance_wire_read() -> @js.Promise[@js.Value] =
-  #| async()=>{const path=globalThis.process?.env?.MOONBOOK_GUIDANCE_WIRE;if(!path)return '';return await (await import('node:fs/promises')).readFile(path,'utf8');}
+fn guidance_wire_read() -> @js.Promise[@js.Value] {
+  @fixtures.guidance_wire_read().cast()
+}
 
 ///|
-extern "js" fn guidance_wire_install(
+fn guidance_wire_install(
   text : String,
   browser : LessonReceiverBrowser,
-) =
-  #| (text,browser)=>{
-  #|   const wire=JSON.parse(text),keys=['location','opener','addEventListener','removeEventListener','__moonbookGuidanceSession','__moonbookGuidanceCancel'],descriptors=Object.fromEntries(keys.map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
-  #|   const state={wire,browser,keys,descriptors,oldFetch:globalThis.fetch,requests:[]};globalThis.__bookGuidanceWire=state;
-  #|   for(const key of ['location','opener','addEventListener','removeEventListener'])Object.defineProperty(globalThis,key,{value:browser[key],writable:true,configurable:true});
-  #|   globalThis.fetch=async(url,options={})=>{url=new URL(url,'http://localhost.test/').pathname;const response=url==='/api/bookkeeper/lessons/guidance-query'?wire.query_response:url==='/api/bookkeeper/lessons/retrieve'?wire.retrieval_response:url==='/api/bookkeeper/lessons/guidance-select'?wire.selection_response:null;if(!response)throw Error('Unexpected request '+url);state.requests.push({url,body:JSON.parse(typeof options.body==='string'?options.body:new TextDecoder().decode(options.body)),response});return new Response(JSON.stringify(response),{status:200});};
-  #| }
+) -> Unit {
+  @fixtures.guidance_wire_install(
+    @js.Value::cast_from(text),
+    @js.Value::cast_from(browser),
+  )
+  |> ignore
+}
 
 ///|
-extern "js" fn guidance_wire_restore() =
-  #| ()=>{const s=globalThis.__bookGuidanceWire;globalThis.__moonbookGuidanceCancel?.();for(const key of s.keys){if(s.descriptors[key])Object.defineProperty(globalThis,key,s.descriptors[key]);else delete globalThis[key];}globalThis.fetch=s.oldFetch;delete globalThis.__bookGuidanceWire;}
+fn guidance_wire_restore() -> Unit {
+  @fixtures.guidance_wire_restore() |> ignore
+}
 
 ///|
-extern "js" fn guidance_wire_sent() -> String =
-  #| ()=>JSON.stringify(globalThis.__bookGuidanceWire.browser.test.sent.filter(item=>item.data.kind==='moonbook.guidance-selection.v1').map(item=>JSON.parse(item.data.payload)))
+fn guidance_wire_sent() -> String {
+  @fixtures.guidance_wire_sent().cast()
+}
 
 ///|
-extern "js" fn guidance_wire_write(
-  selection : String,
-) -> @js.Promise[@js.Value] =
-  #| async selection=>{const fs=await import('node:fs/promises'),s=globalThis.__bookGuidanceWire,env=globalThis.process.env;if(env.MOONBOOK_GUIDANCE_SELECTION)await fs.writeFile(env.MOONBOOK_GUIDANCE_SELECTION,selection);if(env.MOONBOOK_GUIDANCE_UI_REQUESTS)await fs.writeFile(env.MOONBOOK_GUIDANCE_UI_REQUESTS,JSON.stringify({journal_root:s.wire.journal_root,requests:s.requests},null,2));}
+fn guidance_wire_write(selection : String) -> @js.Promise[@js.Value] {
+  @fixtures.guidance_wire_write(@js.Value::cast_from(selection)).cast()
+}
 
 ///|
 async test "task guidance actual UI receives Proj bytes queries selects and returns only explicit advice" {

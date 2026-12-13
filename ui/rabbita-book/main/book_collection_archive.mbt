@@ -109,23 +109,11 @@ fn book_collection_decode_archive(
 }
 
 ///|
-extern "js" fn book_collection_archive_download(
-  text : String,
-) -> @js.Promise[@js.Value] =
-  #| async text => {
-  #|   const blob = new Blob([text], {type:"application/json;charset=utf-8"});
-  #|   const url = URL.createObjectURL(blob); const link = document.createElement("a");
-  #|   link.href=url; link.download="moonbook-research-collection.json"; document.body.appendChild(link);
-  #|   try {link.click();} finally {link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #|   return "Collection JSON download requested. Keep it to resume your notes and snapshots later.";
-  #| }
+fn book_collection_archive_download(text : String) -> @js.Promise[@js.Value] {
+  @bridges.book_collection_archive_download(@js.Value::cast_from(text)).cast()
+}
 
 ///|
-extern "js" fn book_collection_archive_open() -> @js.Promise[@js.Value] =
-  #| () => new Promise((resolve,reject) => {
-  #|   const input=document.createElement("input"); input.type="file"; input.accept=".json,application/json";
-  #|   let done=false; const finish=(text,error)=>{if(done)return;done=true;clearTimeout(timer);error?reject(error):resolve(text);};
-  #|   const timer=setTimeout(()=>finish(""),120000); input.oncancel=()=>finish("");
-  #|   input.onchange=async()=>{try{const file=input.files?.[0];if(!file){finish("");return;}if(file.size>16777216){finish("",new Error("File too large"));return;}finish(await file.text());}catch(error){finish("",error);}};
-  #|   input.click();
-  #| })
+fn book_collection_archive_open() -> @js.Promise[@js.Value] {
+  @bridges.book_collection_archive_open().cast()
+}

@@ -1,0 +1,49 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonbook-rabbita/browser/testkit"
+
+import {
+  "moonbit-community/rabbita/js",
+  "moonbitlang/async/js_async",
+}
+
+// Values
+pub fn context(@js.Value) -> @js.Value
+
+pub fn element(String) -> @js.Value
+
+pub fn execute(String, @js.Value) -> @js.Value
+
+pub fn[A, B] expect(A, B) -> Unit
+
+pub fn file_meta() -> @js.Value
+
+pub fn get(@js.Value, String) -> @js.Value
+
+pub fn includes(String, String) -> Unit
+
+pub fn obj(Array[(String, @js.Value)]) -> @js.Value
+
+pub fn parse(String) -> @js.Value
+
+pub fn read(String) -> String
+
+pub fn require_module(String) -> @js.Value
+
+pub fn scenario(String, () -> Unit) -> Unit
+
+pub fn scenario_async(String, () -> @js_async.Promise[@js.Value]) -> Unit
+
+pub fn stringify(@js.Value) -> String
+
+pub fn throws(() -> @js.Value) -> Unit
+
+pub fn[T] v(T) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @js {type Value as V}
+
+// Traits

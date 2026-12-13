@@ -129,7 +129,7 @@ No search text or note content leaves the browser, and discovery does not promot
 reader commentary into reviewed knowledge.
 
 R450 focused evidence: `node scripts/reader-notebook.test.mjs --source` runs the
-production multiline JavaScript extracted from the MoonBit renderer sources,
+compiled production bundle from `html/notebook.generated.mbt`,
 with fixture metadata and minimal Node DOM/storage adapters. It covers discovery,
 navigation, imports, drafts, removed paths, inert text, storage failures and other
 tabs alongside existing notebook regressions. This mode does not run MoonBit,
@@ -176,7 +176,7 @@ create fictitious reading links.
 Progress accepts at most 10,000 unique paths, each at most 4,096 UTF-16 units.
 R461 evidence: `node scripts/reader-notebook.test.mjs --source` passes 37 tests
 (26 notebook regressions plus 11 reading-progress cases), executing the exact
-JavaScript strings composed into the production renderer with fixture metadata
+generated JavaScript embedded in the production renderer with fixture metadata
 and minimal Node DOM/storage adapters. Generated HTML, MoonBit compilation,
 real-browser navigation/storage, and graphical UI execution were not run in
 this round. No dependencies or Moon commands were needed for this bounded lane.
@@ -262,7 +262,7 @@ so review its scope before sharing or opening it in a cloud editor.
 
 R476 focused evidence: `node scripts/reader-notebook.test.mjs --source` passes
 43 tests (37 prior cases plus six external-editing workflows), executing the
-actual production JavaScript strings with Node DOM/storage/file adapters. This
+compiled production bundle with Node DOM/storage/file adapters. This
 includes export, external text changes, no-write preview, selective conflict
 acceptance, reload, re-export, exact Unicode paths, removed chapters, concurrent
 edits, damaged-file repair and tab-only recovery. No MoonBit build, generated
@@ -396,7 +396,7 @@ text. Review their contents before sharing.
 
 R509 focused evidence: `node scripts/reader-notebook.test.mjs --source` passes
 64 cases, comprising 54 notebook regressions plus 10 recovery/composition cases.
-The production composed JavaScript runs with Node DOM/storage/file/Blob adapters
+The compiled production bundle runs with Node DOM/storage/file/Blob adapters
 and SUMMARY metadata fixtures. The new workflow exercises no-write preview and
 cancel, manual exact-path copy, append/replacement, reload, continued editing,
 archive/Markdown export, both draft roles, unchanged progress, changed notes,
@@ -466,7 +466,7 @@ book source, accepted claim, reviewer status or reading-progress record changes.
 R531 focused evidence: `node scripts/reader-notebook.test.mjs --source` passes
 74 cases (64 preceding notebook cases, including two updated to explicitly
 reselect after changed-state review, and 10 selective-import cases). It executes
-the actual composed production JavaScript with fixture SUMMARY metadata and
+the compiled production bundle with fixture SUMMARY metadata and
 Node DOM/storage/file/Blob adapters. Evidence includes archive transfer between
 book URLs, full incoming preview, subset restore, saved/draft isolation, reload,
 continued editing, selective Markdown import, exact removed-path editing,

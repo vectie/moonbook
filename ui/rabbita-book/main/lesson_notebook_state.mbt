@@ -103,8 +103,9 @@ fn lesson_notebook_capture(
 }
 
 ///|
-extern "js" fn lesson_notebook_fits(text : String) -> Bool =
-  #| text => new TextEncoder().encode(text).length <= 1048576
+fn lesson_notebook_fits(text : String) -> Bool {
+  @bridges.lesson_notebook_fits(@js.Value::cast_from(text)).cast()
+}
 
 ///|
 fn lesson_notebook_reference(value : Json, nullable : Bool) -> Bool {

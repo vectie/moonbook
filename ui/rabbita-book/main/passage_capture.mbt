@@ -11,19 +11,9 @@ fn passage_excerpt_field(key : String) -> String {
 ///|
 /// Textarea offsets count UTF-16 units after newline normalization. Translate
 /// back into the exact captured Markdown before slicing or comparing snapshots.
-extern "js" fn passage_selection(
-  id : String,
-  content : String,
-  end : Bool,
-) -> Int32 =
-  #| (id, text, end) => {
-  #|   const node = document.getElementById(id);
-  #|   if (!node || node.value !== text.replace(/\r\n?/g, '\n')) return -1;
-  #|   const n = end ? node.selectionEnd : node.selectionStart;
-  #|   let p = 0;
-  #|   for (let i = 0; i < n; i++,p++) if (text[p]==='\r' && text[p+1]==='\n') p++;
-  #|   return p;
-  #| }
+fn passage_selection(id : String, content : String, end : Bool) -> Int32 {
+  @bridges.passage_selection(id, content, end)
+}
 
 ///|
 fn passage_capture(

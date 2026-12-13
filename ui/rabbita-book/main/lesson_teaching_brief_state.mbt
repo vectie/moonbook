@@ -131,8 +131,9 @@ fn lesson_teaching_capture(entry : LessonBrowserEntry) -> LessonTeachingItem {
 }
 
 ///|
-extern "js" fn lesson_teaching_well_formed(text : String) -> Bool =
-  #| text => { const walk=v=>typeof v==='string'?new TextDecoder().decode(new TextEncoder().encode(v))===v:Array.isArray(v)?v.every(walk):v&&typeof v==='object'?Object.values(v).every(walk):true;try{return walk(JSON.parse(text))}catch{return false} }
+fn lesson_teaching_well_formed(text : String) -> Bool {
+  @bridges.lesson_teaching_well_formed(@js.Value::cast_from(text)).cast()
+}
 
 ///|
 fn lesson_teaching_decode(text : String) -> Result[LessonTeachingBrief, String] {

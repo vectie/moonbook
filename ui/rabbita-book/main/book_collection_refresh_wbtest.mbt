@@ -323,12 +323,17 @@ test "collected refresh bounded history text metadata and legacy migration are a
 }
 
 ///|
-extern "js" fn refresh_write_evidence(
+fn refresh_write_evidence(
   archive : String,
   brief : String,
   html : String,
-) -> @js.Promise[@js.Value] =
-  #| async (archive,brief,html)=>{const root=process.env.MOONBOOK_REFRESH_EVIDENCE;if(!root)return false;const fs=await import("node:fs/promises");await fs.writeFile(root+"/refreshed-collection.json",archive);await fs.writeFile(root+"/refreshed-brief.md",brief);await fs.writeFile(root+"/refreshed-comparison.html",html);return true;}
+) -> @js.Promise[@js.Value] {
+  @fixtures.refresh_write_evidence(
+    @js.Value::cast_from(archive),
+    @js.Value::cast_from(brief),
+    @js.Value::cast_from(html),
+  ).cast()
+}
 
 ///|
 async test "collected refresh synthetic production Blob save file reopen resume and brief download" {

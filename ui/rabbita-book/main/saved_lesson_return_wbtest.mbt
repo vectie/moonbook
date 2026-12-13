@@ -226,22 +226,32 @@ test "saved lesson return UI exposes honest statuses and explicit actions withou
 }
 
 ///|
-extern "js" fn saved_return_test_ack(
+fn saved_return_test_ack(
   browser : LessonReceiverBrowser,
   origin : String,
   correct : Bool,
   nonce : String,
   text : String,
-) =
-  #| (b,origin,correct,nonce,text)=>b.listener?.({origin,source:correct?b.opener:{},data:{kind:'moonproj.saved-lesson-received.v1',nonce,payload:text}})
+) -> Unit {
+  @fixtures.saved_return_test_ack(
+    @js.Value::cast_from(browser),
+    @js.Value::cast_from(origin),
+    @js.Value::cast_from(correct),
+    @js.Value::cast_from(nonce),
+    @js.Value::cast_from(text),
+  )
+  |> ignore
+}
 
 ///|
-extern "js" fn saved_return_test_expire(browser : LessonReceiverBrowser) =
-  #| b=>b.timer?.()
+fn saved_return_test_expire(browser : LessonReceiverBrowser) -> Unit {
+  @fixtures.saved_return_test_expire(@js.Value::cast_from(browser)) |> ignore
+}
 
 ///|
-extern "js" fn saved_return_test_closed(browser : LessonReceiverBrowser) =
-  #| b=>b.opener.closed=true
+fn saved_return_test_closed(browser : LessonReceiverBrowser) -> Unit {
+  @fixtures.saved_return_test_closed(@js.Value::cast_from(browser)) |> ignore
+}
 
 ///|
 async test "Book return waits for exact opener origin nonce and payload acknowledgment and recovers timeout" {
@@ -279,14 +289,14 @@ async test "Book return waits for exact opener origin nonce and payload acknowle
 }
 
 ///|
-extern "js" fn saved_return_native_fixture() -> @js.Promise[@js.Value] =
-  #| async()=>{const path=globalThis.process?.env?.MOONPROJ_LESSON_FIXTURE_OUTPUT;if(!path)return '';const fs=await import('node:fs/promises');return await fs.readFile(path+'.saved-retained.json','utf8');}
+fn saved_return_native_fixture() -> @js.Promise[@js.Value] {
+  @fixtures.saved_return_native_fixture().cast()
+}
 
 ///|
-extern "js" fn saved_return_write_fixture(
-  text : String,
-) -> @js.Promise[@js.Value] =
-  #| async text=>{const fs=await import('node:fs/promises');await fs.writeFile(process.env.MOONPROJ_LESSON_FIXTURE_OUTPUT+'.saved-return-ui.json',text);}
+fn saved_return_write_fixture(text : String) -> @js.Promise[@js.Value] {
+  @fixtures.saved_return_write_fixture(@js.Value::cast_from(text)).cast()
+}
 
 ///|
 async test "actual native journal receipt enters Book UI decoder and explicit selected return wrapper" {

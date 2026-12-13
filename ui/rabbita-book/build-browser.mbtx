@@ -1,0 +1,156 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+}
+----
+
+///|
+/// Keep the static bundles usable by the offline packager. CI can pass
+/// --check to compare every byte against the MoonBit compiler's output.
+async fn main {
+  let (target, check) = match @env.args() {
+    [_] => ("_build/browser", false)
+    [_, "--check"] => ("_build/browser", true)
+    [_, "--target-dir", path] => (path, false)
+    [_, "--target-dir", path, "--check"] => (path, true)
+    _ => fail("usage: build-browser.mbtx [--target-dir DIR] [--check]")
+  }
+  let site = "../../seed/wiki/skills/wiki-course/assets/coursebook-site/"
+  let bundles = [
+    ("inline_tests", "../../scripts/browser-inline.test.mjs"),
+    ("notebook", "../../html/notebook.generated.mbt"),
+    ("search", "../../html/search.generated.mbt"),
+    ("copy", "../../html/copy.generated.mbt"),
+    ("print", "../../html/print.generated.mbt"),
+    ("reload", "../../html/reload.generated.mbt"),
+    ("redirect", "../../wiki/redirect.generated.mbt"),
+    ("welcome", "../../wiki/welcome.generated.mbt"),
+    ("welcome", "../../.moontown/books/coding/site/app.js"),
+    ("welcome", "../../.moontown/books/finance/site/app.js"),
+    ("marketing", "../../wiki/marketing.generated.mbt"),
+    ("skillhub", "../../wiki/skillhub.generated.mbt"),
+    (
+      "lesson_revision_rehearsal_callbacks_tests", "../../scripts/lesson-revision-rehearsal-callbacks.test.cjs",
+    ),
+    ("reader_notebook_tests", "../../scripts/reader-notebook.test.mjs"),
+    ("static_search_tests", "../../scripts/static-search.test.mjs"),
+    (
+      "claw_book_correction_loop_tests", "../../scripts/claw-book-correction-loop.test.mjs",
+    ),
+    ("lesson_case_csv_tests", "../../scripts/lesson-case-csv.test.mjs"),
+    ("lesson_comparison_tests", "../../scripts/lesson-comparison.test.mjs"),
+    (
+      "lesson_correction_draft_tests", "../../scripts/lesson-correction-draft.test.mjs",
+    ),
+    ("lesson_rehearsal_tests", "../../scripts/lesson-rehearsal.test.mjs"),
+    ("lesson_repair_tests", "../../scripts/lesson-repair.test.mjs"),
+    (
+      "lesson_retained_cases_tests", "../../scripts/lesson-retained-cases.test.mjs",
+    ),
+    (
+      "lesson_revision_rehearsal_tests", "../../scripts/lesson-revision-rehearsal.test.mjs",
+    ),
+    (
+      "practice_response_csv_tests", "../../scripts/practice-response-csv.test.mjs",
+    ),
+    ("whole_book_tests", "../../scripts/whole-book.test.mjs"),
+    ("dom_harness", "test-dom-harness.mjs"),
+    ("reader", site + "app.js"),
+    ("server", site + "server.mjs"),
+    ("server_tests", site + "server.test.mjs"),
+  ]
+  @shell.Cmd(
+    "moon",
+    [
+      "build",
+      "--release",
+      "--target",
+      "js",
+      "--target-dir",
+      target,
+      "--deny-warn",
+      ..bundles.map(pair => "browser/" + pair.0),
+    ],
+  ).run()
+  let root = target + "/js/release/build/browser/"
+  for (package_name, file) in bundles {
+    let source = @fs.read_file(root + package_name + "/" + package_name + ".js").text()
+    let header = "// Generated from ui/rabbita-book/browser/\{package_name} by moon run build-browser.mbtx (ui/rabbita-book)\n"
+    let generated = header + shorten_symbols(source)
+    let bytes = if file.has_suffix(".generated.mbt") {
+      // Escape closing script tags in compiler-produced string literals.
+      let content = generated.replace_all(old="</script", new="<\\/script")
+      guard !content.to_lower().contains("</script") else {
+        fail("Unsafe inline script: " + file)
+      }
+      let staged = root + package_name + "/embedded.js"
+      let candidate = staged + ".mbt"
+      @fs.write_file(staged, content)
+      @shell.Cmd("moon", [
+        "tool",
+        "embed",
+        "--text",
+        "--name",
+        package_name + "_bundle",
+        "-i",
+        staged,
+        "-o",
+        candidate,
+      ]).run()
+      @fs.read_file(candidate).binary()
+    } else {
+      @utf8.encode(generated)
+    }
+    if check {
+      guard @fs.read_file(file).binary() == bytes else {
+        fail("Rebuild " + file + " using build-browser.mbtx")
+      }
+    } else {
+      @fs.write_file(file, bytes)
+    }
+    println(file + " (" + bytes.length().to_string() + " bytes)")
+  }
+}
+
+///|
+/// Compiler-generated names contain fully qualified package paths. Give
+/// these internal symbols short, deterministic names in the shipped assets.
+fn shorten_symbols(source : String) -> String raise {
+  let prefix = "$_mb_"
+  if source.contains(prefix) {
+    fail("Conflicting generated identifier")
+  }
+  let names : Map[String, String] = Map([])
+  let out = StringBuilder()
+  let mut rest = source[:]
+  while rest.find("_M0") is Some(at) {
+    out.write_string(rest[:at].to_owned())
+    let mut end = at + 3
+    while end < rest.length() {
+      let c = rest[end]
+      if !((c >= 48 && c <= 57) ||
+        (c >= 65 && c <= 90) ||
+        (c >= 97 && c <= 122) ||
+        c == 95 ||
+        c == 36) {
+        break
+      }
+      end += 1
+    }
+    let original = rest[at:end].to_owned()
+    if original.length() < 20 {
+      out.write_string(original)
+    } else {
+      if !names.contains(original) {
+        names[original] = prefix + names.length().to_string()
+      }
+      out.write_string(names[original])
+    }
+    rest = rest[end:]
+  }
+  out.write_string(rest.to_owned())
+  out.to_string()
+}

@@ -710,24 +710,29 @@ test "ordinary selected lesson history read and saved proposal return through ex
 type LessonHistoryTransportFixture
 
 ///|
-extern "js" fn history_transport_fixture(
+fn history_transport_fixture(
   response : String,
-) -> LessonHistoryTransportFixture =
-  #| response => ({ response, calls: [] })
+) -> LessonHistoryTransportFixture {
+  @fixtures.history_transport_fixture(@js.Value::cast_from(response)).cast()
+}
 
 ///|
-extern "js" fn history_transport_send(
+fn history_transport_send(
   fixture : LessonHistoryTransportFixture,
   url : String,
   body : String,
-) -> @js.Promise[@js.Value] =
-  #| async (fixture, url, body) => { fixture.calls.push({ url, method: "POST", body: JSON.parse(body) }); return JSON.stringify({ ok: true, status: 200, body: fixture.response }); }
+) -> @js.Promise[@js.Value] {
+  @fixtures.history_transport_send(
+    @js.Value::cast_from(fixture),
+    @js.Value::cast_from(url),
+    @js.Value::cast_from(body),
+  ).cast()
+}
 
 ///|
-extern "js" fn history_transport_calls(
-  fixture : LessonHistoryTransportFixture,
-) -> String =
-  #| fixture => JSON.stringify(fixture.calls)
+fn history_transport_calls(fixture : LessonHistoryTransportFixture) -> String {
+  @fixtures.history_transport_calls(@js.Value::cast_from(fixture)).cast()
+}
 
 ///|
 async test "history controlled transport calls only history revise and select with exact captured bodies" {

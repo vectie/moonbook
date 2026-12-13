@@ -193,20 +193,20 @@ test "research collection bounded pages notes and source text remain all or noth
 }
 
 ///|
-extern "js" fn collection_native_wire() -> @js.Promise[@js.Value] =
-  #| async () => { const path=globalThis.process?.env?.MOONBOOK_COLLECTION_WIRE; return path ? await (await import('node:fs/promises')).readFile(path,'utf8') : ''; }
+fn collection_native_wire() -> @js.Promise[@js.Value] {
+  @fixtures.collection_native_wire().cast()
+}
 
 ///|
-extern "js" fn collection_record_receipt(
+fn collection_record_receipt(
   receipt : String,
   brief : String,
-) -> @js.Promise[@js.Value] =
-  #| async (receipt, brief) => {
-  #|   const fs=await import('node:fs/promises'), env=globalThis.process.env;
-  #|   if(env.MOONBOOK_COLLECTION_UI_RECEIPT) await fs.writeFile(env.MOONBOOK_COLLECTION_UI_RECEIPT,receipt);
-  #|   if(env.MOONBOOK_COLLECTION_EXPORT) await fs.writeFile(env.MOONBOOK_COLLECTION_EXPORT,brief);
-  #|   return true;
-  #| }
+) -> @js.Promise[@js.Value] {
+  @fixtures.collection_record_receipt(
+    @js.Value::cast_from(receipt),
+    @js.Value::cast_from(brief),
+  ).cast()
+}
 
 ///|
 async test "research collection actual native HTTP inspections cross compiled selection note ordering and clipboard Blob" {

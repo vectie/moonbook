@@ -62,29 +62,19 @@ fn book_search_decode_source(
 }
 
 ///|
-extern "js" fn book_search_verify_source(
+fn book_search_verify_source(
   encoded : String,
   digest : String,
   size : Int32,
   text : String?,
-) -> @js.Promise[@js.Value] =
-  #| async (encoded, digest, size, text) => {
-  #|   const binary = atob(encoded);
-  #|   if (binary.length !== size || btoa(binary) !== encoded) throw new Error('Invalid retained bytes');
-  #|   const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
-  #|   if (!/^sha256:[0-9a-f]{64}$/.test(digest)) throw new Error('Invalid retained digest');
-  #|   // The host always hashes these bytes. Independently cross-check when
-  #|   // WebCrypto is available, without requiring HTTPS for an existing LAN host.
-  #|   if (globalThis.crypto?.subtle) {
-  #|     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  #|     if ('sha256:' + Array.from(hash, b => b.toString(16).padStart(2,'0')).join('') !== digest) throw new Error('Retained byte digest mismatch');
-  #|   }
-  #|   if (text !== undefined && text !== null) {
-  #|     const decoded = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
-  #|     if (decoded.includes('\0') || decoded !== text) throw new Error('Retained text mismatch');
-  #|   }
-  #|   return true;
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridges.book_search_verify_source(
+    @js.Value::cast_from(encoded),
+    @js.Value::cast_from(digest),
+    @js.Value::cast_from(size),
+    @js.Value::cast_from(text),
+  ).cast()
+}
 
 ///|
 async fn book_search_read_source(
@@ -131,17 +121,12 @@ async fn book_search_read_source(
 }
 
 ///|
-extern "js" fn book_search_download_source(
+fn book_search_download_source(
   encoded : String,
   reference : String,
-) -> @js.Promise[@js.Value] =
-  #| async (encoded, reference) => {
-  #|   const bytes = Uint8Array.from(atob(encoded), ch => ch.charCodeAt(0));
-  #|   const blob = new Blob([bytes], {type:'application/octet-stream'});
-  #|   const url = URL.createObjectURL(blob);
-  #|   const link = document.createElement('a');
-  #|   link.href = url; link.download = 'moonbook-retained-' + reference.split('/').pop();
-  #|   document.body.appendChild(link);
-  #|   try { link.click(); } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
-  #|   return 'Exact retained bytes download requested.';
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridges.book_search_download_source(
+    @js.Value::cast_from(encoded),
+    @js.Value::cast_from(reference),
+  ).cast()
+}

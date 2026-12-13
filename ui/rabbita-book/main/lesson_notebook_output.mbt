@@ -64,14 +64,12 @@ fn lesson_notebook_html(draft : LessonNotebookDraft) -> String {
 }
 
 ///|
-extern "js" fn lesson_notebook_download(
+fn lesson_notebook_download(
   text : String,
   html : Bool,
-) -> @js.Promise[@js.Value] =
-  #| async (text, html) => {
-  #|   const blob = new Blob([text], {type:html ? 'text/html;charset=utf-8' : 'application/json;charset=utf-8'});
-  #|   const url = URL.createObjectURL(blob); let link;
-  #|   try { link=document.createElement('a'); link.href=url; link.download=html?'moonbook-decision-notebook.html':'moonbook-decision-notebook.json'; document.body.appendChild(link); link.click(); }
-  #|   finally { try { link?.remove(); } finally { setTimeout(()=>URL.revokeObjectURL(url),1000); } }
-  #|   return html ? 'Offline decision notebook download requested. Check browser downloads. Save JSON separately to resume.' : 'Editable notebook JSON download requested. Check browser downloads before leaving this tab.';
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridges.lesson_notebook_download(
+    @js.Value::cast_from(text),
+    @js.Value::cast_from(html),
+  ).cast()
+}

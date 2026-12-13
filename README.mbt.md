@@ -272,7 +272,9 @@ moon run cmd/main -- build ./research-wiki
 moon run cmd/main -- skill hub ./research-wiki -n 127.0.0.1 -p 3456
 ```
 
-Useful validation commands:
+The [MoonBit build and verification guide](docs/MOONBIT_CHECKS.md) covers the
+workspace dependencies, regenerating browser code and the evidence checks.
+For focused native validation, run the relevant packages.
 
 ```bash
 moon test summary

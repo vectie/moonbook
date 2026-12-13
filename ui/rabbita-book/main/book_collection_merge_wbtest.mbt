@@ -262,14 +262,21 @@ test "combine limits are all or nothing and v1 archives append with empty histor
 }
 
 ///|
-extern "js" fn merge_write_evidence(
+fn merge_write_evidence(
   current : String,
   incoming : String,
   combined : String,
   brief : String,
   html : String,
-) -> @js.Promise[@js.Value] =
-  #| async (current,incoming,combined,brief,html)=>{const root=process.env.MOONBOOK_MERGE_EVIDENCE;if(!root)return false;const fs=await import("node:fs/promises");for(const [name,data] of Object.entries({"current-session.json":current,"incoming-session.json":incoming,"combined-session.json":combined,"combined-brief.md":brief,"combination-preview.html":html}))await fs.writeFile(root+"/"+name,data);return true;}
+) -> @js.Promise[@js.Value] {
+  @fixtures.merge_write_evidence(
+    @js.Value::cast_from(current),
+    @js.Value::cast_from(incoming),
+    @js.Value::cast_from(combined),
+    @js.Value::cast_from(brief),
+    @js.Value::cast_from(html),
+  ).cast()
+}
 
 ///|
 async test "combine production file reader JSON Blob escaped preview and edited Markdown Blob" {

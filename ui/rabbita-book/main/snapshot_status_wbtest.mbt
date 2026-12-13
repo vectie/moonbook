@@ -11,8 +11,9 @@ impl Show for SnapshotTestError with fn output(self, logger) {
 }
 
 ///|
-extern "js" fn snapshot_test_button_tag(html : String) -> String =
-  #| html => (html.match(/<button\b[^>]*>/g) || []).find(tag => /id="snapshot-retry"/.test(tag)) || ''
+fn snapshot_test_button_tag(html : String) -> String {
+  @fixtures.snapshot_test_button_tag(@js.Value::cast_from(html)).cast()
+}
 
 ///|
 fn snapshot_test_initial() -> Model {

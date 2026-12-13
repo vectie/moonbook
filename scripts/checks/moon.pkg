@@ -1,0 +1,13 @@
+import {
+  "hustcer/fzip",
+  "vectie/moonleaf/xml",
+  "vectie/moonbook/internal/pathx",
+  "moonbitlang/async/fs",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x/crypto",
+  "moonbitlang/x/path",
+}
+
+supported_targets = "native"

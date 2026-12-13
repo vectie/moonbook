@@ -157,27 +157,25 @@ test "retained reader new search edit selection reinspection repeated click relo
 }
 
 ///|
-extern "js" fn retained_native_wire() -> @js.Promise[@js.Value] =
-  #| async () => { const path = globalThis.process?.env?.MOONBOOK_RETAINED_WIRE; return path ? await (await import('node:fs/promises')).readFile(path,'utf8') : ''; }
+fn retained_native_wire() -> @js.Promise[@js.Value] {
+  @fixtures.retained_native_wire().cast()
+}
 
 ///|
-extern "js" fn retained_native_binary_wire() -> @js.Promise[@js.Value] =
-  #| async () => { const path = globalThis.process?.env?.MOONBOOK_RETAINED_BINARY_WIRE; return path ? await (await import('node:fs/promises')).readFile(path,'utf8') : ''; }
+fn retained_native_binary_wire() -> @js.Promise[@js.Value] {
+  @fixtures.retained_native_binary_wire().cast()
+}
 
 ///|
-extern "js" fn retained_export_finish(
+fn retained_export_finish(
   state : @js.Value,
   suffix : String,
-) -> @js.Promise[@js.Value] =
-  #| async (state, suffix) => {
-  #|   const bytes = new Uint8Array(await state.blob.arrayBuffer());
-  #|   const result = {base64:btoa(Array.from(bytes, b=>String.fromCharCode(b)).join('')),size:bytes.length,filename:state.filename,clicked:state.click,type:state.blob.type};
-  #|   if(state.nav)Object.defineProperty(globalThis,'navigator',state.nav);else delete globalThis.navigator;
-  #|   globalThis.document=state.doc; URL.createObjectURL=state.create; URL.revokeObjectURL=state.revoke;
-  #|   const output=globalThis.process?.env?.MOONBOOK_RETAINED_UI_RECEIPT;
-  #|   if(output)await (await import('node:fs/promises')).writeFile(output + suffix,JSON.stringify(result,null,2));
-  #|   return JSON.stringify(result);
-  #| }
+) -> @js.Promise[@js.Value] {
+  @fixtures.retained_export_finish(
+    @js.Value::cast_from(state),
+    @js.Value::cast_from(suffix),
+  ).cast()
+}
 
 ///|
 async test "retained actual native HTTP wire through compiled UI decoder reducer escaped complete view and exact Blob download" {

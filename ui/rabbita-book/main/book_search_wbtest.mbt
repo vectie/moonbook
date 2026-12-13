@@ -149,48 +149,44 @@ test "search empty limits no match and escaped titles excerpts page text" {
 }
 
 ///|
-extern "js" fn search_native_wire() -> @js.Promise[@js.Value] =
-  #| async () => { const path = globalThis.process?.env?.MOONBOOK_SEARCH_WIRE; return path ? await (await import('node:fs/promises')).readFile(path, 'utf8') : ''; }
+fn search_native_wire() -> @js.Promise[@js.Value] {
+  @fixtures.search_native_wire().cast()
+}
 
 ///|
-extern "js" fn search_capture_transport(response : String) -> @js.Value =
-  #| response => ({ response, calls: [] })
+fn search_capture_transport(response : String) -> @js.Value {
+  @fixtures.search_capture_transport(@js.Value::cast_from(response))
+}
 
 ///|
-extern "js" fn search_send_capture(
+fn search_send_capture(
   fixture : @js.Value,
   method_ : String,
   route : String,
   body : String,
-) -> @js.Promise[@js.Value] =
-  #| async (fixture, method, route, body) => { fixture.calls.push({method, route, body: JSON.parse(body)}); return JSON.stringify({ok:true,status:200,body:fixture.response}); }
+) -> @js.Promise[@js.Value] {
+  @fixtures.search_send_capture(
+    @js.Value::cast_from(fixture),
+    @js.Value::cast_from(method_),
+    @js.Value::cast_from(route),
+    @js.Value::cast_from(body),
+  ).cast()
+}
 
 ///|
-extern "js" fn search_captured_calls(fixture : @js.Value) -> String =
-  #| fixture => JSON.stringify(fixture.calls)
+fn search_captured_calls(fixture : @js.Value) -> String {
+  @fixtures.search_captured_calls(@js.Value::cast_from(fixture)).cast()
+}
 
 ///|
-extern "js" fn search_export_capture_start() -> @js.Value =
-  #| () => {
-  #|   const state = { clipboard: '', blob: null, filename: '', click: false, nav: Object.getOwnPropertyDescriptor(globalThis,'navigator'), doc: globalThis.document, create: URL.createObjectURL, revoke: URL.revokeObjectURL };
-  #|   Object.defineProperty(globalThis,'navigator',{ configurable:true, value:{clipboard:{writeText:async text=>{state.clipboard=text;}}} });
-  #|   globalThis.document={body:{appendChild(){}},createElement(){return {set download(value){state.filename=value}, click(){state.click=true},remove(){}}}};
-  #|   URL.createObjectURL=blob=>{state.blob=blob; return 'blob:captured';}; URL.revokeObjectURL=()=>{};
-  #|   return state;
-  #| }
+fn search_export_capture_start() -> @js.Value {
+  @fixtures.search_export_capture_start()
+}
 
 ///|
-extern "js" fn search_export_capture_finish(
-  state : @js.Value,
-) -> @js.Promise[@js.Value] =
-  #| async state => {
-  #|   const result={clipboard:state.clipboard,download:await state.blob.text(),filename:state.filename,clicked:state.click};
-  #|   if(state.nav)Object.defineProperty(globalThis,'navigator',state.nav);else delete globalThis.navigator;
-  #|   globalThis.document=state.doc;URL.createObjectURL=state.create;URL.revokeObjectURL=state.revoke;
-  #|   const output=globalThis.process?.env?.MOONBOOK_SEARCH_UI_RECEIPT;
-  #|   if(output)await (await import('node:fs/promises')).writeFile(output,JSON.stringify(result,null,2));
-  #|   return JSON.stringify(result);
-  #| }
+fn search_export_capture_finish(state : @js.Value) -> @js.Promise[@js.Value] {
+  @fixtures.search_export_capture_finish(@js.Value::cast_from(state)).cast()
+}
 
 ///|
 async test "real native Book host wire crosses production browser decoder view clipboard and download with exact parity" {

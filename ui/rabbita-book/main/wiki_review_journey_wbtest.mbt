@@ -1,14 +1,16 @@
 ///|
-extern "js" fn guided_book_before(
-  html : String,
-  left : String,
-  right : String,
-) -> Bool =
-  #| (html, left, right) => html.indexOf(left) >= 0 && html.indexOf(right) > html.indexOf(left)
+fn guided_book_before(html : String, left : String, right : String) -> Bool {
+  @fixtures.guided_book_before(
+    @js.Value::cast_from(html),
+    @js.Value::cast_from(left),
+    @js.Value::cast_from(right),
+  ).cast()
+}
 
 ///|
-extern "js" fn guided_book_primary_href(html : String) -> String =
-  #| html => (html.match(/<a\b[^>]*>/g) || []).find(tag => /class="moonbook-primary-action"/.test(tag))?.match(/href="([^"]*)"/)?.[1] || ''
+fn guided_book_primary_href(html : String) -> String {
+  @fixtures.guided_book_primary_href(@js.Value::cast_from(html)).cast()
+}
 
 ///|
 fn guided_book_model(state : WikiReviewState) -> Model {

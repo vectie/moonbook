@@ -10,20 +10,12 @@ struct BookCollectionFindHit {
 ///|
 // Escape every regex operator: the user's query is always a literal phrase.
 // Match offsets refer to original text, so case folding cannot shift excerpts.
-extern "js" fn book_collection_find_excerpt(
-  text : String,
-  query : String,
-) -> String =
-  #| (text, query) => {
-  #|   query = query.trim();
-  #|   if (!query || query.length > 200) return "";
-  #|   const pattern = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  #|   const match = new RegExp(pattern, "iu").exec(text);
-  #|   if (!match) return "";
-  #|   const before = Array.from(text.slice(0, match.index));
-  #|   const after = Array.from(text.slice(match.index + match[0].length));
-  #|   return (before.length > 70 ? "…" : "") + before.slice(-70).join("") + match[0] + after.slice(0, 70).join("") + (after.length > 70 ? "…" : "");
-  #| }
+fn book_collection_find_excerpt(text : String, query : String) -> String {
+  @bridges.book_collection_find_excerpt(
+    @js.Value::cast_from(text),
+    @js.Value::cast_from(query),
+  ).cast()
+}
 
 ///|
 fn book_collection_find(

@@ -1,0 +1,56 @@
+///|
+pub fn email_source_wire() -> V {
+  v(
+    @web.promise(() => {
+      let dir : V = @web.opt(
+        @web.opt(@web.get(@web.global("globalThis"), "process"), "env"),
+        "MOONBOOK_EML_EVIDENCE",
+      )
+      return if truthy(dir) {
+        @web.wait(() => {
+          @web.call(
+            @web.call(@web.global("process"), "getBuiltinModule", [
+              v("node:fs/promises"),
+            ]),
+            "readFile",
+            [@host.combine(dir, v("/email-http-wire.json")), v("utf8")],
+          )
+        })
+      } else {
+        v("")
+      }
+    }),
+  )
+}
+
+///|
+pub fn email_source_save(brief : V, archive : V) -> V {
+  v(
+    @web.promise(() => {
+      let dir : V = @web.opt(
+        @web.opt(@web.get(@web.global("globalThis"), "process"), "env"),
+        "MOONBOOK_EML_EVIDENCE",
+      )
+      if truthy(dir) {
+        let fs : V = @web.call(@web.global("process"), "getBuiltinModule", [
+          v("node:fs/promises"),
+        ])
+        @web.wait(() => {
+          @web.call(fs, "writeFile", [
+            @host.combine(dir, v("/email-research-brief.md")),
+            brief,
+          ])
+        })
+        |> ignore
+        @web.wait(() => {
+          @web.call(fs, "writeFile", [
+            @host.combine(dir, v("/email-collection.json")),
+            archive,
+          ])
+        })
+        |> ignore
+      }
+      return v(true)
+    }),
+  )
+}

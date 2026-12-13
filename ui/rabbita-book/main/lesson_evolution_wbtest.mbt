@@ -7,13 +7,9 @@ fn evolution_test_message(message : Msg) -> @rabbita.Cmd {
 }
 
 ///|
-extern "js" fn evolution_dom_click(label : String) -> Unit =
-  #| label => {
-  #|   const node = [...document.querySelectorAll('button')].find(n => n.textContent === label);
-  #|   if (!node) throw new Error('Rendered button not found: ' + label);
-  #|   if (node.disabled) throw new Error('Rendered button disabled: ' + label);
-  #|   node.click();
-  #| }
+fn evolution_dom_click(label : String) -> Unit {
+  @fixtures.evolution_dom_click(@js.Value::cast_from(label)) |> ignore
+}
 
 ///|
 // Exercise real DOM event dispatch and the public command scheduler.

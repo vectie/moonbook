@@ -161,13 +161,19 @@ test "restore stale render cannot override edits resume merge refresh or prior r
 }
 
 ///|
-extern "js" fn restore_write_evidence(
+fn restore_write_evidence(
   before : String,
   restored : String,
   brief : String,
   html : String,
-) -> @js.Promise[@js.Value] =
-  #| async (before,restored,brief,html)=>{const root=process.env.MOONBOOK_RESTORE_EVIDENCE;if(!root)return false;const fs=await import("node:fs/promises");for(const [name,data] of Object.entries({"before-restore.json":before,"restored-session.json":restored,"restored-brief.md":brief,"restore-preview.html":html}))await fs.writeFile(root+"/"+name,data);return true;}
+) -> @js.Promise[@js.Value] {
+  @fixtures.restore_write_evidence(
+    @js.Value::cast_from(before),
+    @js.Value::cast_from(restored),
+    @js.Value::cast_from(brief),
+    @js.Value::cast_from(html),
+  ).cast()
+}
 
 ///|
 async test "restore production render JSON download reopen and Markdown export" {

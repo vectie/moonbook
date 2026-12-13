@@ -1,43 +1,36 @@
 ///|
-extern "js" fn outcome_native_fixture_read() -> @js.Promise[@js.Value] =
-  #| async () => {const path=globalThis.process?.env?.MOONBOOK_OUTCOME_UI_FIXTURE;if(!path)return '';const fs=await import('node:fs/promises');return await fs.readFile(path,'utf8');}
+fn outcome_native_fixture_read() -> @js.Promise[@js.Value] {
+  @fixtures.outcome_native_fixture_read().cast()
+}
 
 ///|
-extern "js" fn outcome_native_fixture_install(text : String, ui_state : String) =
-  #| (text,uiState) => {
-  #|   const wire=JSON.parse(text), state={oldFetch:globalThis.fetch,requests:[],continued:false};
-  #|   globalThis.__bookOutcomeWire=state;
-  #|   globalThis.fetch=async (url,options={})=>{
-  #|     state.requests.push({url,method:options.method||'GET',body:options.body?JSON.parse(options.body):null});
-  #|     let value;
-  #|     if(url==='/api/bookkeeper/lessons/outcome-import')value=wire.imported;
-  #|     else if(url==='/api/bookkeeper/lessons/outcome-continue'){state.continued=true;value=wire.continued;}
-  #|     else if(url==='/api/bookkeeper/lessons/task-handoff')value=state.continued?wire.reviewed:wire.ready_to_continue;
-  #|     else if(url==='/api/bookkeeper/state')value=wire.snapshot;
-  #|     else if(url==='/api/bookkeeper/authorities')value={contract_version:'moonbook.bookkeeper.authority.v1',grants:[]};
-  #|     else if(url==='./moonbook-ui-state.json')value=JSON.parse(uiState);
-  #|     else throw Error('Unexpected request '+url);
-  #|     return {ok:true,status:200,text:async()=>JSON.stringify(value)};
-  #|   };
-  #| }
+fn outcome_native_fixture_install(text : String, ui_state : String) -> Unit {
+  @fixtures.outcome_native_fixture_install(
+    @js.Value::cast_from(text),
+    @js.Value::cast_from(ui_state),
+  )
+  |> ignore
+}
 
 ///|
-extern "js" fn outcome_native_fixture_restore() =
-  #| () => {globalThis.fetch=globalThis.__bookOutcomeWire.oldFetch;delete globalThis.__bookOutcomeWire;}
+fn outcome_native_fixture_restore() -> Unit {
+  @fixtures.outcome_native_fixture_restore() |> ignore
+}
 
 ///|
-extern "js" fn outcome_native_fixture_tick() -> @js.Promise[@js.Value] =
-  #| () => new Promise(resolve=>setTimeout(resolve,0))
+fn outcome_native_fixture_tick() -> @js.Promise[@js.Value] {
+  @fixtures.outcome_native_fixture_tick().cast()
+}
 
 ///|
-extern "js" fn outcome_native_fixture_requests() -> String =
-  #| () => {const requests=globalThis.__bookOutcomeWire.requests;return JSON.stringify({import_request:requests.find(r=>r.url==='/api/bookkeeper/lessons/outcome-import')?.body,continue_request:requests.find(r=>r.url==='/api/bookkeeper/lessons/outcome-continue')?.body,requests});}
+fn outcome_native_fixture_requests() -> String {
+  @fixtures.outcome_native_fixture_requests().cast()
+}
 
 ///|
-extern "js" fn outcome_native_fixture_write(
-  text : String,
-) -> @js.Promise[@js.Value] =
-  #| async text=>{const output=globalThis.process?.env?.MOONBOOK_OUTCOME_UI_REQUESTS;if(!output)return;const fs=await import('node:fs/promises');await fs.writeFile(output,text);}
+fn outcome_native_fixture_write(text : String) -> @js.Promise[@js.Value] {
+  @fixtures.outcome_native_fixture_write(@js.Value::cast_from(text)).cast()
+}
 
 ///|
 async test "serialized native outcome fixture drives actual UI commands and accepted review refresh" {

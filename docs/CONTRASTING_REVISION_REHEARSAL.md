@@ -74,6 +74,6 @@ This is a narrow local correction-authoring contribution toward MOONBOOK-UC05,
 MOONBOOK-F03 and MOONBOOK-R03. It does not qualify all Three-Gap closure, rollback,
 provider execution, deployment, or production review behavior.
 
-Tests execute the production embedded JavaScript reducer and compiled MoonBit
+Tests execute the compiled MoonBit reducer and production
 controller, payload, save dispatch, and rendered UI. Native host mutation and live
 browser interaction are outside this round's verification.

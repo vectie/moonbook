@@ -1,6 +1,7 @@
 ///|
-extern "js" fn browser_native_wire_read() -> @js.Promise[@js.Value] =
-  #| async () => { const path = globalThis.process?.env?.MOONBOOK_BROWSER_WIRE; if (!path) return ''; return await (await import('node:fs/promises')).readFile(path, 'utf8'); }
+fn browser_native_wire_read() -> @js.Promise[@js.Value] {
+  @fixtures.browser_native_wire_read().cast()
+}
 
 ///|
 async test "browser native route wire crosses production transport decoder reducer and rendered workspace" {

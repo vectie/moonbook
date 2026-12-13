@@ -30,7 +30,7 @@ The earlier rehearsal compares supplied before/after text, approach comparison c
 
 ## Evidence and gaps
 
-The focused runner executes the production JavaScript FFI planner directly with Node. Setting BOOK_MOON_CHECK=1 also checks the complete standalone Rabbita UI and runs compiled state/view integration and preserved scope/comparison/history tests with the pinned toolchain and cached exact dependency. It uses a private HOME/XDG and external target directory. No native build, provider, dependency update or browser is involved.
+The focused runner executes the compiled MoonBit planner in Node. Setting BOOK_MOON_CHECK=1 also checks the complete standalone Rabbita UI and runs compiled state/view integration and preserved scope/comparison/history tests with the pinned toolchain and cached exact dependency. It uses a private HOME/XDG and external target directory. No native build, provider, dependency update or browser is involved.
 
 The default runner is cwd-independent: bash /absolute/r586/run-focused.sh [/absolute/source]. The compiled mode uses BOOK_MOON_CHECK=1 and optionally BOOK_TEST_ROOT=/absolute/path/under/r586. Reuse the existing focused-check directory for independent replay to avoid another build allocation. It recopies the chosen source, checks it, and runs tests. It does not rewrite the selected source. Formatting runs in that disposable check copy.
 

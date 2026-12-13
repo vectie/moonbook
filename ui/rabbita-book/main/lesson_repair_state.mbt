@@ -1,33 +1,8 @@
 ///|
 /// Scope repair is an operator proposal, never a factual finding or acceptance.
-extern "js" fn lesson_repair_plan_json(text : String) -> String =
-  #| text => {
-  #|   try {
-  #|     const x = JSON.parse(text), d = x.draft, c = x.context;
-  #|     const canonical = v => JSON.stringify(v && typeof v === 'object' ? Array.isArray(v) ? v.map(z => JSON.parse(canonical(z))) : Object.fromEntries(Object.keys(v).sort().map(k => [k,JSON.parse(canonical(v[k]))])) : v);
-  #|     const str = v => typeof v === 'string' && !!v.trim();
-  #|     const ref = v => v && ['record_id','record_version','record_digest'].every(k => str(v[k]));
-  #|     if (!d || !c || !c.eligible || canonical(d.binding) !== canonical(c.binding)) throw Error('The reviewed lesson or history changed. Start a fresh failure case; original guidance is untouched.');
-  #|     const f = d.fields, lesson = c.lesson;
-  #|     for (const k of ['task-id','task-version','task-digest','observation','evidence','conditions','exclude-key','exclude-value','version']) if (!str(f[k])) throw Error('Complete the exact later task, evidence, observation, conditions, exclusion and new version.');
-  #|     if (Object.values(f).some(v => typeof v !== 'string' || v.length > 8192)) throw Error('Each failure-case field is limited to 8192 characters; nothing was truncated.');
-  #|     const conditions = f.conditions.split('\n').filter(v => v.trim()).map(line => {const i=line.indexOf('=');if(i<1) throw Error('Use one key=value per task condition.');return {key:line.slice(0,i).trim(),value:line.slice(i+1).trim()};});
-  #|     const valid = q => q && str(q.key) && str(q.value) && !/[=\r\n]/.test(q.key) && !/[\r\n]/.test(q.value);
-  #|     if (conditions.length > 40 || !conditions.every(valid) || new Set(conditions.map(q=>q.key)).size !== conditions.length) throw Error('Use at most 40 unique, nonblank task conditions.');
-  #|     if (!Array.isArray(lesson.applicability) || !lesson.applicability.length || !lesson.applicability.every(valid) || !Array.isArray(lesson.invalidation) || !lesson.invalidation.every(valid)) throw Error('The original lesson scope cannot be safely edited in this form.');
-  #|     const matches = q => conditions.some(v => v.key === q.key && v.value === q.value);
-  #|     if (!lesson.applicability.every(matches)) throw Error('This case does not meet the original lesson scope. Record it separately rather than repairing this lesson.');
-  #|     if (lesson.invalidation.some(matches)) throw Error('The original lesson already excludes this case. No narrowing is needed.');
-  #|     const exclusion={key:f['exclude-key'].trim(),value:f['exclude-value'].trim()};
-  #|     if (!valid(exclusion) || !matches(exclusion)) throw Error('Choose an exclusion condition actually present in this later task.');
-  #|     if (lesson.applicability.some(q=>q.key===exclusion.key && q.value===exclusion.value)) throw Error('That exclusion would disable every applicable task. Choose a distinguishing failure condition.');
-  #|     if (lesson.invalidation.some(q=>q.key===exclusion.key)) throw Error('An exclusion already uses that condition name. Use the ordinary revision editor to review a broader change.');
-  #|     if (!ref(c.reference) || !Array.isArray(c.versions) || c.versions.includes(f.version)) throw Error('Choose an unused version and reload complete lesson history.');
-  #|     const invalidation=[...lesson.invalidation,exclusion];
-  #|     const evidence={kind:'operator_reported_counterexample',task:{record_id:f['task-id'],record_version:f['task-version'],record_digest:f['task-digest']},conditions,observation:f.observation,evidence_reference:f.evidence,excluded_condition:exclusion,source_lesson:c.reference,factual_review_complete:false,model_executed:false};
-  #|     return JSON.stringify({invalidation:invalidation.map(q=>q.key+'='+q.value).join('\n'),version:f.version,reason:'Narrow scope after an operator-reported later-task failure. Evidence is unverified and requires named-human review.\n'+JSON.stringify(evidence,null,2),exclusion,activation_authorized:false});
-  #|   } catch (error) {return JSON.stringify({error:String(error.message||error)});}
-  #| }
+fn lesson_repair_plan_json(text : String) -> String {
+  @bridges.lesson_repair_plan_json(@js.Value::cast_from(text)).cast()
+}
 
 ///|
 fn lesson_repair_context(state : OutcomeLessonWorkspace) -> Json {

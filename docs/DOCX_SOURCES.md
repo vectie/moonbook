@@ -19,13 +19,17 @@ Keep these repositories as siblings:
 ```text
 workspace/
   moonbook/  # includes moon.work
-  moonleaf/ # accepted DOCX reader, 0.1.16
+  moonleaf/  # DOCX reader
+  moonlib/   # shared workspace services
+  pdflite/   # patched PDF reader used by MoonLeaf
 ```
 
-The committed `moon.work` resolves `vectie/moonleaf` to `../moonleaf`. This feature
-uses Leaf commit `ce0e1ae60dc408e7a4489b6908fc3c830aaa3a3d`. There is no copied
-parser or change to Leaf. MoonBook's existing dependencies remain unchanged.
-Leaf brings its declared `hustcer/fzip@0.8.5` dependency.
+The committed `moon.work` selects the three sibling sources. Use the revisions
+pinned in [CI](../.github/workflows/ci.yml). MoonLeaf requires the corrected
+PDF graphics state handling from the private `vectie/pdflite` repository at
+`041473d89e9439450b7f48dde522257608b3cece`. The outer workspace must select
+it too. CI uses `MOONSUITE_READ_TOKEN` with read access to that repository
+when the workflow token lacks cross-repository access.
 
 ```text
 moon run cmd/main -- wiki init /tmp/company-book

@@ -141,32 +141,13 @@ fn finish_bookkeeper_authority_read(
 }
 
 ///|
-extern "js" fn install_live_reload(endpoint : String, notify : () -> Unit) =
-  #| (endpoint, notify) => {
-  #|   if (typeof window === "undefined") return;
-  #|   const existing = window.__moonbookLiveReload;
-  #|   if (existing && existing.endpoint === endpoint && endpoint) {
-  #|     existing.notify = notify;
-  #|     return;
-  #|   }
-  #|   window.__moonbookLiveReload = null;
-  #|   if (existing && existing.source) { try { existing.source.close(); } catch (_) {} }
-  #|   if (!endpoint || !window.EventSource) return;
-  #|   const source = new window.EventSource(endpoint);
-  #|   const subscription = { endpoint, source, notify, token: null };
-  #|   window.__moonbookLiveReload = subscription;
-  #|   const changed = event => {
-  #|     if (window.__moonbookLiveReload !== subscription) return;
-  #|     const token = String(event.data || "");
-  #|     if (token && token === subscription.token) return;
-  #|     subscription.token = token;
-  #|     subscription.notify();
-  #|   };
-  #|   source.addEventListener("reload", changed);
-  #|   // The ready token also catches changes missed while disconnected.
-  #|   source.addEventListener("ready", changed);
-  #|   source.onerror = () => {};
-  #| }
+fn install_live_reload(endpoint : String, notify : () -> Unit) -> Unit {
+  @bridges.install_live_reload(
+    @js.Value::cast_from(endpoint),
+    @js.Value::cast_from(notify),
+  )
+  |> ignore
+}
 
 ///|
 fn subscribe_live_reload_cmd(

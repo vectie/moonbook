@@ -1106,11 +1106,15 @@ fn governed_work_order_draft(
 
 ///|
 #cfg(target="js")
-extern "js" fn bookkeeper_nonce() -> String = "()=>{const id=globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`;return id}"
+fn bookkeeper_nonce() -> String {
+  @bridges.bookkeeper_nonce().cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn bookkeeper_unix_seconds() -> Int32 = "()=>Math.floor(Date.now()/1000)"
+fn bookkeeper_unix_seconds() -> Int32 {
+  @bridges.bookkeeper_unix_seconds().cast()
+}
 
 ///|
 fn review_draft_for_selection(model : Model, requested : String) -> String? {
@@ -1803,26 +1807,12 @@ fn bookkeeper_mutation_route(mode : String) -> String {
 }
 
 ///|
-extern "js" fn post_bookkeeper_json(
-  url : String,
-  body : String,
-) -> @js.Promise[@js.Value] =
-  #| async (url, body) => {
-  #|   try {
-  #|     const response = await fetch(url, {
-  #|       method: "POST",
-  #|       headers: { "Content-Type": "application/json" },
-  #|       body,
-  #|     });
-  #|     return JSON.stringify({
-  #|       ok: response.ok,
-  #|       status: response.status,
-  #|       body: await response.text(),
-  #|     });
-  #|   } catch (error) {
-  #|     return JSON.stringify({ ok: false, status: 0, body: "", error: String(error) });
-  #|   }
-  #| }
+fn post_bookkeeper_json(url : String, body : String) -> @js.Promise[@js.Value] {
+  @bridges.post_bookkeeper_json(
+    @js.Value::cast_from(url),
+    @js.Value::cast_from(body),
+  ).cast()
+}
 
 ///|
 async fn await_bookkeeper_response(

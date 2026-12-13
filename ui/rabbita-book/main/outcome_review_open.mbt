@@ -59,5 +59,6 @@ fn outcome_review_open(
 }
 
 ///|
-extern "js" fn outcome_review_scroll() =
-  #| () => { const node=globalThis.document?.getElementById('bookkeeper-review-controls'); node?.scrollIntoView?.({block:'center'}); }
+fn outcome_review_scroll() -> Unit {
+  @bridges.outcome_review_scroll() |> ignore
+}

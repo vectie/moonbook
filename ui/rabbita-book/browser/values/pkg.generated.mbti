@@ -1,0 +1,50 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonbook-rabbita/browser/values"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub let absent : @js.Value
+
+pub fn[T] array(Array[T]) -> @js.Value
+
+pub fn bytes(String) -> Int32
+
+pub fn count(@js.Value) -> Double
+
+pub fn get(@js.Value, String) -> @js.Value
+
+pub fn is_array(@js.Value) -> Bool
+
+pub fn json(@js.Value) -> String
+
+pub fn keys(@js.Value) -> Array[String]
+
+pub fn number(@js.Value) -> Double
+
+pub fn obj(Array[(String, @js.Value)]) -> @js.Value
+
+pub fn rows(@js.Value, limit? : Int32) -> Array[@js.Value]
+
+pub fn safe_number(@js.Value) -> Bool
+
+pub fn string(@js.Value) -> String
+
+pub fn text(@js.Value, String, fallback? : String) -> String
+
+pub fn truthy(@js.Value) -> Bool
+
+pub fn[T] v(T) -> @js.Value
+
+pub fn valid(String, String, flags? : String) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @js {type Value as V}
+
+// Traits

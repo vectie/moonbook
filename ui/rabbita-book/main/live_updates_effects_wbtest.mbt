@@ -5,65 +5,39 @@
 ///|
 
 ///|
-extern "js" fn live_effect_fixture_install() -> Unit =
-  #| () => {
-  #|   const state = { oldFetch: globalThis.fetch, oldWindow: globalThis.window, hadWindow: Object.prototype.hasOwnProperty.call(globalThis, "window"), requests: [], sources: [], reloads: 0 };
-  #|   globalThis.__bookLiveEffects = state;
-  #|   globalThis.fetch = (input, options = {}) => {const resolved=new URL(input,'http://localhost.test/');if(resolved.origin!=='http://localhost.test')throw new Error('Unexpected fixture origin');const url=resolved.pathname==='/moonbook-ui-state.json'?'./moonbook-ui-state.json':resolved.pathname+resolved.search;return new Promise((resolve,reject)=>state.requests.push({url,method:options.method||'GET',body:typeof options.body==='string'?options.body:options.body?new TextDecoder().decode(options.body):'',resolve,reject}));};
-  #|   class FakeEventSource {
-  #|     constructor(endpoint) { this.endpoint = endpoint; this.listeners = {}; state.sources.push(this); }
-  #|     addEventListener(name, fn) { this.listeners[name] = fn; }
-  #|     close() {}
-  #|   }
-  #|   globalThis.window = { EventSource: FakeEventSource, location: { reload() { state.reloads++; } } };
-  #| }
+fn live_effect_fixture_install() -> Unit {
+  @fixtures.live_effect_fixture_install() |> ignore
+}
 
 ///|
-extern "js" fn live_effect_fixture_restore() -> Unit =
-  #| () => {
-  #|   const state = globalThis.__bookLiveEffects;
-  #|   globalThis.fetch = state.oldFetch;
-  #|   if (state.hadWindow) globalThis.window = state.oldWindow; else delete globalThis.window;
-  #|   delete globalThis.__bookLiveEffects;
-  #| }
+fn live_effect_fixture_restore() -> Unit {
+  @fixtures.live_effect_fixture_restore() |> ignore
+}
 
 ///|
-extern "js" fn live_effect_fixture_event(token : String) -> Unit =
-  #| token => {globalThis.__bookLiveEffects.sources[0].listeners.reload({ data: token });globalThis.__commandFixtureFlush();}
+fn live_effect_fixture_event(token : String) -> Unit {
+  @fixtures.live_effect_fixture_event(@js.Value::cast_from(token)) |> ignore
+}
 
 ///|
-extern "js" fn live_effect_fixture_requests() -> String =
-  #| () => JSON.stringify({ reloads: globalThis.__bookLiveEffects.reloads, requests: globalThis.__bookLiveEffects.requests.map(({url, method, body}) => ({url, method, body: body || ""})) })
+fn live_effect_fixture_requests() -> String {
+  @fixtures.live_effect_fixture_requests().cast()
+}
 
 ///|
-extern "js" fn live_effect_fixture_settle(
+fn live_effect_fixture_settle(
   start : Int32,
   end : Int32,
   version : Int32,
   failed : Bool,
-) -> @js.Promise[@js.Value] =
-  #| (start, end, version, failed) => {
-  #|   const state = globalThis.__bookLiveEffects;
-  #|   for (const request of state.requests.slice(start, end)) {
-  #|     if (failed) { request.reject(new Error("controlled offline")); continue; }
-  #|     let body;
-  #|     if (request.url === "./moonbook-ui-state.json") {
-  #|       body = { title: "Snapshot " + version, summary: "Current snapshot", status_chips: [], metrics: [], workflow: [], review_queue: [], keeper_items: [], page_families: [], chapters: [], synthesis_preview: "Current synthesis", bookkeeper: { contract_version: "v1", projection_version: "v1", source_path: "fixture", loaded: true, deliverable_acceptance: [], outcome_binding: [], three_gap_findings: [], three_gap_review: [], capability_proposal: [], capability_review: [], mooncode_work_order: [], evaluation: [], adoption: [] } };
-  #|     } else if (request.url === "/api/bookkeeper/state") {
-  #|       body = { contract_version: "v1", last_sequence: version, records: [], reviews: [], envelopes: [], replay_issues: [] };
-  #|     } else if (request.url === "/api/bookkeeper/authorities") {
-  #|       body = { contract_version: "registry-" + version, grants: [] };
-  #|     } else if (request.url === "/api/wiki/reviews") {
-  #|       body = { schema: "moonbook.wiki-review-operator.v1", ok: true, original_task_acceptance: "unevaluated", items: [{ review_id: "review-0", kind: "result-review", title: "Queue " + version, status: "pending" }] };
-  #|     } else if (request.url === "/api/wiki/reviews/inspect") {
-  #|       body = { schema: "moonbook.wiki-review-operator.v1", ok: true, detail: { review_id: "review-0", kind: "result-review", title: "Detail " + version, status: "pending", review_digest: "digest-review-0", review_text: "Evidence " + version, result_text: "Source", evidence_text: "Evidence", review_scope: "local-book-review", original_task_acceptance: "unevaluated", can_resolve: true, native_binding: null } };
-  #|     } else {
-  #|       request.reject(new Error("Forbidden route in controlled fixture: " + request.url)); continue;
-  #|     }
-  #|     request.resolve(new Response(JSON.stringify(body), {status:200,headers:{'Content-Type':'application/json'}}));
-  #|   }
-  #|   return new Promise(resolve => setTimeout(resolve, 0));
-  #| }
+) -> @js.Promise[@js.Value] {
+  @fixtures.live_effect_fixture_settle(
+    @js.Value::cast_from(start),
+    @js.Value::cast_from(end),
+    @js.Value::cast_from(version),
+    @js.Value::cast_from(failed),
+  ).cast()
+}
 
 ///|
 async test "actual SSE commands refresh only read endpoints and preserve pending work through late callbacks" {

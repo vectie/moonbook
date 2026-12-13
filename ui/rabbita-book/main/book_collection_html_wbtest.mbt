@@ -47,22 +47,21 @@ fn html_brief_fixture() -> BookCollectionState {
 }
 
 ///|
-extern "js" fn html_brief_structure(html : String, count : Int32) -> Bool =
-  #| (html, count) => {
-  #|   const ids = [...html.matchAll(/\bid="([^"]*)"/g)].map(m => m[1]);
-  #|   const hrefs = [...html.matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]);
-  #|   const tags = [...html.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b/g)].map(m => m[1].toLowerCase());
-  #|   const allowed = new Set(['html','head','meta','title','style','body','main','header','p','h1','h2','h3','section','div','nav','ol','li','a','article','dl','dt','dd','span','footer']);
-  #|   return new Set(ids).size === ids.length && ids.length === 2 + 3 * count && hrefs.every(h => h.startsWith('#') && ids.includes(h.slice(1))) && hrefs.length === 1 + 4 * count && tags.every(t => allowed.has(t)) && !/<[^>]*\s(?:src|on\w+|srcdoc)\s*=/i.test(html) && !/url\s*\(|@import/i.test(html);
-  #| }
+fn html_brief_structure(html : String, count : Int32) -> Bool {
+  @fixtures.html_brief_structure(
+    @js.Value::cast_from(html),
+    @js.Value::cast_from(count),
+  ).cast()
+}
 
 ///|
-extern "js" fn html_brief_before(
-  html : String,
-  first : String,
-  second : String,
-) -> Bool =
-  #| (html, first, second) => html.indexOf(first) >= 0 && html.indexOf(first) < html.indexOf(second)
+fn html_brief_before(html : String, first : String, second : String) -> Bool {
+  @fixtures.html_brief_before(
+    @js.Value::cast_from(html),
+    @js.Value::cast_from(first),
+    @js.Value::cast_from(second),
+  ).cast()
+}
 
 ///|
 test "HTML brief includes exact escaped full Unicode text and local navigation without history" {
@@ -262,38 +261,42 @@ test "HTML download projects current edits order removal and ignores stale compl
 }
 
 ///|
-extern "js" fn html_brief_capture_start(fail_click : Bool) -> @js.Value =
-  #| failClick => {
-  #|   const s={doc:globalThis.document,create:URL.createObjectURL,revoke:URL.revokeObjectURL,timer:globalThis.setTimeout,blob:null,filename:'',clicked:false,removed:false,revoked:false,timers:[]};
-  #|   globalThis.document={body:{appendChild(){}},createElement(tag){if(tag!=='a')throw Error('unexpected element');return {set download(v){s.filename=v},click(){if(failClick)throw Error('download blocked');s.clicked=true},remove(){s.removed=true}}}};
-  #|   URL.createObjectURL=blob=>{s.blob=blob;return 'blob:html-brief-fixture'};URL.revokeObjectURL=url=>{if(url==='blob:html-brief-fixture')s.revoked=true};
-  #|   globalThis.setTimeout=(fn,delay)=>{if(delay===1000){fn();return 0}return s.timer(fn,delay)};
-  #|   return s;
-  #| }
+fn html_brief_capture_start(fail_click : Bool) -> @js.Value {
+  @fixtures.html_brief_capture_start(@js.Value::cast_from(fail_click))
+}
 
 ///|
-extern "js" fn html_brief_capture_finish(
+fn html_brief_capture_finish(
   s : @js.Value,
   expected : String,
-) -> @js.Promise[@js.Value] =
-  #| async (s,expected) => {
-  #|   try {for(const fn of s.timers)fn();const bytes=Buffer.from(await s.blob.arrayBuffer());return JSON.stringify({text:await s.blob.text(),mime:s.blob.type,filename:s.filename,size:s.blob.size,byteCount:bytes.length,bytesExact:bytes.equals(Buffer.from(expected,'utf8')),clicked:s.clicked,removed:s.removed,revoked:s.revoked});}
-  #|   finally {globalThis.document=s.doc;URL.createObjectURL=s.create;URL.revokeObjectURL=s.revoke;globalThis.setTimeout=s.timer;}
-  #| }
+) -> @js.Promise[@js.Value] {
+  @fixtures.html_brief_capture_finish(
+    @js.Value::cast_from(s),
+    @js.Value::cast_from(expected),
+  ).cast()
+}
 
 ///|
-extern "js" fn html_brief_tick() -> @js.Promise[@js.Value] =
-  #| async () => { await Promise.resolve(); await Promise.resolve(); }
+fn html_brief_tick() -> @js.Promise[@js.Value] {
+  @fixtures.html_brief_tick().cast()
+}
 
 ///|
-extern "js" fn html_brief_evidence(
+fn html_brief_evidence(
   archive : String,
   html : String,
   receipt : String,
   ui : String,
   markdown : String,
-) -> @js.Promise[@js.Value] =
-  #| async (archive,html,receipt,ui,markdown) => {const root=process.env.MOONBOOK_HTML_EVIDENCE;if(!root)return false;const fs=await import('node:fs/promises');for(const [name,data] of Object.entries({'collection.json':archive,'research-brief.html':html,'download-receipt.json':receipt,'authoring-panel.html':ui,'research-brief.md':markdown}))await fs.writeFile(root+'/'+name,data,'utf8');return true;}
+) -> @js.Promise[@js.Value] {
+  @fixtures.html_brief_evidence(
+    @js.Value::cast_from(archive),
+    @js.Value::cast_from(html),
+    @js.Value::cast_from(receipt),
+    @js.Value::cast_from(ui),
+    @js.Value::cast_from(markdown),
+  ).cast()
+}
 
 ///|
 async test "production HTML effect downloads real UTF8 Blob and JSON fresh resume produces equivalent HTML" {

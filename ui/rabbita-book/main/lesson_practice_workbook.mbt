@@ -354,11 +354,15 @@ fn lesson_practice_markdown(session : LessonPracticeSession) -> String {
 }
 
 ///|
-extern "js" fn lesson_practice_download(
+fn lesson_practice_download(
   text : String,
   markdown : Bool,
-) -> @js.Promise[@js.Value] =
-  #| async (text,markdown)=>{const blob=new Blob([text],{type:markdown?'text/markdown;charset=utf-8':'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);let link;try{link=document.createElement('a');link.href=url;link.download=markdown?'moonbook-agent-practice-workbook.md':'moonbook-agent-practice-workbook.json';document.body.appendChild(link);link.click();}finally{try{link?.remove();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}return 'Practice workbook download requested. Check browser downloads; observations remain operator reports.';}
+) -> @js.Promise[@js.Value] {
+  @bridges.lesson_practice_download(
+    @js.Value::cast_from(text),
+    @js.Value::cast_from(markdown),
+  ).cast()
+}
 
 ///|
 fn lesson_practice_export(

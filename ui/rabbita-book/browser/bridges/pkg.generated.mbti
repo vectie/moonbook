@@ -1,0 +1,129 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonbook-rabbita/browser/bridges"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn book_collection_archive_download(@js.Value) -> @js.Value
+
+pub fn book_collection_archive_open() -> @js.Value
+
+pub fn book_collection_export(@js.Value, @js.Value) -> @js.Value
+
+pub fn book_collection_find_excerpt(@js.Value, @js.Value) -> @js.Value
+
+pub fn book_collection_html_download(@js.Value) -> @js.Value
+
+pub fn book_search_download_source(@js.Value, @js.Value) -> @js.Value
+
+pub fn book_search_export(@js.Value, @js.Value) -> @js.Value
+
+pub fn book_search_verify_source(@js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn book_summary_storage(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn bookkeeper_nonce() -> @js.Value
+
+pub fn bookkeeper_unix_seconds() -> @js.Value
+
+pub fn browser_interface_locale() -> @js.Value
+
+pub fn browser_system_locale() -> @js.Value
+
+pub fn download_decision_text(@js.Value) -> @js.Value
+
+pub fn install_live_reload(@js.Value, @js.Value) -> @js.Value
+
+pub fn lesson_comparison_transition_json(@js.Value) -> @js.Value
+
+pub fn lesson_correction_draft_storage_json(@js.Value, @js.Value) -> @js.Value
+
+pub fn lesson_download_saved_receipt(@js.Value) -> @js.Value
+
+pub fn lesson_evolution_download(@js.Value, @js.Value) -> @js.Value
+
+pub fn lesson_incoming_origin() -> @js.Value
+
+pub fn lesson_notebook_download(@js.Value, @js.Value) -> @js.Value
+
+pub fn lesson_notebook_fits(@js.Value) -> @js.Value
+
+pub fn lesson_pick_task_file() -> @js.Value
+
+pub fn lesson_practice_csv_bridge(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn lesson_practice_download(@js.Value, @js.Value) -> @js.Value
+
+pub fn lesson_receive_task_on(@js.Value) -> @js.Value
+
+pub fn lesson_receiver_browser() -> @js.Value
+
+pub fn lesson_rehearsal_preview_json(@js.Value) -> @js.Value
+
+pub fn lesson_repair_plan_json(@js.Value) -> @js.Value
+
+pub fn lesson_requested_saved_reference() -> @js.Value
+
+pub fn lesson_retained_cases_json(@js.Value) -> @js.Value
+
+pub fn lesson_return_book_origin() -> @js.Value
+
+pub fn lesson_revision_rehearsal_transition_json(@js.Value) -> @js.Value
+
+pub fn lesson_send_saved_receipt_on(@js.Value, @js.Value) -> @js.Value
+
+pub fn lesson_send_task_readback(@js.Value) -> @js.Value
+
+pub fn lesson_teaching_download(@js.Value, @js.Value) -> @js.Value
+
+pub fn lesson_teaching_well_formed(@js.Value) -> @js.Value
+
+pub fn outcome_review_scroll() -> @js.Value
+
+pub fn passage_selection(String, String, Bool) -> Int32
+
+pub fn persist_browser_interface_locale(@js.Value) -> @js.Value
+
+pub fn post_bookkeeper_json(@js.Value, @js.Value) -> @js.Value
+
+pub fn product_outcome_download(@js.Value, @js.Value) -> @js.Value
+
+pub fn product_outcome_pick_file() -> @js.Value
+
+pub fn request_wiki_review_json(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn scroll_to_answers() -> @js.Value
+
+pub fn scroll_to_comparison() -> @js.Value
+
+pub fn task_guidance_cancel_on(@js.Value) -> @js.Value
+
+pub fn task_guidance_export_fits(@js.Value) -> @js.Value
+
+pub fn task_guidance_incoming_origin() -> @js.Value
+
+pub fn task_guidance_receive_on(@js.Value) -> @js.Value
+
+pub fn task_guidance_send_on(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn use_browser_system_locale() -> @js.Value
+
+pub fn watch_time(@js.Value) -> @js.Value
+
+pub fn wiki_review_browser_url() -> @js.Value
+
+pub fn wiki_review_url_hint(@js.Value) -> @js.Value
+
+pub fn wiki_review_url_with_hint(@js.Value, @js.Value) -> @js.Value
+
+pub fn write_wiki_review_browser_url(@js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

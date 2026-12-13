@@ -1,0 +1,33 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonbook-rabbita/browser/server"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn advanced_material(@js.Value, @js.Value, @js.Value) -> Bool
+
+pub fn gateway_safe(@js.Value) -> Bool
+
+pub fn project(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn prompt(@js.Value, @js.Value, @js.Value) -> String
+
+pub fn public_entries(@js.Value) -> Bool
+
+pub fn refusal(@js.Value) -> @js.Value
+
+pub fn server(@js.Value) -> @js.Value
+
+pub fn valid_session(@js.Value) -> Bool
+
+pub fn validate_answer(@js.Value, @js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

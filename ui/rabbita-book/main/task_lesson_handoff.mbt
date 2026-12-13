@@ -364,16 +364,18 @@ fn lesson_task_handoff_view(
 }
 
 ///|
-extern "js" fn lesson_pick_task_file() -> @js.Promise[@js.Value] =
-  #| () => new Promise(resolve => { const input=document.createElement('input'); input.type='file';input.accept='.json,application/json';let ended=false;const done=text=>{if(ended)return;ended=true;clearTimeout(timer);resolve(text);}; const timer=setTimeout(()=>done(''),120000);input.oncancel=()=>done('');input.onchange=async()=>{const file=input.files?.[0];if(!file||file.size>2097152){done('');return;}try{done(await file.text());}catch(_){done('');}};input.click(); })
+fn lesson_pick_task_file() -> @js.Promise[@js.Value] {
+  @bridges.lesson_pick_task_file().cast()
+}
 
 ///|
 #external
 type LessonReceiverBrowser
 
 ///|
-extern "js" fn lesson_receiver_browser() -> LessonReceiverBrowser =
-  #| () => globalThis
+fn lesson_receiver_browser() -> LessonReceiverBrowser {
+  @bridges.lesson_receiver_browser().cast()
+}
 
 ///|
 fn lesson_receive_task() -> @js.Promise[@js.Value] {
@@ -381,21 +383,16 @@ fn lesson_receive_task() -> @js.Promise[@js.Value] {
 }
 
 ///|
-extern "js" fn lesson_receive_task_on(
+fn lesson_receive_task_on(
   browser : LessonReceiverBrowser,
-) -> @js.Promise[@js.Value] =
-  #| browser => new Promise(resolve => {
-  #|   const params=new URLSearchParams(browser.location.search), nonce=params.get('proj_lesson_nonce'), source=params.get('proj_lesson_source');
-  #|   let origin;try{const url=new URL(source);if(!['https:','http:'].includes(url.protocol)||url.origin!==source)throw Error();origin=url.origin;}catch(_){resolve('');return;}
-  #|   if(!nonce||!browser.opener){resolve('');return;}const opener=browser.opener;let timer;let ended=false;
-  #|   const finish=text=>{if(ended)return;ended=true;browser.clearTimeout(timer);browser.removeEventListener('message',receive);resolve(text);};
-  #|   const receive=event=>{if(event.source!==opener||event.origin!==origin||event.data?.nonce!==nonce||event.data?.kind!=='moonproj.lesson-handoff.v1')return;const text=event.data.payload;if(typeof text==='string'&&text.length<=2097152){browser.__moonbookRequestedLesson=JSON.stringify(event.data.selected_lesson??null);finish(text);}};
-  #|   browser.addEventListener('message',receive);timer=browser.setTimeout(()=>finish(''),15000);opener.postMessage({kind:'moonbook.lesson-ready.v1',nonce},origin);
-  #| })
+) -> @js.Promise[@js.Value] {
+  @bridges.lesson_receive_task_on(@js.Value::cast_from(browser)).cast()
+}
 
 ///|
-extern "js" fn lesson_send_task_readback(text : String) =
-  #| text => { const params=new URLSearchParams(location.search),nonce=params.get('proj_lesson_nonce'),source=params.get('proj_lesson_source');try{const url=new URL(source);if(window.opener&&nonce&&['http:','https:'].includes(url.protocol)&&url.origin===source)window.opener.postMessage({kind:'moonbook.lesson-readback.v1',nonce,payload:text},url.origin);}catch(_){} }
+fn lesson_send_task_readback(text : String) -> Unit {
+  @bridges.lesson_send_task_readback(@js.Value::cast_from(text)) |> ignore
+}
 
 ///|
 fn lesson_task_sender_receipt(readback : Json) -> Json {
@@ -409,5 +406,6 @@ fn lesson_task_sender_receipt(readback : Json) -> Json {
 }
 
 ///|
-extern "js" fn lesson_incoming_origin() -> String =
-  #| () => { try{const params=new URLSearchParams(globalThis.location?.search||'');const source=params.get('proj_lesson_source');const url=new URL(source);return params.get('proj_lesson_nonce')&&['http:','https:'].includes(url.protocol)&&url.origin===source?source:'';}catch(_){return '';} }
+fn lesson_incoming_origin() -> String {
+  @bridges.lesson_incoming_origin().cast()
+}

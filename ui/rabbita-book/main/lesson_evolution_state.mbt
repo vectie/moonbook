@@ -190,14 +190,12 @@ fn lesson_evolution_html(report : Json) -> String {
 }
 
 ///|
-extern "js" fn lesson_evolution_download(
+fn lesson_evolution_download(
   text : String,
   html : Bool,
-) -> @js.Promise[@js.Value] =
-  #| async (text, html) => {
-  #|   const blob = new Blob([text], {type:html?'text/html;charset=utf-8':'application/json;charset=utf-8'});
-  #|   const url = URL.createObjectURL(blob); let link;
-  #|   try { link=document.createElement('a'); link.href=url; link.download=html?'moonbook-lesson-evolution.html':'moonbook-lesson-evolution.json'; document.body.appendChild(link); link.click(); }
-  #|   finally { try { link?.remove(); } finally { setTimeout(()=>URL.revokeObjectURL(url),1000); } }
-  #|   return 'Lesson evolution download requested. Check browser downloads. This captured comparison does not establish current guidance or authority.';
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridges.lesson_evolution_download(
+    @js.Value::cast_from(text),
+    @js.Value::cast_from(html),
+  ).cast()
+}

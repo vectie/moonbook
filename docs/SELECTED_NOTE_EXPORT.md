@@ -88,7 +88,7 @@ node scripts/reader-notebook.test.mjs --source
 ```
 
 R551 passes 84 cases: 74 existing notebook regressions plus 10 selected-export
-cases. The tests execute the actual composed production JavaScript from the
+cases. The tests execute the compiled production bundle from the
 MoonBit renderer using fixture SUMMARY metadata and Node DOM/storage/file/Blob
 adapters. They cover full review, no default selection, exact selected scope,
 Unicode and original line endings, moved-book restore and further editing,

@@ -144,24 +144,32 @@ test "task handoff is visible as real GUI with exact binding source and explicit
 }
 
 ///|
-extern "js" fn lesson_receiver_test_browser() -> LessonReceiverBrowser =
-  #| () => {const b={location:{search:'?proj_lesson_source=https%3A%2F%2Fproj.example&proj_lesson_nonce=test-nonce'},calls:[],listener:null,timer:null};b.opener={postMessage:(value,origin)=>b.calls.push({value,origin})};b.addEventListener=(_,fn)=>b.listener=fn;b.removeEventListener=()=>b.listener=null;b.setTimeout=fn=>{b.timer=fn;return 1;};b.clearTimeout=()=>b.timer=null;return b;}
+fn lesson_receiver_test_browser() -> LessonReceiverBrowser {
+  @fixtures.lesson_receiver_test_browser().cast()
+}
 
 ///|
-extern "js" fn lesson_receiver_test_send(
+fn lesson_receiver_test_send(
   browser : LessonReceiverBrowser,
   origin : String,
   correct_window : Bool,
   nonce : String,
   payload : String,
-) =
-  #| (b,origin,correct,nonce,payload)=>b.listener?.({origin,source:correct?b.opener:{},data:{kind:'moonproj.lesson-handoff.v1',nonce,payload}})
+) -> Unit {
+  @fixtures.lesson_receiver_test_send(
+    @js.Value::cast_from(browser),
+    @js.Value::cast_from(origin),
+    @js.Value::cast_from(correct_window),
+    @js.Value::cast_from(nonce),
+    @js.Value::cast_from(payload),
+  )
+  |> ignore
+}
 
 ///|
-extern "js" fn lesson_receiver_test_listening(
-  browser : LessonReceiverBrowser,
-) -> Bool =
-  #| b => !!b.listener
+fn lesson_receiver_test_listening(browser : LessonReceiverBrowser) -> Bool {
+  @fixtures.lesson_receiver_test_listening(@js.Value::cast_from(browser)).cast()
+}
 
 ///|
 async test "direct receiver checks actual opener exact origin and nonce before reading payload" {
@@ -205,11 +213,15 @@ test "task handoff ignores stale receiver completion without replacing current d
 }
 
 ///|
-extern "js" fn task_handoff_http_fixture(
+fn task_handoff_http_fixture(
   url : String,
   body : String,
-) -> @js.Promise[@js.Value] =
-  #| async (url,body) => JSON.stringify({ok:url==='/api/bookkeeper/lessons/task-handoff',status:200,body:JSON.stringify({schema:'moonbook.outcome-lesson-operation.v1',ok:true,operation:'task-handoff',result:{contract_version:'moonbook.task-lesson-readback.v1',handoff:JSON.parse(body),sources:[],pending:[],state:'reviewed_source_missing',activation_authorized:false,external_side_effects_applied:false}})})
+) -> @js.Promise[@js.Value] {
+  @fixtures.task_handoff_http_fixture(
+    @js.Value::cast_from(url),
+    @js.Value::cast_from(body),
+  ).cast()
+}
 
 ///|
 async test "task handoff UI posts exact serialized binding to its configured host route" {

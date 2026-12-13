@@ -1,27 +1,26 @@
 ///|
-extern "js" fn install_lesson_transport_fixture(response : String) -> Unit =
-  #| response => {
-  #|   globalThis.__lessonCalls = [];
-  #|   globalThis.__lessonResponse = response;
-  #| }
+fn install_lesson_transport_fixture(response : String) -> Unit {
+  @fixtures.install_lesson_transport_fixture(@js.Value::cast_from(response))
+  |> ignore
+}
 
 ///|
-extern "js" fn restore_lesson_transport_fixture() -> Unit =
-  #| () => { delete globalThis.__lessonResponse; delete globalThis.__lessonCalls; }
+fn restore_lesson_transport_fixture() -> Unit {
+  @fixtures.restore_lesson_transport_fixture() |> ignore
+}
 
 ///|
-extern "js" fn lesson_fixture_send(
-  url : String,
-  body : String,
-) -> @js.Promise[@js.Value] =
-  #| async (url, body) => {
-  #|   globalThis.__lessonCalls.push({url, method: "POST", body: JSON.parse(body)});
-  #|   return JSON.stringify({ok: true, status: 200, body: globalThis.__lessonResponse});
-  #| }
+fn lesson_fixture_send(url : String, body : String) -> @js.Promise[@js.Value] {
+  @fixtures.lesson_fixture_send(
+    @js.Value::cast_from(url),
+    @js.Value::cast_from(body),
+  ).cast()
+}
 
 ///|
-extern "js" fn lesson_transport_calls() -> String =
-  #| () => JSON.stringify(globalThis.__lessonCalls)
+fn lesson_transport_calls() -> String {
+  @fixtures.lesson_transport_calls().cast()
+}
 
 ///|
 async test "lesson GUI calls the exact existing host route with unchanged task context" {

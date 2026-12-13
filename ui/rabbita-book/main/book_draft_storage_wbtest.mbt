@@ -1,34 +1,31 @@
 ///|
-extern "js" fn draft_storage_fixture_install() =
-  #| () => {
-  #|   const state = { descriptor: Object.getOwnPropertyDescriptor(globalThis, "localStorage"), data: new Map(), blocked: false, writes: 0 };
-  #|   globalThis.__bookDraftStorage = state;
-  #|   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
-  #|     getItem(key) { if (state.blocked) throw new Error("blocked"); return state.data.get(key) ?? null; },
-  #|     setItem(key, value) { if (state.blocked) throw new Error("quota"); state.writes++; state.data.set(key, value); },
-  #|     removeItem(key) { if (state.blocked) throw new Error("blocked"); state.data.delete(key); }
-  #|   } });
-  #| }
+fn draft_storage_fixture_install() -> Unit {
+  @fixtures.draft_storage_fixture_install() |> ignore
+}
 
 ///|
-extern "js" fn draft_storage_fixture_restore() =
-  #| () => {
-  #|   const state = globalThis.__bookDraftStorage;
-  #|   if (state.descriptor) Object.defineProperty(globalThis, "localStorage", state.descriptor); else delete globalThis.localStorage;
-  #|   delete globalThis.__bookDraftStorage;
-  #| }
+fn draft_storage_fixture_restore() -> Unit {
+  @fixtures.draft_storage_fixture_restore() |> ignore
+}
 
 ///|
-extern "js" fn draft_storage_fixture_contents() -> String =
-  #| () => JSON.stringify(Array.from(globalThis.__bookDraftStorage.data.values()))
+fn draft_storage_fixture_contents() -> String {
+  @fixtures.draft_storage_fixture_contents().cast()
+}
 
 ///|
-extern "js" fn draft_storage_fixture_block(block : Bool) =
-  #| block => { globalThis.__bookDraftStorage.blocked = block; }
+fn draft_storage_fixture_block(block : Bool) -> Unit {
+  @fixtures.draft_storage_fixture_block(@js.Value::cast_from(block)) |> ignore
+}
 
 ///|
-extern "js" fn draft_storage_fixture_corrupt(key : String, text : String) =
-  #| (key, text) => globalThis.__bookDraftStorage.data.set("moonbook.review-summary.v1:" + encodeURIComponent(key), text)
+fn draft_storage_fixture_corrupt(key : String, text : String) -> Unit {
+  @fixtures.draft_storage_fixture_corrupt(
+    @js.Value::cast_from(key),
+    @js.Value::cast_from(text),
+  )
+  |> ignore
+}
 
 ///|
 test "actual browser storage commands save only text and restore explicitly after a cold start" {
@@ -137,25 +134,9 @@ test "actual storage failures malformed entries and unsupported versions fail wi
 }
 
 ///|
-extern "js" fn draft_language_fixture_run(change : () -> Unit) -> String =
-  #| change => {
-  #|   const originals = ["window", "document", "navigator", "localStorage"].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]);
-  #|   let reloads = 0;
-  #|   const document = { cookie: "", documentElement: { lang: "en-US", dir: "ltr" } };
-  #|   try {
-  #|     const host=globalThis.window;
-  #|     Object.defineProperty(globalThis, "window", { configurable: true, value: { queueMicrotask:host.queueMicrotask.bind(host), requestAnimationFrame:host.requestAnimationFrame.bind(host), location: { reload() { reloads++; } } } });
-  #|     Object.defineProperty(globalThis, "document", { configurable: true, value: document });
-  #|     Object.defineProperty(globalThis, "navigator", { configurable: true, value: { languages: ["zh-CN"] } });
-  #|     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { setItem() { throw new Error("blocked"); } } });
-  #|     change();
-  #|     return JSON.stringify({ reloads, lang: document.documentElement.lang, cookie: document.cookie });
-  #|   } finally {
-  #|     for (const [key, descriptor] of originals) {
-  #|       if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
-  #|     }
-  #|   }
-  #| }
+fn draft_language_fixture_run(change : () -> Unit) -> String {
+  @fixtures.draft_language_fixture_run(@js.Value::cast_from(change)).cast()
+}
 
 ///|
 test "actual system language effect never reloads even when storage is blocked" {

@@ -995,34 +995,7 @@ fn site_styles_text() -> String {
 
 ///|
 fn site_script_text() -> String {
-  "const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n" +
-  "const revealNodes = document.querySelectorAll('.reveal');\n" +
-  "if (!reduceMotion && 'IntersectionObserver' in window) {\n" +
-  "  const observer = new IntersectionObserver((entries) => {\n" +
-  "    for (const entry of entries) {\n" +
-  "      if (entry.isIntersecting) {\n" +
-  "        entry.target.classList.add('is-visible');\n" +
-  "        observer.unobserve(entry.target);\n" +
-  "      }\n" +
-  "    }\n" +
-  "  }, { threshold: 0.16 });\n" +
-  "  revealNodes.forEach((node) => observer.observe(node));\n" +
-  "} else {\n" +
-  "  revealNodes.forEach((node) => node.classList.add('is-visible'));\n" +
-  "}\n" +
-  "if (!reduceMotion) {\n" +
-  "  document.querySelectorAll('.tilt').forEach((node) => {\n" +
-  "    node.addEventListener('pointermove', (event) => {\n" +
-  "      const rect = node.getBoundingClientRect();\n" +
-  "      const px = (event.clientX - rect.left) / rect.width - 0.5;\n" +
-  "      const py = (event.clientY - rect.top) / rect.height - 0.5;\n" +
-  "      node.style.transform = `perspective(1200px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 7).toFixed(2)}deg) translateY(-2px)`;\n" +
-  "    });\n" +
-  "    node.addEventListener('pointerleave', () => {\n" +
-  "      node.style.transform = '';\n" +
-  "    });\n" +
-  "  });\n" +
-  "}\n"
+  welcome_bundle
 }
 
 ///|

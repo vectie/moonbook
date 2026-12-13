@@ -416,42 +416,15 @@ test "live review errors retain inspected evidence without enabling a stale deci
 }
 
 ///|
-extern "js" fn live_test_event_source(
+fn live_test_event_source(
   install : (String, () -> Unit) -> Unit,
   notify : () -> Unit,
-) -> String =
-  #| (install, notify) => {
-  #|   const hadWindow = Object.prototype.hasOwnProperty.call(globalThis, "window");
-  #|   const previous = globalThis.window;
-  #|   const sources = [];
-  #|   let reloads = 0, oldCallback = 0, currentCallback = 0;
-  #|   class FakeEventSource {
-  #|     constructor(endpoint) { this.endpoint = endpoint; this.listeners = {}; this.closed = 0; sources.push(this); }
-  #|     addEventListener(name, fn) { (this.listeners[name] ||= []).push(fn); }
-  #|     close() { this.closed++; }
-  #|     emit(name, data) { for (const fn of this.listeners[name] || []) fn({ data }); }
-  #|   }
-  #|   globalThis.window = { EventSource: FakeEventSource, location: { reload() { reloads++; } } };
-  #|   try {
-  #|     install("/events", () => { oldCallback++; });
-  #|     install("/events", () => { currentCallback++; notify(); });
-  #|     const source = sources[0];
-  #|     source.emit("ready", "a");
-  #|     source.emit("reload", "a");
-  #|     source.emit("reload", "b");
-  #|     source.onerror();
-  #|     source.emit("ready", "c");
-  #|     source.emit("ready", "c");
-  #|     install("/replacement", () => { currentCallback++; notify(); });
-  #|     source.emit("reload", "late-from-closed");
-  #|     sources[1].emit("reload", "d");
-  #|     install("", () => { oldCallback++; });
-  #|     sources[1].emit("reload", "late-after-static");
-  #|     return [sources.length, source.listeners.reload.length, source.listeners.ready.length, source.closed, sources[1].closed, oldCallback, currentCallback, reloads, window.__moonbookLiveReload === null].join(",");
-  #|   } finally {
-  #|     if (hadWindow) globalThis.window = previous; else delete globalThis.window;
-  #|   }
-  #| }
+) -> String {
+  @fixtures.live_test_event_source(
+    @js.Value::cast_from(install),
+    @js.Value::cast_from(notify),
+  ).cast()
+}
 
 ///|
 test "controlled EventSource reuses replaces reconnects and never reloads page" {

@@ -104,7 +104,7 @@ test "whole-book projection keeps repeated headings footnotes Unicode and no dra
       "href=\"#chapter-2--shared\"", "id=\"chapter-1--shared\"", "id=\"chapter-2--shared\"",
       "id=\"chapter-1--footnote-a\"", "href=\"#chapter-2--footnote-a\"", "href=\"#chapter-2--fr-a\"",
       "id=\"chapter-1--intro\"", "Source: nested/README.md", "Details 東京", "break-before:page",
-      "@media print", "window.print()",
+      "@media print", "whole-book-print-script", print_bundle,
     ] {
     assert_true(page.contains(expected), msg=expected)
   }

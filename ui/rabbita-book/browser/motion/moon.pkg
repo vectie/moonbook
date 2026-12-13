@@ -1,0 +1,7 @@
+import {
+  "vectie/moonbook-rabbita/browser/host",
+  "vectie/moonbook-rabbita/browser/values",
+  "vectie/moonbook-rabbita/browser/web",
+}
+
+supported_targets = "js"

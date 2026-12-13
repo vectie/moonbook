@@ -1,0 +1,189 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonbook-rabbita/browser/fixtures"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn archive_file_capture_finish() -> @js.Value
+
+pub fn archive_file_capture_start(@js.Value) -> @js.Value
+
+pub fn archive_write_evidence(@js.Value, @js.Value) -> @js.Value
+
+pub fn book_async_fixture_ticket() -> @js.Value
+
+pub fn browser_native_wire_read() -> @js.Value
+
+pub fn collection_native_wire() -> @js.Value
+
+pub fn collection_record_receipt(@js.Value, @js.Value) -> @js.Value
+
+pub fn draft_language_fixture_run(@js.Value) -> @js.Value
+
+pub fn draft_storage_fixture_block(@js.Value) -> @js.Value
+
+pub fn draft_storage_fixture_contents() -> @js.Value
+
+pub fn draft_storage_fixture_corrupt(@js.Value, @js.Value) -> @js.Value
+
+pub fn draft_storage_fixture_install() -> @js.Value
+
+pub fn draft_storage_fixture_restore() -> @js.Value
+
+pub fn email_source_save(@js.Value, @js.Value) -> @js.Value
+
+pub fn email_source_wire() -> @js.Value
+
+pub fn evolution_dom_click(@js.Value) -> @js.Value
+
+pub fn find_write_evidence(@js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn fixture_command_dom_begin(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn fixture_command_flush() -> @js.Value
+
+pub fn guidance_test_browser(@js.Value, @js.Value) -> @js.Value
+
+pub fn guidance_test_browser_ack(@js.Value, @js.Value) -> @js.Value
+
+pub fn guidance_test_browser_change(@js.Value, @js.Value) -> @js.Value
+
+pub fn guidance_test_browser_counts(@js.Value) -> @js.Value
+
+pub fn guidance_wire_install(@js.Value, @js.Value) -> @js.Value
+
+pub fn guidance_wire_read() -> @js.Value
+
+pub fn guidance_wire_restore() -> @js.Value
+
+pub fn guidance_wire_sent() -> @js.Value
+
+pub fn guidance_wire_write(@js.Value) -> @js.Value
+
+pub fn guided_book_before(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn guided_book_primary_href(@js.Value) -> @js.Value
+
+pub fn history_transport_calls(@js.Value) -> @js.Value
+
+pub fn history_transport_fixture(@js.Value) -> @js.Value
+
+pub fn history_transport_send(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn html_brief_before(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn html_brief_capture_finish(@js.Value, @js.Value) -> @js.Value
+
+pub fn html_brief_capture_start(@js.Value) -> @js.Value
+
+pub fn html_brief_evidence(@js.Value, @js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn html_brief_structure(@js.Value, @js.Value) -> @js.Value
+
+pub fn html_brief_tick() -> @js.Value
+
+pub fn install_lesson_transport_fixture(@js.Value) -> @js.Value
+
+pub fn lesson_fixture_send(@js.Value, @js.Value) -> @js.Value
+
+pub fn lesson_receiver_test_browser() -> @js.Value
+
+pub fn lesson_receiver_test_listening(@js.Value) -> @js.Value
+
+pub fn lesson_receiver_test_send(@js.Value, @js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn lesson_transport_calls() -> @js.Value
+
+pub fn live_effect_fixture_event(@js.Value) -> @js.Value
+
+pub fn live_effect_fixture_install() -> @js.Value
+
+pub fn live_effect_fixture_requests() -> @js.Value
+
+pub fn live_effect_fixture_restore() -> @js.Value
+
+pub fn live_effect_fixture_settle(@js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn live_test_event_source(@js.Value, @js.Value) -> @js.Value
+
+pub fn merge_write_evidence(@js.Value, @js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn outcome_native_fixture_install(@js.Value, @js.Value) -> @js.Value
+
+pub fn outcome_native_fixture_read() -> @js.Value
+
+pub fn outcome_native_fixture_requests() -> @js.Value
+
+pub fn outcome_native_fixture_restore() -> @js.Value
+
+pub fn outcome_native_fixture_tick() -> @js.Value
+
+pub fn outcome_native_fixture_write(@js.Value) -> @js.Value
+
+pub fn paging_export_capture_finish(@js.Value) -> @js.Value
+
+pub fn paging_native_wire() -> @js.Value
+
+pub fn paging_record_receipt(@js.Value) -> @js.Value
+
+pub fn product_test_picker_failure(@js.Value) -> @js.Value
+
+pub fn refresh_write_evidence(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn restore_lesson_transport_fixture() -> @js.Value
+
+pub fn restore_write_evidence(@js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn retained_export_finish(@js.Value, @js.Value) -> @js.Value
+
+pub fn retained_native_binary_wire() -> @js.Value
+
+pub fn retained_native_wire() -> @js.Value
+
+pub fn ris_collection_save(@js.Value, @js.Value) -> @js.Value
+
+pub fn ris_collection_wire() -> @js.Value
+
+pub fn saved_return_native_fixture() -> @js.Value
+
+pub fn saved_return_test_ack(@js.Value, @js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn saved_return_test_closed(@js.Value) -> @js.Value
+
+pub fn saved_return_test_expire(@js.Value) -> @js.Value
+
+pub fn saved_return_write_fixture(@js.Value) -> @js.Value
+
+pub fn search_capture_transport(@js.Value) -> @js.Value
+
+pub fn search_captured_calls(@js.Value) -> @js.Value
+
+pub fn search_export_capture_finish(@js.Value) -> @js.Value
+
+pub fn search_export_capture_start() -> @js.Value
+
+pub fn search_native_wire() -> @js.Value
+
+pub fn search_send_capture(@js.Value, @js.Value, @js.Value, @js.Value) -> @js.Value
+
+pub fn snapshot_test_button_tag(@js.Value) -> @js.Value
+
+pub fn task_handoff_http_fixture(@js.Value, @js.Value) -> @js.Value
+
+pub fn ticket_ready(@js.Value) -> @js.Value
+
+pub fn ticket_release(@js.Value) -> @js.Value
+
+pub fn transcript_source_save(@js.Value, @js.Value) -> @js.Value
+
+pub fn transcript_source_wire() -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,6 @@
+import {
+  "vectie/moonbook-rabbita/browser/web",
+  "moonbit-community/rabbita/js",
+}
+
+supported_targets = "js"

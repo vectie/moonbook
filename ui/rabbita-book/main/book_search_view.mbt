@@ -412,9 +412,11 @@ fn decision_cards(
 }
 
 ///|
-extern "js" fn scroll_to_comparison() -> Unit =
-  #| () => document.getElementById("reviews")?.scrollIntoView?.()
+fn scroll_to_comparison() -> Unit {
+  @bridges.scroll_to_comparison() |> ignore
+}
 
 ///|
-extern "js" fn scroll_to_answers() -> Unit =
-  #| () => document.getElementById("saved-questions")?.scrollIntoView?.({block:"start"})
+fn scroll_to_answers() -> Unit {
+  @bridges.scroll_to_answers() |> ignore
+}

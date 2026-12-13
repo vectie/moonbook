@@ -164,20 +164,12 @@ async fn book_search_read(
 }
 
 ///|
-extern "js" fn book_search_export(
-  text : String,
-  download : Bool,
-) -> @js.Promise[@js.Value] =
-  #| async (text, download) => {
-  #|   if (!download) { await navigator.clipboard.writeText(text); return "Context brief copied."; }
-  #|   const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-  #|   const url = URL.createObjectURL(blob);
-  #|   const link = document.createElement("a");
-  #|   link.href = url; link.download = "moonbook-context.txt";
-  #|   document.body.appendChild(link);
-  #|   try { link.click(); } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
-  #|   return "Context brief download requested.";
-  #| }
+fn book_search_export(text : String, download : Bool) -> @js.Promise[@js.Value] {
+  @bridges.book_search_export(
+    @js.Value::cast_from(text),
+    @js.Value::cast_from(download),
+  ).cast()
+}
 
 ///|
 fn book_search_effect(

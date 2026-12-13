@@ -41,6 +41,14 @@ jobs:
           repository: vectie/moonleaf
           ref: 58c4554b2b62e20ac8b7cc0e8e99499260851272
           path: _workspace/moonleaf
+      - name: Check out MoonLeaf's pinned PDF reader
+        uses: actions/checkout@v5
+        with:
+          repository: vectie/pdflite
+          ref: 041473d89e9439450b7f48dde522257608b3cece
+          path: _workspace/pdflite
+          token: ${{ secrets.MOONSUITE_READ_TOKEN || github.token }}
+          persist-credentials: false
       - name: Install MoonBit
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s "${{ matrix.channel }}"
