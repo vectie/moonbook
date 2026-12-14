@@ -67,23 +67,26 @@ books, MoonGate observes, and MoonLib defines shared layout.
 
 ## Reading Order
 
-1. [../README.md](../README.md): product overview and capabilities.
+1. [../README.md](../README.md) and [../README_CN.md](../README_CN.md): product overview and capabilities.
 2. [EXECUTABLE_BOOK_BOUNDARY.md](EXECUTABLE_BOOK_BOUNDARY.md): core product
    boundary and event contract.
-3. [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md): package architecture.
-4. [CLI_AND_LAYOUT.md](CLI_AND_LAYOUT.md): CLI and workspace layout.
-5. [FEATURE_MATRIX.md](FEATURE_MATRIX.md): feature status.
-6. [EXTENSION_PACKS.md](EXTENSION_PACKS.md): optional runtime integration.
-7. [WIKI_WORKFLOW.md](WIKI_WORKFLOW.md): wiki lifecycle.
-8. [RENDERER_STATUS.md](RENDERER_STATUS.md): renderer status.
-9. [BOOKKEEPER_MOONCODE_BRIDGE.md](BOOKKEEPER_MOONCODE_BRIDGE.md): governed
-   capability-proposal to MoonCode work-order bridge.
-10. [MOONFLOW_MOONCODE_DRAFT_DELIVERY.md](MOONFLOW_MOONCODE_DRAFT_DELIVERY.md):
+3. [ARCHITECTURE.md](ARCHITECTURE.md) and [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md):
+   module overview, package architecture, and consumer contracts.
+4. [project/HANDOFF.md](project/HANDOFF.md): engineering entry points,
+   verification commands, and operational constraints.
+5. [CLI_AND_LAYOUT.md](CLI_AND_LAYOUT.md): CLI and workspace layout.
+6. [FEATURE_MATRIX.md](FEATURE_MATRIX.md): feature status.
+7. [EXTENSION_PACKS.md](EXTENSION_PACKS.md): optional runtime integration.
+8. [WIKI_WORKFLOW.md](WIKI_WORKFLOW.md): wiki lifecycle.
+9. [RENDERER_STATUS.md](RENDERER_STATUS.md): renderer status.
+10. [BOOKKEEPER_MOONCODE_BRIDGE.md](BOOKKEEPER_MOONCODE_BRIDGE.md): governed
+    capability-proposal to MoonCode work-order bridge.
+11. [MOONFLOW_MOONCODE_DRAFT_DELIVERY.md](MOONFLOW_MOONCODE_DRAFT_DELIVERY.md):
     product-owned MoonFlow delivery of reviewed work orders as inert MoonClaw
     drafts.
-11. [READER_PROJECTIONS.md](READER_PROJECTIONS.md): one canonical book exposed
+12. [READER_PROJECTIONS.md](READER_PROJECTIONS.md): one canonical book exposed
     through audience-appropriate Learn, Apply, and Research views.
-12. [PORTABLE_EVOLVING_AGENT.md](PORTABLE_EVOLVING_AGENT.md): export a book as
+13. [PORTABLE_EVOLVING_AGENT.md](PORTABLE_EVOLVING_AGENT.md): export a book as
     a portable agent and advance it through governed evidence.
 
 ## Implementation Guidance
