@@ -1,5 +1,9 @@
 # MoonBook Engineering Handoff
 
+## 2026-12-15 · Research retention
+
+Keep research receipts bound to the local committed forecast, source prefix and model route. Changed input invalidates recall. Group discovery participation and an individual's verified method regression are separate observations. Neither belongs in the first variable extraction step.
+
 This note records the repository entry points, verification commands, and operational constraints needed to continue work safely in `vectie/moonbook`.
 
 ## 2026-12-14 · Experience and feedback

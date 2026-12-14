@@ -109,6 +109,7 @@ pub async fn recall_inquiry(root : String, source : String) -> Json {
   let root = @fs.realpath(root)
   let text = inquiry_page(root, source)
   let memory = inquiry_memory(root, source, text)
+  let research = research_history(root, source, text)
   let prior = memory.episodes.last()
   let fresh = match prior {
     Some(head) => inquiry_tail(head.input.basis, text).unwrap()
@@ -119,10 +120,11 @@ pub async fn recall_inquiry(root : String, source : String) -> Json {
     "sha256": inquiry_digest(text),
     "fresh": fresh,
     "memory": inquiry_view(memory),
+    "research": research_summary(research),
     "comparison_prompt": if fresh.is_empty() {
       ""
     } else {
-      inquiry_comparison(memory, fresh)
+      inquiry_comparison(memory, fresh, research~)
     },
     "prompt": if fresh.is_empty() {
       ""
@@ -156,11 +158,15 @@ pub async fn consider_inquiry(root : String, raw : String) -> Json {
   guard b.book_id == book_identity(root) else { fail("Wrong Book") }
   let text = inquiry_page(root, b.source)
   let memory = inquiry_memory(root, b.source, text)
+  let research = research_history(root, b.source, text)
+  if research.last() is Some(item) && item.route != b.route {
+    fail("Wrong research route")
+  }
   let prior = memory.episodes.last()
   let fresh = inquiry_fresh(b, prior, text)
   check_inquiry_basis(b, prior, fresh)
   {
-    "context": inquiry_choice_context(b, memory, fresh),
+    "context": inquiry_choice_context(b, memory, fresh, research~),
     "commitment": inquiry_digest(raw),
   }
 }
@@ -174,7 +180,23 @@ async fn inquiry_event(
   evidence : String,
   commitment : String,
 ) -> Unit {
-  let id = "book-event-" + input.book_id + "-" + evidence
+  let event = pending_inquiry(root, input.book_id, input.result_id, evidence)
+  guard event.artifacts.contains("keeper-inquiry:" + commitment) &&
+    event.artifacts.contains(
+      input.book_id + "/" + input.source + "#" + input.sha256,
+    ) else {
+    fail("Unbound memory")
+  }
+}
+
+///|
+async fn pending_inquiry(
+  root : String,
+  book : String,
+  result : String,
+  evidence : String,
+) -> ExecutableBookEvent {
+  let id = "book-event-" + book + "-" + evidence
   let path = root + "/events/" + slugify_title(id) + ".json"
   guard !evidence.is_empty() &&
     @fs.realpath(path) == path &&
@@ -187,19 +209,16 @@ async fn inquiry_event(
   guard event.protocol == "moonbook.executable_event.v1" &&
     event.source == "moonbook" &&
     event.id == id &&
-    event.result_id == input.result_id &&
-    event.book_id == input.book_id &&
+    event.result_id == result &&
+    event.book_id == book &&
     event.evidence_id == Some(evidence) &&
     event.event_type == "review_required" &&
     event.requires_review &&
     !event.accepted &&
-    !event.notify_town &&
-    event.artifacts.contains("keeper-inquiry:" + commitment) &&
-    event.artifacts.contains(
-      input.book_id + "/" + input.source + "#" + input.sha256,
-    ) else {
+    !event.notify_town else {
     fail("Unbound memory")
   }
+  event
 }
 
 ///|
@@ -221,19 +240,8 @@ pub async fn remember_inquiry(
   }
   let commitment = inquiry_digest(raw)
   inquiry_event(root, input, evidence, commitment)
-  let dir = root + "/memory/inquiry"
-  guard @fs.realpath(root + "/memory") == root + "/memory" else {
-    fail("Non-local memory")
-  }
-  @fs.mkdir(dir, allow_exist=true, permission=0o700)
-  guard @fs.realpath(dir) == dir else { fail("Non-local inquiry") }
-  let lock = @fs.open(
-    dir + "/write.lock",
-    mode=ReadWrite,
-    create_mode=OpenOrCreate,
-  )
+  let lock = inquiry_write_lock(root)
   defer lock.close()
-  guard lock.try_lock(Exclusive) else { fail("Memory busy") }
   defer lock.unlock()
   let text = inquiry_page(root, input.source)
   guard inquiry_tail(input, text) is Some(_) else { fail("Observation edited") }
@@ -258,17 +266,44 @@ pub async fn remember_inquiry(
     ignore(episodes.remove(0))
   }
   let updated = { ..memory, revisions: memory.revisions + 1, episodes, }
-  let path = inquiry_path(root, input.source)
+  write_inquiry_state(
+    inquiry_path(root, input.source),
+    ToJson::to_json(updated),
+  )
+  inquiry_view(updated)
+}
+
+///|
+async fn inquiry_write_lock(root : String) -> @fs.File {
+  let dir = root + "/memory/inquiry"
+  guard @fs.realpath(root + "/memory") == root + "/memory" else {
+    fail("Non-local memory")
+  }
+  @fs.mkdir(dir, allow_exist=true, permission=0o700)
+  guard @fs.realpath(dir) == dir else { fail("Non-local inquiry") }
+  let lock = @fs.open(
+    dir + "/write.lock",
+    mode=ReadWrite,
+    create_mode=OpenOrCreate,
+  )
+  guard lock.try_lock(Exclusive) else {
+    lock.close()
+    fail("Memory busy")
+  }
+  lock
+}
+
+///|
+async fn write_inquiry_state(path : String, state : Json) -> Unit {
   let tmp = path + ".tmp"
   if @fs.exists(tmp) {
     @fs.remove(tmp)
   }
   @fs.write_file(
     tmp,
-    ToJson::to_json(updated).stringify(),
+    state.stringify(),
     permission=0o600,
     create_mode=CreateNew,
   )
   @fs.rename(tmp, path, replace=true)
-  inquiry_view(updated)
 }

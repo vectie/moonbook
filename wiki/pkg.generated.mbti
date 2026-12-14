@@ -161,6 +161,8 @@ pub async fn reject_review(String, String, reason? : String) -> ReviewActionResu
 
 pub async fn remember_inquiry(String, String, String) -> @json.Json
 
+pub async fn remember_research(String, String) -> @json.Json
+
 pub async fn report_health(String) -> BookHealthReport
 
 pub fn requirements_packet_contract_version() -> String

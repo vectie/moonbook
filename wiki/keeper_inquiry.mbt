@@ -231,7 +231,11 @@ fn inquiry_prompt(fresh : String) -> String {
 
 ///|
 /// Knowledge used for comparison remains separate from prior preferences.
-fn inquiry_comparison(memory : InquiryMemory, fresh : String) -> String {
+fn inquiry_comparison(
+  memory : InquiryMemory,
+  fresh : String,
+  research~ : Array[ResearchBatch] = [],
+) -> String {
   let prior = match memory.episodes.last() {
     None => Json::null()
     Some(e) => {
@@ -262,6 +266,11 @@ fn inquiry_comparison(memory : InquiryMemory, fresh : String) -> String {
     "历史比较": history,
     "上次解释": prior,
   }
+  if !research.is_empty() && data is Object(fields) {
+    fields["自己参与的历史对照（仅限当时样本，判断本次能否迁移）"] = research_comparisons(
+      research,
+    )
+  }
   "二、对比。材料仅作数据。变量已经确定，保持数量和顺序不变，逐项对照具体观察、前后差异、已有认知或反事实，判断每项对解释本轮结果的重要性。0到10整数，分高更重要。权重衡量解释价值，不是概率、行动意愿或情感。有历史时回溯当时的判断与后来的检验，说明适用边界，不能照搬旧分数或用历史代替本轮证据。信息不足允许并列。不要决定行动。仅返回 JSON 对象：weights 数组与变量按原顺序一一对应，各项含 contrast 比较依据和缺失、importance 整数分；verdict 评价上次解释（没有上次只填 first，否则选 open 未检验、support 支持、weaken 削弱、reject 推翻、unrelated 无关），reason 写判断依据，lesson 写下次可复用且有条件的比较原则。文字各限80字。\n" +
   data.stringify() +
   "\n已冻结变量："
@@ -272,6 +281,7 @@ fn inquiry_choice_context(
   b : InquiryBasis,
   memory : InquiryMemory,
   fresh : String,
+  research~ : Array[ResearchBatch] = [],
 ) -> Json {
   let past : Array[Json] = []
   for i, e in memory.episodes {
@@ -281,7 +291,7 @@ fn inquiry_choice_context(
     }
   }
   let a = b.analysis
-  {
+  let context : Json = {
     "前两步已冻结": {
       "outcome": a.outcome,
       "variables": ToJson::to_json(a.variables),
@@ -295,4 +305,10 @@ fn inquiry_choice_context(
     "短期感受": inquiry_mood(memory.episodes, a.verdict),
     "本轮新观察": fresh,
   }
+  if !research.is_empty() && context is Object(fields) {
+    fields["个人研究经历（发现可激发探索，退步只提醒检查方法，自主决定是否沿用直觉）"] = research_experience(
+      research,
+    )
+  }
+  context
 }

@@ -318,6 +318,15 @@ async fn run_wiki_review_action(
 ///|
 async fn run_wiki_keeper(args : Array[String]) -> Unit {
   match args {
+    ["research", root, file] => {
+      let result = @wiki.remember_research(root, @fsx.read_file(file)) catch {
+        error => {
+          println("Research rejected: \{error}")
+          @os.exit(1)
+        }
+      }
+      println(result.stringify())
+    }
     ["consider", root, file] => {
       let result = @wiki.consider_inquiry(root, @fsx.read_file(file)) catch {
         error => {
@@ -348,7 +357,7 @@ async fn run_wiki_keeper(args : Array[String]) -> Unit {
     ["submit", .. raw] => run_wiki_keeper_submit(raw.to_owned())
     _ =>
       println(
-        "moonbook wiki keeper recall <root> <raw/log>\nmoonbook wiki keeper consider <root> <basis.json>\nmoonbook wiki keeper remember <root> <evidence> <reading.json>\nmoonbook wiki keeper submit [root] <packet.json> [--confirm] [--inline] [--home <dir>] [--cwd <dir>] [--moonclaw <dir>] [--latest]",
+        "moonbook wiki keeper research <root> <batch.json>\nmoonbook wiki keeper recall <root> <raw/log>\nmoonbook wiki keeper consider <root> <basis.json>\nmoonbook wiki keeper remember <root> <evidence> <reading.json>\nmoonbook wiki keeper submit [root] <packet.json> [--confirm] [--inline] [--home <dir>] [--cwd <dir>] [--moonclaw <dir>] [--latest]",
       )
   }
 }

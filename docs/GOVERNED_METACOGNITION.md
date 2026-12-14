@@ -89,8 +89,10 @@ Keep three independent judgments in a personal history.
   caused the defect. A sound negative result, a refusal to speculate and a
   lack of resources incur no penalty.
 
-The current inquiry log stores verdicts and decisions. It lacks independent
-outcome and method reviews. Leave that credit unassigned. In particular,
+The inquiry log stores verdicts and decisions. With explicit retention enabled,
+`wiki keeper research <root> <batch>` records separate, scoped observations
+linked to previously committed forecasts. Comparison and final choice can
+recall those observations. Leave missing reviews unassigned. In particular,
 curiosity and frustration currently co-vary by construction. Neither their
 difference nor a ratio of confirmed to challenged hypotheses is a meaningful
 reward. No training loss or personality score is computed here.
