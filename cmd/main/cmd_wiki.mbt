@@ -318,10 +318,37 @@ async fn run_wiki_review_action(
 ///|
 async fn run_wiki_keeper(args : Array[String]) -> Unit {
   match args {
+    ["consider", root, file] => {
+      let result = @wiki.consider_inquiry(root, @fsx.read_file(file)) catch {
+        error => {
+          println("Comparison failed: \{error}")
+          @os.exit(1)
+        }
+      }
+      println(result.stringify())
+    }
+    ["recall", root, source] => {
+      let result = @wiki.recall_inquiry(root, source) catch {
+        error => {
+          println("Recall failed: \{error}")
+          @os.exit(1)
+        }
+      }
+      println(result.stringify())
+    }
+    ["remember", root, evidence, file] => {
+      let result = @wiki.remember_inquiry(root, evidence, @fsx.read_file(file)) catch {
+        error => {
+          println("Memory update failed: \{error}")
+          @os.exit(1)
+        }
+      }
+      println(result.stringify())
+    }
     ["submit", .. raw] => run_wiki_keeper_submit(raw.to_owned())
     _ =>
       println(
-        "moonbook wiki keeper usage: moonbook wiki keeper submit [root] <packet.json> [--confirm] [--inline] [--home <dir>] [--cwd <dir>] [--moonclaw <dir>] [--latest]",
+        "moonbook wiki keeper recall <root> <raw/log>\nmoonbook wiki keeper consider <root> <basis.json>\nmoonbook wiki keeper remember <root> <evidence> <reading.json>\nmoonbook wiki keeper submit [root] <packet.json> [--confirm] [--inline] [--home <dir>] [--cwd <dir>] [--moonclaw <dir>] [--latest]",
       )
   }
 }

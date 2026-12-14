@@ -35,6 +35,8 @@ pub async fn compile_goal_file(String, String, String, String, String) -> GoalCo
 
 pub fn compile_plan_revision(PlanRevisionRequest) -> (PlanRevisionProposal, PlanRevisionLineage) raise
 
+pub async fn consider_inquiry(String, String) -> @json.Json
+
 pub fn decode_book_result_lifecycle_proof(@json.Json) -> ExecutableBookLifecycleProof? raise
 
 pub fn decode_book_result_payload(@json.Json) -> BookResult raise
@@ -139,6 +141,8 @@ pub async fn query_wiki_page(String, String, Int32) -> QueryWindow
 
 pub fn query_window_context_brief(QueryWindow) -> String
 
+pub async fn recall_inquiry(String, String) -> @json.Json
+
 pub async fn reconcile_flow_projection_file(String, String, String, String) -> BookkeeperReflectionRecord
 
 pub async fn reconcile_flow_run_file(String, String, String) -> FlowRunReconciliation
@@ -154,6 +158,8 @@ pub fn reflect_on_flow_outcome(FlowOutcomeObservation) -> BookkeeperReflection r
 pub fn reflect_on_observation(BookkeeperObservation) -> BookkeeperReflection
 
 pub async fn reject_review(String, String, reason? : String) -> ReviewActionResult
+
+pub async fn remember_inquiry(String, String, String) -> @json.Json
 
 pub async fn report_health(String) -> BookHealthReport
 

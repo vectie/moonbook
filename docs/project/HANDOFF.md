@@ -2,6 +2,11 @@
 
 This note records the repository entry points, verification commands, and operational constraints needed to continue work safely in `vectie/moonbook`.
 
+## 2026-12-14 · Inquiry recall
+
+- A pending result or a line in `keeper/WORKING.md` does not prove that the next researcher can remember it. Check `wiki keeper recall` from a new Town after reauthorizing the original Book and raw log. Expect no unread text, an unchanged revision and no new provider work.
+- Keep past quotations **and** past comparisons out of variable extraction. Recall both at comparison time. The final choice can change the preferred action without rewriting the evidence. A changed prefix, foreign Book, wrong parent or modified pending reading cannot advance the old chain. See [the memory contract](../GOVERNED_METACOGNITION.md#private-inquiry-memory).
+
 ## Entry Points
 
 Start from [../../moon.mod](../../moon.mod) to inspect module metadata and dependencies (`preferred_target = "native"`). Primary CLI commands (`book`, `wiki`, `skill`, `pack`, `agent`, `doctor`, `build`, `serve`, `watch`) live under `cmd/main/`, while focused suite adapters and utilities live in `cmd/epub/`, `cmd/verify/`, `cmd/moonbook_adapter/`, `cmd/moonflow_adapter/`, `cmd/moonflow_attestor/`, `cmd/policy_artifact_adapter/`, and `cmd/outcome_lessons/`. The Rabbita operator console lives under `ui/rabbita-book/` and mounts at `/apps/moonbook/` when serving a workspace.

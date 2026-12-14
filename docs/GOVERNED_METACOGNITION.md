@@ -4,6 +4,49 @@ MoonBook owns durable knowledge, reflection, and procedural memory. It does not
 execute product work, validate robot hardware, accept simulation as physical
 evidence, or grant authority.
 
+## Private inquiry memory
+
+MoonTown's explicit `discovery learn <book> raw/log.md --memory` grant uses a
+separate path for choosing what is worth doing. A private reading is a
+tentative experience. It cannot enter another Book, the shared wiki,
+`keeper/MEMORY.md`, a group vote or a delivery queue through this path.
+
+1. **Logic** identifies observed variables X, their effects and an outcome
+   using only the unread observation. Blank input needs no model call.
+2. **Comparison** retrieves the Book's previous quotes, explanatory weights,
+   lessons, revisions and the last hypothesis with its falsifier. The reader
+   assigns a new ordinal importance W to each frozen variable and records a
+   comparison that can later be challenged. A past preference is excluded.
+3. **Taste and intuition** depend on the combination of X, W and the Book's
+   recent preferences. MoonTown makes the choice to act, wait or decline,
+   names the direction and approach and records what could change the choice.
+   The priority deltas describe this decision. They never update W directly.
+
+The analogy to a neural network is functional. The same model reads each
+stage. No provider weights are trained. Later observations test previous
+hypotheses, including the possibility of rejecting them. The older gap
+tracker below still diagnoses missing evidence, unresolved judgments and
+missing execution. Its execution gap is independent of personal taste.
+
+The CLI reads and validates one local observation log (at most 16 KiB).
+
+```sh
+moonbook wiki keeper recall ./book raw/log.md
+moonbook wiki keeper consider ./book basis.json
+moonbook wiki keeper remember ./book EV-... reading.json
+```
+
+`recall` returns the latest checkpoint and separate logic and comparison
+prompts for its unread suffix. Only the first prompt goes to the first
+reader. `consider` checks the quote, variables, parent and route before
+returning personal context for the final reader. `remember` requires the
+matching pending Book event and exact artifact digest. It saves the latest
+12 episodes under `memory/inquiry/<source digest>.json` with a locked,
+atomic replacement. Only the last three preference pairs go into the next
+choice. The revision count includes earlier episodes outside the window.
+Repeated acknowledgments are safe. Replacing a previously read line breaks
+continuity. Grant withdrawal stops access without erasing the Book.
+
 ## Three-gap loop
 
 Every Bookkeeper reflection may produce:
