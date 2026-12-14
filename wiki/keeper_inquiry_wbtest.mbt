@@ -92,9 +92,78 @@ test "taste may reverse priorities without rewriting weights, or decline to act"
     episodes: [first],
   }
   let p = inquiry_choice_context(next.basis, memory, "sample").stringify()
+  let learned = { ..memory, revisions: 2, episodes: [first, retired], }
+  assert_true(
+    inquiry_state(learned)
+    is {
+      "tendencies": {
+        "observations": 2,
+        "act": 1,
+        "decline": 1,
+        "challenged": 1,
+        "explored_lower_weight": 1,
+        "explorations_checked": 0,
+        ..
+      },
+      "mood": { "confidence": -8, "curiosity": 8, "frustration": 8, .. },
+      ..
+    },
+  )
+  assert_true(
+    inquiry_choice_context(next.basis, memory, "sample")
+    is {
+      "行为记录": { "observations": 1, "challenged": 0, .. },
+      "短期感受": { "confidence": -8, .. },
+      ..
+    },
+  )
+  assert_true(
+    inquiry_mood(learned.episodes, "support")
+    is { "confidence": 4, "excitement": 8, "frustration": 4, .. },
+  )
+  let unrelated = {
+    ..retired,
+    input: {
+      ..next,
+      basis: { ..next.basis, analysis: { ..a, verdict: "unrelated", }, },
+    },
+  }
+  let unresolved = {
+    ..retired,
+    input: {
+      ..next,
+      basis: { ..next.basis, analysis: { ..a, verdict: "open", }, },
+    },
+  }
+  assert_true(
+    inquiry_mood([retired, unrelated, unrelated, unrelated], "unrelated")
+    is {
+      "confidence": 0,
+      "excitement": 0,
+      "frustration": 0,
+      "curiosity": 0,
+      "fatigue": 0,
+      ..
+    },
+  )
+  assert_true(
+    inquiry_mood([unresolved, unresolved], "open")
+    is { "confidence": 0, "fatigue": 8, .. },
+  )
+  assert_true(
+    inquiry_mood([unresolved, unresolved], "unrelated")
+    is { "confidence": 0, "fatigue": 0, .. },
+  )
+  assert_true(
+    inquiry_state({ ..learned, book_id: "different", }) ==
+    inquiry_state(learned),
+  )
   assert_true(p.contains("small comparisons"))
   let logic = inquiry_prompt("sample")
   let compare = inquiry_comparison(memory, "sample")
+  assert_false(
+    compare.contains("短期感受") || compare.contains("行为记录"),
+  )
   assert_false(
     logic.contains("small comparisons") || logic.contains("compare arrivals"),
   )

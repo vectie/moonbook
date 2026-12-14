@@ -2,6 +2,13 @@
 
 This note records the repository entry points, verification commands, and operational constraints needed to continue work safely in `vectie/moonbook`.
 
+## 2026-12-14 · Experience and feedback
+
+- Keep [exploration and method review](../GOVERNED_METACOGNITION.md#research-feedback) separate. A rejected hypothesis may come from an excellent test. The current mood fields share inputs, so never use them as independent reward and loss labels.
+
+- A new verdict evaluates the previous hypothesis. Attribute it to that exact parent. Preserve open and unrelated observations as unscored. Recompute the short state from committed comparisons and count only prior choices in the next decision prompt. A second independent state file can double count on retry.
+- Keep the individual evidence, mood and preferences out of public messages. See [the reconstruction rules](../GOVERNED_METACOGNITION.md#what-carries-across-a-restart).
+
 ## 2026-12-14 · Inquiry recall
 
 - A pending result or a line in `keeper/WORKING.md` does not prove that the next researcher can remember it. Check `wiki keeper recall` from a new Town after reauthorizing the original Book and raw log. Expect no unread text, an unchanged revision and no new provider work.

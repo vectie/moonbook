@@ -98,6 +98,7 @@ fn inquiry_view(memory : InquiryMemory) -> Json {
     "question": r.question,
     "route": b.route,
     "revisions": memory.revisions,
+    "experience": inquiry_state(memory),
   }
 }
 

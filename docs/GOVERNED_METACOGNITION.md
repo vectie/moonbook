@@ -47,6 +47,54 @@ choice. The revision count includes earlier episodes outside the window.
 Repeated acknowledgments are safe. Replacing a previously read line breaks
 continuity. Grant withdrawal stops access without erasing the Book.
 
+### What carries across a restart
+
+An inquiry view now contains `experience.tendencies` and `experience.mood`.
+Both are deterministic projections of the same private episodes, with no
+additional model request or mutable personality file. Old v1 checkpoints
+are readable. The owner grants access to one source at a time.
+
+- Tendencies count actual act, wait and decline choices, and selections
+  below the highest explanatory weight in the last 12 readings. A tie does
+  not count as an override. Credit the preceding question only when the
+  following reading names its exact parent and interprets new evidence as
+  support, weakening or rejection. Counts are observations, never targets.
+  They carry no type labels or instructions to conform.
+- Mood uses the current comparison and up to three preceding verdicts with
+  strength 8, 4, 2 and 1. Support raises confidence and excitement.
+  Rejection lowers confidence and raises frustration and curiosity. Weakening
+  has half the latter effect, rounded down. Consecutive open comparisons
+  beyond the first add four fatigue units each. First and unrelated results
+  provide no new impulse. Decay advances on observations, never on wall
+  time, polling or restarts.
+- These are shared simulation rules, not measured human emotions. The
+  comparison is a model interpretation of a new observation. It is not
+  proof that a suggested action was performed or worked. Only the choice
+  reader sees these signals. It may disregard them. The stored view
+  describes the resulting behavior counts and the mood **before** the
+  choice. It cannot recursively count a choice as its own feedback.
+
+### Research feedback
+
+Keep three independent judgments in a personal history.
+
+- **Belief** changes when evidence supports, weakens or rejects an explanation.
+- **Exploration reward** recognizes a verified gain in understanding. A
+  discriminating experiment can earn credit even when the forecast was wrong.
+  The useful memory is the circumstance, method and observation that made
+  the distinction possible. An idea, a surprise or an action count alone
+  establishes no gain.
+- **Method loss** concerns an identifiable defect in the way evidence was
+  collected or interpreted. Correct the comparison, scope or claim that
+  caused the defect. A sound negative result, a refusal to speculate and a
+  lack of resources incur no penalty.
+
+The current inquiry log stores verdicts and decisions. It lacks independent
+outcome and method reviews. Leave that credit unassigned. In particular,
+curiosity and frustration currently co-vary by construction. Neither their
+difference nor a ratio of confirmed to challenged hypotheses is a meaningful
+reward. No training loss or personality score is computed here.
+
 ## Three-gap loop
 
 Every Bookkeeper reflection may produce:

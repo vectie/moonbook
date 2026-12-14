@@ -291,6 +291,8 @@ fn inquiry_choice_context(
     } else {
       Json::array(past)
     },
+    "行为记录": inquiry_tendencies(memory.episodes),
+    "短期感受": inquiry_mood(memory.episodes, a.verdict),
     "本轮新观察": fresh,
   }
 }
