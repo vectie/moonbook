@@ -1,5 +1,13 @@
 # MoonBook Engineering Handoff
 
+## 2026-12-20 · Research readback
+
+Use `wiki source-receipt ROOT wiki/sources/PAGE.md` to verify the retained
+reference and SHA-256 after ingest. The generated claims register can outgrow
+the single-page read limit. A large register leaves lexical ranking while claim
+reviews remain available through the review context. Ordinary unreadable
+sources still fail a scan. A failed CLI query now exits nonzero.
+
 ## 2026-12-15 · Research retention
 
 Keep research receipts bound to the local committed forecast, source prefix and model route. Changed input invalidates recall. Group discovery participation and an individual's verified method regression are separate observations. Neither belongs in the first variable extraction step.

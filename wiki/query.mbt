@@ -109,9 +109,15 @@ async fn rank_matches(
 ) -> Array[QueryMatch] {
   let matches : Array[QueryMatch] = []
   for path in page_paths {
-    let content = query_page_text(root, relative_to_root(path, root))
-    let title = detect_page_title(path, content)
     let relative_path = relative_to_root(path, root)
+    // The derived register can exceed any single source's read bound.
+    // claim_context joins review decisions separately by source and heading.
+    if relative_path == "wiki/synthesis/claims.md" &&
+      @fs.file_size(path) > @fsx.BOOK_READ_LIMIT.to_int64() {
+      continue
+    }
+    let content = query_page_text(root, relative_path)
+    let title = detect_page_title(path, content)
     let relevance = relevance_score(title, content, terms)
     let score = if relevance > 0 {
       relevance + query_page_evidence_weight(relative_path)

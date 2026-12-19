@@ -372,6 +372,7 @@ fn print_usage() -> Unit {
   println("moonbook wiki export-pages <root> <citation>... [--json]")
   println("moonbook wiki questions <root> <request.json>")
   println("moonbook wiki query [root] <question> [--save]")
+  println("moonbook wiki source-receipt <root> <wiki/sources/page.md>")
   println("moonbook wiki lint [root]")
   println("moonbook wiki extension accept [root] <goal>")
   println("moonbook wiki extension tasks [root] <goal>")

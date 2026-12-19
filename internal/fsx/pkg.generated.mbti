@@ -2,6 +2,8 @@
 package "vectie/moonbook/internal/fsx"
 
 // Values
+pub const BOOK_READ_LIMIT : Int32 = 2097152
+
 pub fn atomic_replace(StringView, StringView) -> Unit raise
 
 pub async fn exists(StringView) -> Bool

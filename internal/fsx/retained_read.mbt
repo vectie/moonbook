@@ -26,6 +26,9 @@ pub fn read_maintained_bytes(root : String, relative : String) -> Bytes raise {
 }
 
 ///|
+pub const BOOK_READ_LIMIT : Int32 = 2097152
+
+///|
 fn read_book_regular_bytes(root : String, relative : String) -> Bytes raise {
   guard !root.contains("\u0000") &&
     !relative.contains("\\") &&
@@ -33,7 +36,7 @@ fn read_book_regular_bytes(root : String, relative : String) -> Bytes raise {
     relative.split("/").all(part => part != "" && part != "." && part != "..") else {
     fail("invalid retained source reference")
   }
-  let output = FixedArray::make(2097153, b'0')
+  let output = FixedArray::make(BOOK_READ_LIMIT + 1, b'0')
   let count = retained_read_native(
     @encoding/utf8.encode(root + "\u0000"),
     @encoding/utf8.encode(relative + "\u0000"),

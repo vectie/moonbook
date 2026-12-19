@@ -39,6 +39,22 @@ async fn run_wiki(args : Array[String]) -> Unit {
     ["compare-pages", .. compare_args] =>
       run_wiki_compare_pages(compare_args.to_owned())
     ["query", .. query_args] => run_wiki_query(query_args.to_owned())
+    ["source-receipt", root, citation] => {
+      let page = @wiki.query_page_text(root, citation)
+      let source = @wiki.query_retained_source(
+        root,
+        citation,
+        @wiki.executable_sha256(page),
+      )
+      println(
+        (
+          {
+            "citation": citation,
+            "reference": source.reference,
+            "digest": source.digest,
+          } : Json).stringify(),
+      )
+    }
     ["ingest", root, source] => run_wiki_ingest(root, source)
     ["ingest", source] => run_wiki_ingest(".", source)
     ["import-bibtex", root, source] => run_wiki_import_bibtex(root, source)
@@ -130,13 +146,13 @@ async fn run_wiki_query(args : Array[String]) -> Unit {
   let parsed = parse_wiki_query_args(args) catch {
     error => {
       println("moonbook wiki query failed: \{error}")
-      return
+      @os.exit(1)
     }
   }
   let result = @wiki.query_wiki(parsed.root, parsed.question, save=parsed.save) catch {
     error => {
       println("moonbook wiki query failed: \{error}")
-      return
+      @os.exit(1)
     }
   }
   println(result.answer)
