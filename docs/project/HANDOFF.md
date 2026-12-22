@@ -1,5 +1,14 @@
 # MoonBook Engineering Handoff
 
+## Question-directed note recall
+
+`wiki recall-notes REQUEST.json` ranks a newest-first index containing
+`question` and `notes` with `id`, `title` and `text`. It returns matching
+IDs and removes repeated title/text pairs. Chinese questions use overlapping
+two-character terms. The caller supplies only the current owner's visible
+notes and verifies the selected source receipts before exposing any text.
+An empty ranking means no lexical match. Keep the original Book intact.
+
 ## 2026-12-20 · Research readback
 
 Use `wiki source-receipt ROOT wiki/sources/PAGE.md` to verify the retained

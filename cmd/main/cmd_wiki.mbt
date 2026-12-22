@@ -39,6 +39,10 @@ async fn run_wiki(args : Array[String]) -> Unit {
     ["compare-pages", .. compare_args] =>
       run_wiki_compare_pages(compare_args.to_owned())
     ["query", .. query_args] => run_wiki_query(query_args.to_owned())
+    ["recall-notes", request] => {
+      let ranked = @wiki.recall_notes(@json.parse(@fsx.read_file(request)))
+      println(ToJson::to_json(ranked).stringify())
+    }
     ["source-receipt", root, citation] => {
       let page = @wiki.query_page_text(root, citation)
       let source = @wiki.query_retained_source(
