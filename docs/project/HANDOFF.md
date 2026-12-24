@@ -1,5 +1,13 @@
 # MoonBook Engineering Handoff
 
+## 2026-12-25 · Visible notes in research recall
+
+The optional `visible` list in `wiki recall-notes` contains the owner's
+receipt IDs already represented by evidence cards. Exclude those IDs before
+ranking. Compare trimmed title and body as a pair, keeping revised content
+eligible. The station still verifies the selected source and opens it on
+demand. The index does not grant visibility or delete original pages.
+
 ## Question-directed note recall
 
 `wiki recall-notes REQUEST.json` ranks a newest-first index containing

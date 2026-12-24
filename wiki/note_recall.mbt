@@ -38,14 +38,26 @@ pub fn recall_notes(request : Json) -> Array[String] raise {
     fail("Expected a question and note index")
   }
   let terms = recall_terms(question)
-  let seen : Set[String] = Set([])
+  let excluded : Set[String] = Set([])
+  if request is { "visible": Array(ids), .. } {
+    for item in ids {
+      if item is String(id) {
+        excluded.insert(id)
+      }
+    }
+  }
+  let seen : Set[(String, String)] = Set([])
+  let returned : Set[String] = Set([])
   let ranked : Array[(Int32, Int32, String)] = []
   for i, note in notes {
     guard note
       is { "id": String(id), "title": String(title), "text": String(text), .. } else {
       fail("Missing note reference")
     }
-    let signature = (title + "\n" + text).trim().to_owned()
+    if excluded.contains(id) || returned.contains(id) {
+      continue
+    }
+    let signature = (title.trim().to_owned(), text.trim().to_owned())
     if seen.contains(signature) {
       continue
     }
@@ -53,6 +65,7 @@ pub fn recall_notes(request : Json) -> Array[String] raise {
     let score = 2 * memory_entry_score(title, terms) +
       memory_entry_score(text, terms)
     if score > 0 {
+      returned.insert(id)
       ranked.push((score, i, id))
     }
   }
