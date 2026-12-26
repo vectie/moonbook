@@ -37,6 +37,7 @@ fn rabbita_book_index_html() -> String {
     #|    <meta name="viewport" content="width=device-width, initial-scale=1">
     #|    <meta name="color-scheme" content="light">
     #|    <title>MoonBook Rabbita</title>
+    #|    <link rel="icon" type="image/svg+xml" href="./moonbook.svg">
     #|    <style>html,body,#app{min-height:100%;margin:0}body{background:#f8fafc}</style>
     #|  </head>
     #|  <body>
@@ -181,6 +182,14 @@ async fn install_rabbita_book_operator_app(
     moonbook_cmd_path(app_root).join(moonbook_cmd_path("main.js")).to_string(),
   )
   copy_rabbita_book_runtime_file(
+    moonbook_cmd_path(module_root)
+    .join(moonbook_cmd_path("assets/moonbook.svg"))
+    .to_string(),
+    moonbook_cmd_path(app_root)
+    .join(moonbook_cmd_path("moonbook.svg"))
+    .to_string(),
+  )
+  copy_rabbita_book_runtime_file(
     state_source,
     moonbook_cmd_path(app_root)
     .join(moonbook_cmd_path("moonbook-ui-state.json"))
@@ -214,5 +223,6 @@ test "Rabbita app shell uses nested relative assets" {
   let html = rabbita_book_index_html()
   assert_true(html.contains("id=\"app\""))
   assert_true(html.contains("src=\"./main.js\""))
+  assert_true(html.contains("href=\"./moonbook.svg\""))
   assert_false(html.contains("/api/bookkeeper"))
 }

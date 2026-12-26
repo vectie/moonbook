@@ -1,3 +1,5 @@
+<img align="right" src="assets/moonbook.svg" width="88" height="88" alt="MoonBook" />
+
 # MoonBook
 
 [English](README.md)
